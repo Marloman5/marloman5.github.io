@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSHRA | My Profile</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #111111;
+            color: #FFFFFF;
+            font-family: Arial, sans-serif;
+        }
+
+        .profile-banner {
+            display: block;
+            width: 100%;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .profile-container {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #191919;
+            border: 1px solid #333;
+            border-top: 4px solid #D4FF00;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 85px;
+            height: 85px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #292929;
+            border: 2px solid #D4FF00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #D4FF00;
+        }
+
+        .profile-header h1 {
+            color: #D4FF00;
+            margin: 0 0 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-header p {
+            margin: 5px 0;
+            color: #BBBBBB;
+        }
+
+        .profile-section {
+            background: #191919;
+            border: 1px solid #333;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-section h2 {
+            color: #D4FF00;
+            font-size: 20px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 12px;
+            margin-top: 0;
+        }
+
+        .championship-section {
+            border-top: 3px solid #FFD700;
+        }
+
+        .championship-section h2 {
+            color: #FFD700;
+        }
+
+        .championship-count {
+            text-align: center;
+            color: #FFD700;
+            font-size: 38px;
+            font-weight: bold;
+            padding: 15px;
+        }
+
+        .empty-message {
+            color: #AAAAAA;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: #111111;
+            border: 1px solid #333;
+            padding: 20px 5px;
+            text-align: center;
+        }
+
+        .stat-number {
+            color: #D4FF00;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #BBBBBB;
+            font-size: 12px;
+        }
+
+        .profile-columns {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 0;
+            border-bottom: 1px solid #333;
+            overflow-wrap: anywhere;
+        }
+
+        .info-value {
+            color: #D4FF00;
+        }
+
+        .profile-button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin: 10px 0;
+            background: #D4FF00;
+            color: #111111;
+            border: none;
+            border-radius: 4px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .profile-button.secondary {
+            background: transparent;
+            color: #D4FF00;
+            border: 1px solid #D4FF00;
+        }
+
+        .profile-button.logout {
+            background: #A82222;
+            color: #FFFFFF;
+        }
+
+        .profile-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        #loading {
+            text-align: center;
+            padding: 40px;
+            color: #D4FF00;
+        }
+
+        #profile-content[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .profile-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-header {
+                padding: 15px;
+            }
+
+            .profile-header h1 {
+                font-size: 22px;
+            }
+
+            .profile-avatar {
+                width: 65px;
+                height: 65px;
+                font-size: 28px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="index.html">
+        <img src="banner.png"
+             class="profile-banner"
+             alt="VSHRA">
+    </a>
+
+    <div id="loading">
+        Loading member profile...
+    </div>
+
+    <main class="profile-container"
+          id="profile-content" hidden>
+
+        <section class="profile-header">
+
+            <div class="profile-avatar" id="avatar">
+                ?
+            </div>
+
+            <div>
+                <h1 id="display-name">VSHRA Member</h1>
+                <p id="race-number">Race Number: Unassigned</p>
+                <p id="member-role">VSHRA Member</p>
+            </div>
+
+        </section>
+
+        <section class="profile-section championship-section">
+
+            <h2>🏆 CHAMPIONSHIP TITLES</h2>
+
+            <div class="championship-count">—</div>
+
+            <div class="empty-message">
+                Championship records coming soon.
+            </div>
+
+        </section>
+
+        <section class="profile-section">
+
+            <h2>CAREER STATISTICS</h2>
+
+            <div class="stats-grid">
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Championships</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Events Entered</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Wins</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Podiums</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Top 5 Finishes</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Top 10 Finishes</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Highpoints</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Career Points</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Finish Rate</div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="profile-columns">
+
+            <div>
+
+                <section class="profile-section">
+
+                    <h2>UPCOMING EVENTS</h2>
+
+                    <div class="empty-message">
+                        Event entries coming soon.
+                    </div>
+
+                </section>
+
+                <section class="profile-section">
+
+                    <h2>RACE HISTORY</h2>
+
+                    <div class="empty-message">
+                        Race history coming soon.
+                    </div>
+
+                </section>
+
+            </div>
+
+            <div>
+
+                <section class="profile-section">
+
+                    <h2>ACCOUNT INFORMATION</h2>
+
+                    <div class="info-row">
+                        <span>Email</span>
+                        <span class="info-value" id="email">
+                            Loading...
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Email Status</span>
+                        <span class="info-value" id="email-status">
+                            Loading...
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Member Since</span>
+                        <span class="info-value" id="member-since">
+                            Loading...
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Racer Registration</span>
+                        <span class="info-value">
+                            Not available yet
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Discord</span>
+                        <span class="info-value" id="discord-status">
+                            Not Linked
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span>Twitch</span>
+                        <span class="info-value" id="twitch-status">
+                            Not Linked
+                        </span>
+                    </div>
+
+                </section>
+
+                <section class="profile-section">
+
+                    <h2>MEMBER CONTROLS</h2>
+
+                    <button class="profile-button" disabled>
+                        EDIT PROFILE — COMING SOON
+                    </button>
+
+                    <button class="profile-button secondary" disabled>
+                        RACER REGISTRATION — COMING SOON
+                    </button>
+
+                    <button class="profile-button secondary" disabled>
+                        MY EVENT ENTRIES — COMING SOON
+                    </button>
+
+                    <button class="profile-button secondary" disabled>
+                        ACCOUNT SETTINGS — COMING SOON
+                    </button>
+
+                    <a href="index.html"
+                       class="profile-button secondary">
+                        RETURN TO HOMEPAGE
+                    </a>
+
+                    <button class="profile-button logout"
+                            id="logout-button">
+                        LOG OUT
+                    </button>
+
+                    <p id="account-message" role="status"></p>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script type="module">
+
+        import { supabase } from './supabase.js';
+
+        const loading = document.getElementById('loading');
+        const profile = document.getElementById('profile-content');
+
+        async function loadProfile() {
+
+            try {
+
+                const { data, error } =
+                    await supabase.auth.getUser();
+
+                if (error || !data.user) {
+                    window.location.replace('login.html');
+                    return;
+                }
+
+                const user = data.user;
+
+                const displayName =
+                    user.user_metadata?.display_name ||
+                    user.email?.split('@')[0] ||
+                    'VSHRA Member';
+
+                document.getElementById('display-name')
+                    .textContent = displayName;
+
+                document.getElementById('avatar')
+                    .textContent = displayName.charAt(0).toUpperCase();
+
+                document.getElementById('email')
+                    .textContent = user.email || 'Unavailable';
+
+                document.getElementById('email-status')
+                    .textContent = user.email_confirmed_at
+                    ? 'Verified'
+                    : 'Not Verified';
+
+                document.getElementById('member-since')
+                    .textContent = new Date(
+                        user.created_at
+                    ).toLocaleDateString();
+
+                const identities = user.identities || [];
+
+                document.getElementById('discord-status')
+                    .textContent = identities.some(
+                        identity => identity.provider === 'discord'
+                    ) ? 'Linked' : 'Not Linked';
+
+                document.getElementById('twitch-status')
+                    .textContent = identities.some(
+                        identity => identity.provider === 'twitch'
+                    ) ? 'Linked' : 'Not Linked';
+
+                loading.hidden = true;
+                profile.hidden = false;
+
+            } catch (error) {
+
+                loading.textContent =
+                    'Unable to load profile. Please refresh the page.';
+
+            }
+
+        }
+
+        document.getElementById('logout-button')
+            .addEventListener('click', async () => {
+
+                const { error } = await supabase.auth.signOut();
+
+                if (error) {
+
+                    document.getElementById('account-message')
+                        .textContent = error.message;
+
+                    return;
+
+                }
+
+                window.location.replace('login.html');
+
+            });
+
+        loadProfile();
+
+    </script>
+
+</body>
+</html>
