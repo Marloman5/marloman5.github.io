@@ -3,24 +3,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VSHRA | My Profile</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | VSHRA</title>
 
     <link rel="stylesheet" href="style.css">
 
     <style>
-        body {
-            background: #111111;
-            color: #FFFFFF;
-            font-family: Arial, sans-serif;
-        }
-
-        .profile-banner {
-            display: block;
-            width: 100%;
-            max-width: 1400px;
-            margin: auto;
-        }
 
         .profile-container {
             max-width: 1100px;
@@ -28,77 +18,121 @@
             padding: 15px;
         }
 
-        .profile-header {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            background: #191919;
-            border: 1px solid #333;
-            border-top: 4px solid #D4FF00;
-            padding: 25px;
-            margin-bottom: 20px;
-        }
-
-        .profile-avatar {
-            width: 85px;
-            height: 85px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            background: #292929;
+        .racer-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                120deg, #111111, #303030
+            );
             border: 2px solid #D4FF00;
+            border-radius: 8px;
+            padding: 30px;
+            min-height: 230px;
+            color: white;
+        }
+
+        .racer-banner.founder {
+            border: 2px solid #D6B568;
+            background: repeating-linear-gradient(
+                135deg,
+                #111111 0px,
+                #111111 8px,
+                #191919 8px,
+                #191919 16px
+            );
+            box-shadow: 0 0 20px #D6B56822;
+        }
+
+        .banner-top {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            justify-content: center;
-            font-size: 36px;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
             color: #D4FF00;
         }
 
-        .profile-header h1 {
-            color: #D4FF00;
-            margin: 0 0 8px;
+        .founder .banner-top {
+            color: #D6B568;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 2;
+            margin-top: 35px;
+        }
+
+        .racer-name {
+            font-size: clamp(28px, 6vw, 52px);
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            margin: 0;
             overflow-wrap: anywhere;
         }
 
-        .profile-header p {
-            margin: 5px 0;
-            color: #BBBBBB;
+        .racer-role {
+            color: #D4FF00;
+            font-size: 17px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-top: 8px;
+        }
+
+        .founder .racer-role {
+            color: #D6B568;
+        }
+
+        .racer-number {
+            position: absolute;
+            right: 20px;
+            bottom: 25px;
+            font-size: clamp(100px, 20vw, 210px);
+            font-weight: 900;
+            font-style: italic;
+            color: #D4FF00;
+            opacity: 0.14;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        .founder .racer-number {
+            color: #D6B568;
+            opacity: 0.30;
+        }
+
+        .banner-bottom {
+            position: relative;
+            z-index: 2;
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 2px solid #D4FF00;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .founder .banner-bottom {
+            border-color: #D6B568;
+            color: #D6B568;
         }
 
         .profile-section {
             background: #191919;
-            border: 1px solid #333;
+            border: 1px solid #333333;
+            border-radius: 6px;
             padding: 20px;
-            margin-bottom: 20px;
+            margin-top: 20px;
+            color: white;
         }
 
         .profile-section h2 {
             color: #D4FF00;
-            font-size: 20px;
-            border-bottom: 1px solid #444;
-            padding-bottom: 12px;
             margin-top: 0;
-        }
-
-        .championship-section {
-            border-top: 3px solid #FFD700;
-        }
-
-        .championship-section h2 {
-            color: #FFD700;
-        }
-
-        .championship-count {
-            text-align: center;
-            color: #FFD700;
-            font-size: 38px;
-            font-weight: bold;
-            padding: 15px;
-        }
-
-        .empty-message {
-            color: #AAAAAA;
-            text-align: center;
-            padding: 15px;
+            font-size: 20px;
+            text-transform: uppercase;
         }
 
         .stats-grid {
@@ -109,417 +143,577 @@
 
         .stat-box {
             background: #111111;
-            border: 1px solid #333;
-            padding: 20px 5px;
+            border: 1px solid #333333;
+            border-radius: 5px;
+            padding: 18px 5px;
             text-align: center;
         }
 
-        .stat-number {
+        .stat-value {
+            display: block;
             color: #D4FF00;
             font-size: 28px;
             font-weight: bold;
-            margin-bottom: 8px;
         }
 
         .stat-label {
-            color: #BBBBBB;
+            display: block;
             font-size: 12px;
-        }
-
-        .profile-columns {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
+            color: #BBBBBB;
+            margin-top: 5px;
         }
 
         .info-row {
             display: flex;
             justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 14px 0;
-            border-bottom: 1px solid #333;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #333333;
             overflow-wrap: anywhere;
         }
 
-        .info-value {
-            color: #D4FF00;
+        .info-row span:first-child {
+            color: #AAAAAA;
+        }
+
+        .info-row span:last-child {
+            text-align: right;
+        }
+
+        .empty-message {
+            color: #999999;
+            padding: 15px 0;
         }
 
         .profile-button {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 13px;
-            margin: 10px 0;
+            display: inline-block;
             background: #D4FF00;
             color: #111111;
+            padding: 12px 20px;
+            border-radius: 5px;
             border: none;
-            border-radius: 4px;
-            text-align: center;
             text-decoration: none;
-            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            margin-top: 15px;
         }
 
-        .profile-button.secondary {
-            background: transparent;
-            color: #D4FF00;
-            border: 1px solid #D4FF00;
+        .logout-button {
+            background: #292929;
+            color: #FF5555;
+            border: 1px solid #FF5555;
         }
 
-        .profile-button.logout {
-            background: #A82222;
-            color: #FFFFFF;
-        }
+        @media (max-width: 600px) {
 
-        .profile-button:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        #loading {
-            text-align: center;
-            padding: 40px;
-            color: #D4FF00;
-        }
-
-        #profile-content[hidden] {
-            display: none;
-        }
-
-        @media (max-width: 700px) {
-            .profile-columns {
-                grid-template-columns: 1fr;
+            .profile-container {
+                padding: 10px;
+                margin: 10px auto;
             }
 
-            .profile-header {
+            .racer-banner {
+                padding: 20px;
+                min-height: 200px;
+            }
+
+            .banner-top {
+                font-size: 10px;
+            }
+
+            .racer-role {
+                font-size: 13px;
+            }
+
+            .profile-section {
                 padding: 15px;
             }
 
-            .profile-header h1 {
-                font-size: 22px;
+            .stat-label {
+                font-size: 10px;
             }
 
-            .profile-avatar {
-                width: 65px;
-                height: 65px;
-                font-size: 28px;
-            }
-
-            .stat-number {
+            .stat-value {
                 font-size: 24px;
             }
+
         }
+
     </style>
 </head>
 
 <body>
 
-    <a href="index.html">
+    <header>
         <img src="banner.png"
-             class="profile-banner"
-             alt="VSHRA">
-    </a>
+             alt="VSHRA"
+             style="width:100%; display:block;">
+    </header>
 
-    <div id="loading">
-        Loading member profile...
-    </div>
+    <main class="profile-container">
 
-    <main class="profile-container"
-          id="profile-content" hidden>
+        <p id="loading-message">
+            Loading your profile...
+        </p>
 
-        <section class="profile-header">
+        <div id="profile-content" hidden>
 
-            <div class="profile-avatar" id="avatar">
-                ?
-            </div>
+            <div class="racer-banner" id="racer-banner">
 
-            <div>
-                <h1 id="display-name">VSHRA Member</h1>
-                <p id="race-number">Race Number: Unassigned</p>
-                <p id="member-role">VSHRA Member</p>
-            </div>
+                <div class="banner-top">
+                    <span id="banner-edition">
+                        VSHRA RACER
+                    </span>
 
-        </section>
-
-        <section class="profile-section championship-section">
-
-            <h2>🏆 CHAMPIONSHIP TITLES</h2>
-
-            <div class="championship-count">—</div>
-
-            <div class="empty-message">
-                Championship records coming soon.
-            </div>
-
-        </section>
-
-        <section class="profile-section">
-
-            <h2>CAREER STATISTICS</h2>
-
-            <div class="stats-grid">
-
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Championships</div>
+                    <span id="banner-serial"></span>
                 </div>
 
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Events Entered</div>
+                <div class="racer-number"
+                     id="banner-number">
+                    #
                 </div>
 
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Wins</div>
+                <div class="banner-content">
+
+                    <h1 class="racer-name"
+                        id="racer-name">
+                        Racer
+                    </h1>
+
+                    <div class="racer-role"
+                         id="racer-role">
+                        VSHRA MEMBER
+                    </div>
+
+                    <p id="banner-series"></p>
+
+                    <p id="banner-achievements"
+                       style="color:#D6B568;
+                              font-weight:bold;">
+                    </p>
+
                 </div>
 
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Podiums</div>
-                </div>
-
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Top 5 Finishes</div>
-                </div>
-
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Top 10 Finishes</div>
-                </div>
-
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Highpoints</div>
-                </div>
-
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Career Points</div>
-                </div>
-
-                <div class="stat-box">
-                    <div class="stat-number">—</div>
-                    <div class="stat-label">Finish Rate</div>
+                <div class="banner-bottom"
+                     id="banner-bottom">
+                    VIRTUAL SNOWMOBILE HILLCLIMB
                 </div>
 
             </div>
 
-        </section>
+            <section class="profile-section">
 
-        <div class="profile-columns">
+                <h2>Racer Information</h2>
 
-            <div>
+                <div class="info-row">
+                    <span>Username</span>
+                    <span id="username">—</span>
+                </div>
 
-                <section class="profile-section">
+                <div class="info-row">
+                    <span>Race Number</span>
+                    <span id="race-number">—</span>
+                </div>
 
-                    <h2>UPCOMING EVENTS</h2>
+                <div class="info-row">
+                    <span>Racing Series</span>
+                    <span id="racing-series">—</span>
+                </div>
 
-                    <div class="empty-message">
-                        Event entries coming soon.
-                    </div>
+                <div class="info-row">
+                    <span>Registration Status</span>
+                    <span id="registration-status">—</span>
+                </div>
 
-                </section>
+                <div class="info-row">
+                    <span>Team</span>
+                    <span id="team-name">—</span>
+                </div>
 
-                <section class="profile-section">
+                <div class="info-row">
+                    <span>Manufacturer</span>
+                    <span id="manufacturer">—</span>
+                </div>
 
-                    <h2>RACE HISTORY</h2>
+            </section>
 
-                    <div class="empty-message">
-                        Race history coming soon.
-                    </div>
+            <section class="profile-section">
 
-                </section>
+                <h2>Championship Titles</h2>
 
-            </div>
+                <p class="empty-message">
+                    No championship records available.
+                </p>
 
-            <div>
+            </section>
 
-                <section class="profile-section">
+            <section class="profile-section">
 
-                    <h2>ACCOUNT INFORMATION</h2>
+                <h2>Career Statistics</h2>
 
-                    <div class="info-row">
-                        <span>Email</span>
-                        <span class="info-value" id="email">
-                            Loading...
+                <div class="stats-grid">
+
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Championships
                         </span>
                     </div>
 
-                    <div class="info-row">
-                        <span>Email Status</span>
-                        <span class="info-value" id="email-status">
-                            Loading...
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Race Starts
                         </span>
                     </div>
 
-                    <div class="info-row">
-                        <span>Member Since</span>
-                        <span class="info-value" id="member-since">
-                            Loading...
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Career Wins
                         </span>
                     </div>
 
-                    <div class="info-row">
-                        <span>Racer Registration</span>
-                        <span class="info-value">
-                            Not available yet
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Podiums
                         </span>
                     </div>
 
-                    <div class="info-row">
-                        <span>Discord</span>
-                        <span class="info-value" id="discord-status">
-                            Not Linked
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Top 5 Finishes
                         </span>
                     </div>
 
-                    <div class="info-row">
-                        <span>Twitch</span>
-                        <span class="info-value" id="twitch-status">
-                            Not Linked
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Top 10 Finishes
                         </span>
                     </div>
 
-                </section>
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Highpoints
+                        </span>
+                    </div>
 
-                <section class="profile-section">
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Career Points
+                        </span>
+                    </div>
 
-                    <h2>MEMBER CONTROLS</h2>
+                    <div class="stat-box">
+                        <span class="stat-value">—</span>
+                        <span class="stat-label">
+                            Finish Rate
+                        </span>
+                    </div>
 
-                    <button class="profile-button" disabled>
-                        EDIT PROFILE — COMING SOON
-                    </button>
+                </div>
 
-                    <button class="profile-button secondary" disabled>
-                        RACER REGISTRATION — COMING SOON
-                    </button>
+            </section>
 
-                    <button class="profile-button secondary" disabled>
-                        MY EVENT ENTRIES — COMING SOON
-                    </button>
+            <section class="profile-section">
 
-                    <button class="profile-button secondary" disabled>
-                        ACCOUNT SETTINGS — COMING SOON
-                    </button>
+                <h2>Upcoming Events</h2>
 
-                    <a href="index.html"
-                       class="profile-button secondary">
-                        RETURN TO HOMEPAGE
-                    </a>
+                <p class="empty-message">
+                    Event registration is coming soon.
+                </p>
 
-                    <button class="profile-button logout"
-                            id="logout-button">
-                        LOG OUT
-                    </button>
+            </section>
 
-                    <p id="account-message" role="status"></p>
+            <section class="profile-section">
 
-                </section>
+                <h2>Race History</h2>
 
-            </div>
+                <p class="empty-message">
+                    No race history available.
+                </p>
+
+            </section>
+
+            <section class="profile-section">
+
+                <h2>Private Account Information</h2>
+
+                <div class="info-row">
+                    <span>Email</span>
+                    <span id="account-email">—</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Email Verified</span>
+                    <span id="email-verified">—</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Member Since</span>
+                    <span id="member-since">—</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Discord</span>
+                    <span id="discord-status">Not linked</span>
+                </div>
+
+                <div class="info-row">
+                    <span>Twitch</span>
+                    <span id="twitch-status">Not linked</span>
+                </div>
+
+                <a href="index.html"
+                   class="profile-button">
+                    Return Home
+                </a>
+
+                <button id="logout-button"
+                        class="profile-button logout-button">
+                    Log Out
+                </button>
+
+            </section>
 
         </div>
 
     </main>
 
+    <footer>
+        <p>
+            VSHRA | Virtual Snowmobile Hillclimb
+            Racing Association
+        </p>
+        <p>
+            Independent virtual racing organization.
+        </p>
+    </footer>
+
+    <script type="module" src="account.js"></script>
+
     <script type="module">
 
         import { supabase } from './supabase.js';
 
-        const loading = document.getElementById('loading');
-        const profile = document.getElementById('profile-content');
+        function setText(id, value) {
+            document.getElementById(id).textContent =
+                value ?? '—';
+        }
 
         async function loadProfile() {
 
-            try {
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
 
-                const { data, error } =
-                    await supabase.auth.getUser();
+            if (authError || !user) {
+                window.location.href = 'login.html';
+                return;
+            }
 
-                if (error || !data.user) {
-                    window.location.replace('login.html');
-                    return;
-                }
+            const [
+                profileResult,
+                founderResult,
+                membershipResult
+            ] = await Promise.all([
 
-                const user = data.user;
+                supabase
+                    .from('profiles')
+                    .select('*')
+                    .eq('id', user.id)
+                    .maybeSingle(),
 
-                const displayName =
-                    user.user_metadata?.display_name ||
-                    user.email?.split('@')[0] ||
-                    'VSHRA Member';
+                supabase
+                    .from('founder')
+                    .select('user_id')
+                    .eq('user_id', user.id)
+                    .maybeSingle(),
 
-                document.getElementById('display-name')
-                    .textContent = displayName;
+                supabase
+                    .from('series_memberships')
+                    .select(`
+                        race_number,
+                        status,
+                        series(name)
+                    `)
+                    .eq('racer_id', user.id)
 
-                document.getElementById('avatar')
-                    .textContent = displayName.charAt(0).toUpperCase();
+            ]);
 
-                document.getElementById('email')
-                    .textContent = user.email || 'Unavailable';
+            const error =
+                profileResult.error ||
+                founderResult.error ||
+                membershipResult.error;
 
-                document.getElementById('email-status')
-                    .textContent = user.email_confirmed_at
-                    ? 'Verified'
-                    : 'Not Verified';
+            if (error) {
+                setText(
+                    'loading-message',
+                    'Unable to load profile: ' + error.message
+                );
+                return;
+            }
 
-                document.getElementById('member-since')
-                    .textContent = new Date(
-                        user.created_at
-                    ).toLocaleDateString();
+            const profile = profileResult.data;
+            const isFounder = Boolean(founderResult.data);
 
-                const identities = user.identities || [];
+            const memberships =
+                membershipResult.data || [];
 
-                document.getElementById('discord-status')
-                    .textContent = identities.some(
-                        identity => identity.provider === 'discord'
-                    ) ? 'Linked' : 'Not Linked';
+            const membership =
+                memberships.find(
+                    m => m.series?.name === 'VSHRA Americas'
+                ) || memberships[0];
 
-                document.getElementById('twitch-status')
-                    .textContent = identities.some(
-                        identity => identity.provider === 'twitch'
-                    ) ? 'Linked' : 'Not Linked';
+            const name =
+                profile?.display_name ||
+                user.user_metadata?.display_name ||
+                'VSHRA Member';
 
-                loading.hidden = true;
-                profile.hidden = false;
+            setText('racer-name', name);
 
-            } catch (error) {
+            setText(
+                'username',
+                profile?.username || 'Not registered'
+            );
 
-                loading.textContent =
-                    'Unable to load profile. Please refresh the page.';
+            setText(
+                'race-number',
+                membership
+                    ? '#' + membership.race_number
+                    : 'Unassigned'
+            );
+
+            setText(
+                'banner-number',
+                membership
+                    ? '#' + membership.race_number
+                    : '#'
+            );
+
+            setText(
+                'racing-series',
+                membership?.series?.name ||
+                'Not registered'
+            );
+
+            setText(
+                'banner-series',
+                membership?.series?.name ||
+                'VSHRA Member'
+            );
+
+            setText(
+                'registration-status',
+                membership?.status
+                    ? membership.status.toUpperCase()
+                    : 'NOT REGISTERED'
+            );
+
+            setText(
+                'team-name',
+                profile?.team_name || 'Independent'
+            );
+
+            setText(
+                'manufacturer',
+                profile?.manufacturer || 'Not selected'
+            );
+
+            if (isFounder) {
+
+                document
+                    .getElementById('racer-banner')
+                    .classList.add('founder');
+
+                setText(
+                    'banner-edition',
+                    "♛ FOUNDER'S EDITION"
+                );
+
+                setText(
+                    'banner-serial',
+                    '01 / 01'
+                );
+
+                setText(
+                    'racer-role',
+                    'OWNER & CREATOR'
+                );
+
+                setText(
+                    'banner-bottom',
+                    'ONE OF ONE • EST. 2026'
+                );
 
             }
 
+            setText('account-email', user.email);
+
+            setText(
+                'email-verified',
+                user.email_confirmed_at ? 'Yes' : 'No'
+            );
+
+            setText(
+                'member-since',
+                new Date(
+                    user.created_at
+                ).toLocaleDateString()
+            );
+
+            const identities = user.identities || [];
+
+            setText(
+                'discord-status',
+                identities.some(
+                    i => i.provider === 'discord'
+                ) ? 'Linked' : 'Not linked'
+            );
+
+            setText(
+                'twitch-status',
+                identities.some(
+                    i => i.provider === 'twitch'
+                ) ? 'Linked' : 'Not linked'
+            );
+
+            document
+                .getElementById('loading-message')
+                .hidden = true;
+
+            document
+                .getElementById('profile-content')
+                .hidden = false;
+
         }
 
-        document.getElementById('logout-button')
+        document
+            .getElementById('logout-button')
             .addEventListener('click', async () => {
 
-                const { error } = await supabase.auth.signOut();
+                const { error } =
+                    await supabase.auth.signOut();
 
                 if (error) {
-
-                    document.getElementById('account-message')
-                        .textContent = error.message;
-
+                    alert(error.message);
                     return;
-
                 }
 
-                window.location.replace('login.html');
+                window.location.href = 'index.html';
 
             });
 
-        loadProfile();
+        loadProfile().catch(error => {
+            setText('loading-message', error.message);
+        });
 
     </script>
-
-    
-<script type="module" src="account.js"></script>
 
 </body>
 </html>
