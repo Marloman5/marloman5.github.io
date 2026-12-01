@@ -16,6 +16,11 @@ styles.textContent = `
     .vshra-account {
         position: relative;
         z-index: 1000;
+        --account-accent: #D4FF00;
+    }
+
+    .vshra-account.founder {
+        --account-accent: #D6B568;
     }
 
     .vshra-account-button {
@@ -24,8 +29,8 @@ styles.textContent = `
         justify-content: center;
         gap: 8px;
         background: #202020;
-        color: #D4FF00;
-        border: 1px solid #D4FF00;
+        color: var(--account-accent);
+        border: 1px solid var(--account-accent);
         border-radius: 5px;
         padding: 9px 14px;
         font-size: 14px;
@@ -35,7 +40,7 @@ styles.textContent = `
     }
 
     .vshra-account-button:hover {
-        background: #D4FF00;
+        background: var(--account-accent);
         color: #111111;
     }
 
@@ -48,10 +53,10 @@ styles.textContent = `
         position: absolute;
         right: 0;
         top: calc(100% + 8px);
-        width: 220px;
+        width: 240px;
         background: #191919;
         border: 1px solid #444444;
-        border-top: 3px solid #D4FF00;
+        border-top: 3px solid var(--account-accent);
         border-radius: 5px;
         box-shadow: 0 8px 20px rgba(0,0,0,0.5);
         overflow: hidden;
@@ -63,10 +68,26 @@ styles.textContent = `
 
     .vshra-account-heading {
         padding: 15px;
-        color: #D4FF00;
-        font-weight: bold;
         border-bottom: 1px solid #333333;
         overflow-wrap: anywhere;
+    }
+
+    .vshra-account-name {
+        color: var(--account-accent);
+        font-size: 17px;
+        font-weight: bold;
+    }
+
+    .vshra-account-role {
+        color: #AAAAAA;
+        font-size: 11px;
+        margin-top: 5px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .founder .vshra-account-role {
+        color: #D6B568;
     }
 
     .vshra-account-menu a,
@@ -87,7 +108,13 @@ styles.textContent = `
     .vshra-account-menu a:hover,
     .vshra-account-menu button:hover {
         background: #292929;
-        color: #D4FF00;
+        color: var(--account-accent);
+    }
+
+    .vshra-account-menu .account-admin {
+        color: var(--account-accent);
+        font-weight: bold;
+        border-top: 1px solid #333333;
     }
 
     .vshra-account-menu .account-logout {
@@ -119,9 +146,16 @@ accountBar.innerHTML = `
 
 document.body.prepend(accountBar);
 
-const account = document.getElementById('vshra-account');
+const account =
+    document.getElementById('vshra-account');
 
-function renderAccount(user) {
+let renderVersion = 0;
+
+async function renderAccount(user) {
+
+    const version = ++renderVersion;
+
+    account.classList.remove('founder');
 
     if (!user) {
 
@@ -133,6 +167,52 @@ function renderAccount(user) {
         `;
 
         return;
+    }
+
+    const [
+        profileResult,
+        adminResult,
+        founderResult
+    ] = await Promise.all([
+
+        supabase
+            .from('profiles')
+            .select('display_name')
+            .eq('id', user.id)
+            .maybeSingle(),
+
+        supabase.rpc('is_admin'),
+
+        supabase.rpc('is_founder')
+
+    ]);
+
+    if (version !== renderVersion) {
+        return;
+    }
+
+    const isAdmin =
+        !adminResult.error &&
+        adminResult.data === true;
+
+    const isFounder =
+        !founderResult.error &&
+        founderResult.data === true;
+
+    const displayName =
+        profileResult.data?.display_name ||
+        user.user_metadata?.display_name ||
+        'VSHRA Member';
+
+    let role = 'VSHRA Member';
+
+    if (isAdmin) {
+        role = 'Administrator';
+    }
+
+    if (isFounder) {
+        role = 'Owner & Creator';
+        account.classList.add('founder');
     }
 
     account.innerHTML = `
@@ -160,14 +240,28 @@ function renderAccount(user) {
         <div class="vshra-account-menu"
              id="account-menu" hidden>
 
-            <div class="vshra-account-heading"
-                 id="account-name">
-                VSHRA Member
+            <div class="vshra-account-heading">
+
+                <div class="vshra-account-name"
+                     id="account-name">
+                </div>
+
+                <div class="vshra-account-role"
+                     id="account-role">
+                </div>
+
             </div>
 
             <a href="profile.html">
                 My Profile
             </a>
+
+            ${isAdmin ? `
+                <a href="admin.html"
+                   class="account-admin">
+                    Administration
+                </a>
+            ` : ''}
 
             <button class="account-logout"
                     id="account-logout">
@@ -179,11 +273,16 @@ function renderAccount(user) {
 
     document.getElementById('account-name')
         .textContent =
-            user.user_metadata?.display_name ||
-            'VSHRA Member';
+            (isFounder ? '♛ ' : '') + displayName;
 
-    const toggle = document.getElementById('account-toggle');
-    const menu = document.getElementById('account-menu');
+    document.getElementById('account-role')
+        .textContent = role;
+
+    const toggle =
+        document.getElementById('account-toggle');
+
+    const menu =
+        document.getElementById('account-menu');
 
     toggle.addEventListener('click', () => {
 
@@ -199,7 +298,8 @@ function renderAccount(user) {
     document.getElementById('account-logout')
         .addEventListener('click', async () => {
 
-            const { error } = await supabase.auth.signOut();
+            const { error } =
+                await supabase.auth.signOut();
 
             if (error) {
                 alert(error.message);
@@ -214,19 +314,26 @@ function renderAccount(user) {
 
 function closeMenu() {
 
-    const menu = document.getElementById('account-menu');
-    const toggle = document.getElementById('account-toggle');
+    const menu =
+        document.getElementById('account-menu');
+
+    const toggle =
+        document.getElementById('account-toggle');
 
     if (menu && toggle) {
 
         menu.hidden = true;
-        toggle.setAttribute('aria-expanded', 'false');
+
+        toggle.setAttribute(
+            'aria-expanded',
+            'false'
+        );
 
     }
 
 }
 
-document.addEventListener('click', (event) => {
+document.addEventListener('click', event => {
 
     if (!account.contains(event.target)) {
         closeMenu();
@@ -234,7 +341,7 @@ document.addEventListener('click', (event) => {
 
 });
 
-document.addEventListener('keydown', (event) => {
+document.addEventListener('keydown', event => {
 
     if (event.key === 'Escape') {
         closeMenu();
@@ -244,6 +351,14 @@ document.addEventListener('keydown', (event) => {
 
 supabase.auth.onAuthStateChange((event, session) => {
 
-    renderAccount(session?.user || null);
+    const user = session?.user || null;
+
+    setTimeout(() => {
+
+        renderAccount(user).catch(error => {
+            console.error('Account menu error:', error);
+        });
+
+    }, 0);
 
 });
