@@ -12,6 +12,10 @@
 
     <style>
 
+        [hidden] {
+            display: none !important;
+        }
+
         .profile-container {
             max-width: 1100px;
             margin: 25px auto;
@@ -68,7 +72,6 @@
             font-size: clamp(28px, 6vw, 52px);
             font-weight: 900;
             font-style: italic;
-            text-transform: uppercase;
             margin: 0;
             overflow-wrap: anywhere;
         }
@@ -204,6 +207,21 @@
             border: 1px solid #FF5555;
         }
 
+        #loading-message {
+            color: #D4FF00;
+            text-align: center;
+            padding: 25px;
+        }
+
+        #error-panel {
+            background: #301515;
+            border: 1px solid #A33A3A;
+            border-radius: 6px;
+            padding: 20px;
+            color: #FFAAAA;
+            line-height: 1.6;
+        }
+
         @media (max-width: 600px) {
 
             .profile-container {
@@ -244,9 +262,11 @@
 <body>
 
     <header>
-        <img src="banner.png"
-             alt="VSHRA"
-             style="width:100%; display:block;">
+        <a href="index.html">
+            <img src="banner.png"
+                 alt="VSHRA"
+                 style="width:100%; display:block;">
+        </a>
     </header>
 
     <main class="profile-container">
@@ -255,16 +275,36 @@
             Loading your profile...
         </p>
 
+        <section id="error-panel" hidden>
+
+            <h2>Unable to Load Profile</h2>
+
+            <p id="error-message"></p>
+
+            <button class="profile-button"
+                    id="retry-button">
+                Try Again
+            </button>
+
+            <a href="index.html"
+               class="profile-button">
+                Return Home
+            </a>
+
+        </section>
+
         <div id="profile-content" hidden>
 
             <div class="racer-banner" id="racer-banner">
 
                 <div class="banner-top">
+
                     <span id="banner-edition">
                         VSHRA RACER
                     </span>
 
                     <span id="banner-serial"></span>
+
                 </div>
 
                 <div class="racer-number"
@@ -325,6 +365,11 @@
                 </div>
 
                 <div class="info-row">
+                    <span>Rider Classification</span>
+                    <span id="rider-classification">—</span>
+                </div>
+
+                <div class="info-row">
                     <span>Team</span>
                     <span id="team-name">—</span>
                 </div>
@@ -332,6 +377,21 @@
                 <div class="info-row">
                     <span>Manufacturer</span>
                     <span id="manufacturer">—</span>
+                </div>
+
+                <div id="join-series-panel" hidden>
+
+                    <p class="empty-message">
+                        You have not registered for a
+                        racing series yet. Register to
+                        select your official race number.
+                    </p>
+
+                    <a href="registration.html"
+                       class="profile-button">
+                        Register for a Series
+                    </a>
+
                 </div>
 
             </section>
@@ -485,235 +545,629 @@
     </main>
 
     <footer>
+
         <p>
             VSHRA | Virtual Snowmobile Hillclimb
             Racing Association
         </p>
+
         <p>
             Independent virtual racing organization.
         </p>
+
     </footer>
 
-    <script type="module" src="account.js"></script>
+    <script type="module" src="account.js?v=5"></script>
 
     <script type="module">
 
         import { supabase } from './supabase.js';
 
+        const get = id => document.getElementById(id);
+
+        let loading = false;
+
+
         function setText(id, value) {
-            document.getElementById(id).textContent =
-                value ?? '—';
+
+            const element = get(id);
+
+            if (element) {
+
+                element.textContent = value ?? '—';
+
+            }
+
         }
+
+
+        function showError(message) {
+
+            get('loading-message').hidden = true;
+
+            get('profile-content').hidden = true;
+
+            setText('error-message', message);
+
+            get('error-panel').hidden = false;
+
+        }
+
 
         async function loadProfile() {
 
-            const {
-                data: { user },
-                error: authError
-            } = await supabase.auth.getUser();
+            if (loading) return;
 
-            if (authError || !user) {
-                window.location.href = 'login.html';
-                return;
-            }
+            loading = true;
 
-            const [
-                profileResult,
-                founderResult,
-                membershipResult
-            ] = await Promise.all([
+            get('error-panel').hidden = true;
 
-                supabase
+            get('profile-content').hidden = true;
+
+            get('loading-message').hidden = false;
+
+            setText(
+                'loading-message',
+                'Loading your profile...'
+            );
+
+            try {
+
+                // Check the authenticated account.
+
+                const {
+                    data: { user },
+                    error: authError
+                } = await supabase.auth.getUser();
+
+                if (!user) {
+
+                    window.location.replace('login.html');
+
+                    return;
+
+                }
+
+                if (authError) throw authError;
+
+
+                // Check whether a racer profile exists.
+
+                const {
+                    data: profile,
+                    error: profileError
+                } = await supabase
+
                     .from('profiles')
+
                     .select('*')
+
                     .eq('id', user.id)
-                    .maybeSingle(),
 
-                supabase
-                    .from('founder')
-                    .select('user_id')
-                    .eq('user_id', user.id)
-                    .maybeSingle(),
+                    .maybeSingle();
 
-                supabase
-                    .from('series_memberships')
-                    .select(`
-                        race_number,
-                        status,
-                        series(name)
-                    `)
-                    .eq('racer_id', user.id)
+                if (profileError) throw profileError;
 
-            ]);
 
-            const error =
-                profileResult.error ||
-                founderResult.error ||
-                membershipResult.error;
+                // Redirect new accounts to profile setup.
 
-            if (error) {
+                if (!profile) {
+
+                    window.location.replace(
+                        'profile-setup.html'
+                    );
+
+                    return;
+
+                }
+
+
+                // Load Founder status and series memberships.
+
+                const [
+                    founderResult,
+                    membershipResult
+                ] = await Promise.all([
+
+                    supabase.rpc('is_founder'),
+
+                    supabase
+
+                        .from('series_memberships')
+
+                        .select(`
+                            race_number,
+                            status,
+                            series_id,
+                            classification_id,
+                            series(name)
+                        `)
+
+                        .eq('racer_id', user.id)
+
+                ]);
+
+                if (founderResult.error) {
+
+                    throw founderResult.error;
+
+                }
+
+                if (membershipResult.error) {
+
+                    throw membershipResult.error;
+
+                }
+
+
+                const isFounder =
+
+                    founderResult.data === true;
+
+
+                const memberships =
+
+                    membershipResult.data || [];
+
+
+                const approvedMemberships =
+
+                    memberships.filter(
+
+                        m => m.status === 'approved'
+
+                    );
+
+
+                const membership =
+
+                    approvedMemberships.find(
+
+                        m => m.series?.name === 'Official VSHRA'
+
+                    )
+
+                    || approvedMemberships[0]
+
+                    || memberships.find(
+
+                        m => m.series?.name === 'Official VSHRA'
+
+                    )
+
+                    || memberships[0]
+
+                    || null;
+
+
+                // Display the racer's exact registered name.
+
+                const name =
+
+                    profile.username
+
+                    || profile.display_name
+
+                    || 'VSHRA Member';
+
+
+                setText('racer-name', name);
+
+                setText('username', name);
+
+
+                // Display race number when assigned.
+
+                const raceNumber = isFounder
+
+                    ? '#1'
+
+                    : membership
+
+                    ? '#' + membership.race_number
+
+                    : 'Unassigned';
+
+
+                setText('race-number', raceNumber);
+
+
                 setText(
-                    'loading-message',
-                    'Unable to load profile: ' + error.message
+
+                    'banner-number',
+
+                    isFounder
+
+                        ? '#1'
+
+                        : membership
+
+                        ? '#' + membership.race_number
+
+                        : ''
+
                 );
-                return;
-            }
 
-            const profile = profileResult.data;
-            const isFounder = Boolean(founderResult.data);
 
-            const memberships =
-                membershipResult.data || [];
-
-            const membership =
-                memberships.find(
-                    m => m.series?.name === 'Official VSHRA'
-                ) || memberships[0];
-
-            const name =
-                profile?.display_name ||
-                user.user_metadata?.display_name ||
-                'VSHRA Member';
-
-            setText('racer-name', name);
-
-            setText(
-                'username',
-                profile?.username || 'Not registered'
-            );
-
-            setText(
-                'race-number',
-                membership
-                    ? '#' + membership.race_number
-                    : 'Unassigned'
-            );
-
-            setText(
-                'banner-number',
-                membership
-                    ? '#' + membership.race_number
-                    : '#'
-            );
-
-            setText(
-                'racing-series',
-                membership?.series?.name ||
-                'Not registered'
-            );
-
-            setText(
-                'banner-series',
-                membership?.series?.name ||
-                'VSHRA Member'
-            );
-
-            setText(
-                'registration-status',
-                membership?.status
-                    ? membership.status.toUpperCase()
-                    : 'NOT REGISTERED'
-            );
-
-            setText(
-                'team-name',
-                profile?.team_name || 'Independent'
-            );
-
-            setText(
-                'manufacturer',
-                profile?.manufacturer || 'Not selected'
-            );
-
-            if (isFounder) {
-
-                document
-                    .getElementById('racer-banner')
-                    .classList.add('founder');
+                // Display series information.
 
                 setText(
+
+                    'racing-series',
+
+                    membership?.series?.name
+
+                        || 'Not registered'
+
+                );
+
+
+                setText(
+
+                    'banner-series',
+
+                    membership?.series?.name
+
+                        || 'VSHRA Member'
+
+                );
+
+
+                setText(
+
+                    'registration-status',
+
+                    membership?.status
+
+                        ? membership.status.toUpperCase()
+
+                        : 'NOT REGISTERED'
+
+                );
+
+
+                // Display classification if assigned.
+
+                let classificationName =
+
+                    'Unclassified';
+
+
+                if (membership?.classification_id) {
+
+                    const {
+                        data: classification,
+                        error: classificationError
+                    } = await supabase
+
+                        .from('series_classifications')
+
+                        .select('name, active')
+
+                        .eq(
+                            'id',
+                            membership.classification_id
+                        )
+
+                        .eq(
+                            'series_id',
+                            membership.series_id
+                        )
+
+                        .maybeSingle();
+
+
+                    if (classificationError) {
+
+                        classificationName = 'Unavailable';
+
+                    } else if (classification) {
+
+                        classificationName =
+
+                            classification.active
+
+                            ? classification.name
+
+                            : classification.name + ' (Inactive)';
+
+                    }
+
+                }
+
+
+                setText(
+
+                    'rider-classification',
+
+                    classificationName
+
+                );
+
+
+                // Display team and manufacturer.
+
+                setText(
+
+                    'team-name',
+
+                    profile.team_name || 'Independent'
+
+                );
+
+
+                setText(
+
+                    'manufacturer',
+
+                    profile.manufacturer || 'Not selected'
+
+                );
+
+
+                // Show registration button for new racers.
+
+                get('join-series-panel').hidden =
+
+                    memberships.length > 0;
+
+
+                // Reset banner to standard racer appearance.
+
+                get('racer-banner')
+
+                    .classList.remove('founder');
+
+
+                setText(
+
                     'banner-edition',
-                    "♛ FOUNDER'S EDITION"
+
+                    'VSHRA RACER'
+
                 );
 
-                setText(
-                    'banner-serial',
-                    '01 / 01'
-                );
+
+                setText('banner-serial', '');
+
 
                 setText(
+
                     'racer-role',
-                    'OWNER & CREATOR'
+
+                    approvedMemberships.length > 0
+
+                        ? 'REGISTERED RACER'
+
+                        : 'VSHRA MEMBER'
+
                 );
 
+
                 setText(
+
                     'banner-bottom',
-                    'ONE OF ONE • EST. 2026'
+
+                    'VIRTUAL SNOWMOBILE HILLCLIMB'
+
                 );
+
+
+                // Apply exclusive Founder appearance.
+
+                if (isFounder) {
+
+                    get('racer-banner')
+
+                        .classList.add('founder');
+
+
+                    setText(
+
+                        'banner-edition',
+
+                        "♛ FOUNDER'S EDITION"
+
+                    );
+
+
+                    setText(
+
+                        'banner-serial',
+
+                        '01 / 01'
+
+                    );
+
+
+                    setText(
+
+                        'racer-role',
+
+                        'OWNER & CREATOR'
+
+                    );
+
+
+                    setText(
+
+                        'banner-bottom',
+
+                        'ONE OF ONE • EST. 2026'
+
+                    );
+
+
+                    setText('banner-number', '#1');
+
+                }
+
+
+                // Display private account information.
+
+                setText(
+
+                    'account-email',
+
+                    user.email || 'Not available'
+
+                );
+
+
+                setText(
+
+                    'email-verified',
+
+                    user.email_confirmed_at
+
+                        ? 'Yes'
+
+                        : 'No'
+
+                );
+
+
+                setText(
+
+                    'member-since',
+
+                    user.created_at
+
+                        ? new Date(
+                            user.created_at
+                          ).toLocaleDateString()
+
+                        : 'Unknown'
+
+                );
+
+
+                const identities =
+
+                    Array.isArray(user.identities)
+
+                        ? user.identities
+
+                        : [];
+
+
+                setText(
+
+                    'discord-status',
+
+                    identities.some(
+
+                        i => i.provider === 'discord'
+
+                    )
+
+                        ? 'Linked'
+
+                        : 'Not linked'
+
+                );
+
+
+                setText(
+
+                    'twitch-status',
+
+                    identities.some(
+
+                        i => i.provider === 'twitch'
+
+                    )
+
+                        ? 'Linked'
+
+                        : 'Not linked'
+
+                );
+
+
+                // Profile loaded successfully.
+
+                get('loading-message').hidden = true;
+
+                get('error-panel').hidden = true;
+
+                get('profile-content').hidden = false;
+
+
+            } catch (error) {
+
+                showError(
+
+                    error.message
+
+                    || 'An unexpected error occurred.'
+
+                );
+
+            } finally {
+
+                loading = false;
 
             }
-
-            setText('account-email', user.email);
-
-            setText(
-                'email-verified',
-                user.email_confirmed_at ? 'Yes' : 'No'
-            );
-
-            setText(
-                'member-since',
-                new Date(
-                    user.created_at
-                ).toLocaleDateString()
-            );
-
-            const identities = user.identities || [];
-
-            setText(
-                'discord-status',
-                identities.some(
-                    i => i.provider === 'discord'
-                ) ? 'Linked' : 'Not linked'
-            );
-
-            setText(
-                'twitch-status',
-                identities.some(
-                    i => i.provider === 'twitch'
-                ) ? 'Linked' : 'Not linked'
-            );
-
-            document
-                .getElementById('loading-message')
-                .hidden = true;
-
-            document
-                .getElementById('profile-content')
-                .hidden = false;
 
         }
 
-        document
-            .getElementById('logout-button')
-            .addEventListener('click', async () => {
 
-                const { error } =
-                    await supabase.auth.signOut();
+        // Retry button.
 
-                if (error) {
+        get('retry-button').addEventListener(
+
+            'click',
+
+            loadProfile
+
+        );
+
+
+        // Logout button.
+
+        get('logout-button').addEventListener(
+
+            'click',
+
+            async () => {
+
+                const button = get('logout-button');
+
+                button.disabled = true;
+
+                button.textContent = 'Logging Out...';
+
+                try {
+
+                    const { error } =
+
+                        await supabase.auth.signOut();
+
+                    if (error) throw error;
+
+                    window.location.replace('index.html');
+
+                } catch (error) {
+
                     alert(error.message);
-                    return;
+
+                    button.disabled = false;
+
+                    button.textContent = 'Log Out';
+
                 }
 
-                window.location.href = 'index.html';
+            }
 
-            });
+        );
 
-        loadProfile().catch(error => {
-            setText('loading-message', error.message);
-        });
 
-    <script type="module" src="account.js?v=5"></script>
+        // Initialize the profile page.
+
+        loadProfile();
+
+    </script>
 
 </body>
 </html>
