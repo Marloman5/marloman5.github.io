@@ -1,0 +1,1767 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Manage Event | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.manage-container {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.event-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.event-heading h1 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.event-subtitle {
+    color: var(--muted);
+    margin: 10px 0;
+}
+
+.event-date {
+    font-size: 17px;
+    margin-bottom: 25px;
+}
+
+.status-badge {
+    display: inline-block;
+    background: #303030;
+    border: 1px solid #555555;
+    padding: 8px 12px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-registration_open {
+    color: var(--yellow);
+}
+
+.status-qualifying,
+.status-finals,
+.status-cancelled {
+    color: #FF6666;
+}
+
+.status-postponed {
+    color: #FFB347;
+}
+
+.status-completed {
+    color: #80D890;
+}
+
+.manage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.manage-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 140px;
+    padding: 15px 8px;
+    color: white;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: 0.2s;
+}
+
+.manage-card:hover:not(:disabled) {
+    border-color: var(--yellow);
+    background: #252525;
+    transform: translateY(-2px);
+}
+
+.manage-card:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.card-icon {
+    font-size: 30px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.card-description {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 25px 8px;
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--yellow);
+}
+
+.stat-label {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 18px;
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #303030;
+    font-size: 14px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span:first-child {
+    color: var(--muted);
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.event-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #DDDDDD;
+    line-height: 1.6;
+}
+
+.button-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.primary-button {
+    background: var(--yellow);
+    color: black;
+    border: 1px solid var(--yellow);
+}
+
+.secondary-button {
+    background: #222222;
+    color: white;
+    border: 1px solid #444444;
+}
+
+#loading-screen {
+    text-align: center;
+    color: var(--yellow);
+    padding: 80px 20px;
+}
+
+#message {
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+#message.error {
+    background: #301515;
+    color: #FFAAAA;
+    border: 1px solid #A33A3A;
+}
+
+#message.success {
+    background: #17250D;
+    color: var(--yellow);
+    border: 1px solid #669933;
+}
+
+#message.info {
+    background: #222222;
+    color: #DDDDDD;
+    border: 1px solid #555555;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.racer-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.racer-table th {
+    background: #111111;
+    color: var(--yellow);
+    padding: 12px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.racer-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.empty-message {
+    color: var(--muted);
+    padding: 25px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+
+    .manage-container {
+        padding: 0 10px;
+        margin-top: 20px;
+    }
+
+    .event-heading h1 {
+        font-size: 23px;
+    }
+
+    .manage-grid,
+    .statistics-grid {
+        gap: 7px;
+    }
+
+    .manage-card {
+        min-height: 105px;
+        padding: 10px 5px;
+    }
+
+    .card-icon {
+        font-size: 24px;
+    }
+
+    .card-title {
+        font-size: 10px;
+    }
+
+    .card-description {
+        display: none;
+    }
+
+    .stat-number {
+        font-size: 21px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img
+            src="banner.png"
+            class="admin-banner"
+            alt="VSHRA"
+        >
+    </a>
+</header>
+
+<div id="loading-screen">
+    Loading event administration...
+</div>
+
+<main class="manage-container" id="main-content" hidden>
+
+    <div class="event-heading">
+
+        <h1 id="event-name">Event</h1>
+
+        <span class="status-badge" id="event-status">
+            Loading
+        </span>
+
+    </div>
+
+    <div class="event-subtitle" id="event-subtitle"></div>
+
+    <div class="event-date" id="event-date"></div>
+
+    <div id="message" role="alert" hidden></div>
+
+    <!-- EVENT MANAGEMENT NAVIGATION -->
+
+    <div class="manage-grid">
+
+        <button class="manage-card" data-action="edit">
+            <span class="card-icon">✏️</span>
+            <span class="card-title">Edit Event</span>
+            <span class="card-description">
+                Modify event information
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="officials">
+            <span class="card-icon">🛡️</span>
+            <span class="card-title">Assign Officials</span>
+            <span class="card-description">
+                Manage Host and Co-Host
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="publish">
+            <span class="card-icon">🌐</span>
+            <span class="card-title">Publish Event</span>
+            <span class="card-description">
+                Make event publicly available
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="racers">
+            <span class="card-icon">👥</span>
+            <span class="card-title">Registered Racers</span>
+            <span class="card-description">
+                View confirmed entries
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="reserves">
+            <span class="card-icon">📋</span>
+            <span class="card-title">Reserve Riders</span>
+            <span class="card-description">
+                View reserve entries
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="race-control">
+            <span class="card-icon">⏱️</span>
+            <span class="card-title">Race Control</span>
+            <span class="card-description">
+                Live timing and scoring
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="registration">
+            <span class="card-icon">🔒</span>
+            <span class="card-title" id="registration-action-title">
+                Close Registration
+            </span>
+            <span class="card-description">
+                Manage registration availability
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="schedule">
+            <span class="card-icon">📅</span>
+            <span class="card-title" id="schedule-action-title">
+                Postpone Event
+            </span>
+            <span class="card-description">
+                Manage event scheduling
+            </span>
+        </button>
+
+        <button class="manage-card" data-action="cancel">
+            <span class="card-icon">❌</span>
+            <span class="card-title">Cancel Event</span>
+            <span class="card-description">
+                Cancel scheduled competition
+            </span>
+        </button>
+
+    </div>
+
+    <!-- REGISTRATION STATISTICS -->
+
+    <div class="statistics-grid">
+
+        <div class="stat-box">
+
+            <div class="stat-number" id="confirmed-count">
+                —
+            </div>
+
+            <div class="stat-label">
+                Confirmed
+            </div>
+
+        </div>
+
+        <div class="stat-box">
+
+            <div class="stat-number" id="reserve-count">
+                —
+            </div>
+
+            <div class="stat-label">
+                Reserves
+            </div>
+
+        </div>
+
+        <div class="stat-box">
+
+            <div class="stat-number" id="checkin-count">
+                —
+            </div>
+
+            <div class="stat-label">
+                Checked In
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EVENT DETAILS -->
+
+    <div class="details-grid">
+
+        <section class="panel" id="officials-panel">
+
+            <h2>Race Officials</h2>
+
+            <div class="detail-row">
+                <span>Race Host</span>
+                <span id="race-host">Not Assigned</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Co-Host</span>
+                <span id="race-cohost">Not Assigned</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Lineup Status</span>
+                <span id="lineup-status">Unlocked</span>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Course Information</h2>
+
+            <div class="detail-row">
+                <span>Map</span>
+                <span id="map-name">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Course</span>
+                <span id="course-name">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Event Type</span>
+                <span id="event-type">—</span>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Competition Settings</h2>
+
+            <div class="detail-row">
+                <span>Confirmed Capacity</span>
+                <span id="registration-limit">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Reserve Capacity</span>
+                <span id="reserve-limit">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Qualifying Attempts</span>
+                <span id="qualifying-attempts">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Maximum Qualifying Attempts</span>
+                <span id="maximum-attempts">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Capacity</span>
+                <span id="finals-capacity">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Attempts</span>
+                <span id="finals-attempts">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Starting Order</span>
+                <span id="finals-order">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Qualifying Snow Reset</span>
+                <span id="qualifying-reset">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Snow Reset Between Riders</span>
+                <span id="finals-reset">—</span>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Event Schedule</h2>
+
+            <div class="detail-row">
+                <span>Registration Opens</span>
+                <span id="registration-opens">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Registration Closes</span>
+                <span id="registration-closes">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Confirmed Check-In Opens</span>
+                <span id="checkin-opens">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Confirmed Check-In Closes</span>
+                <span id="checkin-closes">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Reserve Claims Open</span>
+                <span id="reserve-opens">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Reserve Claims Close</span>
+                <span id="reserve-closes">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Event Start</span>
+                <span id="scheduled-start">—</span>
+            </div>
+
+        </section>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Event Description</h2>
+
+        <div class="event-description" id="description">
+            No description provided.
+        </div>
+
+    </section>
+
+    <!-- RACER LIST -->
+
+    <section class="panel" id="racer-panel" hidden>
+
+        <h2 id="racer-list-title">
+            Registered Racers
+        </h2>
+
+        <div class="table-wrapper">
+
+            <table class="racer-table">
+
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Racer</th>
+                        <th>Manufacturer</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="racer-list"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-message" id="racer-empty" hidden>
+            No riders found.
+        </div>
+
+    </section>
+
+    <div class="button-row">
+
+        <a
+            href="admin-events.html"
+            class="primary-button"
+        >
+            Back to Event Administration
+        </a>
+
+        <button
+            class="secondary-button"
+            id="refresh-button"
+        >
+            Refresh Event
+        </button>
+
+    </div>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+let currentEvent = null;
+let registrations = [];
+let officials = [];
+let profiles = new Map();
+
+let isSeriesAdmin = false;
+let isEventOfficial = false;
+let isHost = false;
+
+let loading = false;
+let activeRacerList = null;
+
+
+function setText(id, value) {
+
+    get(id).textContent = value ?? '—';
+
+}
+
+
+function showMessage(message, type = 'info') {
+
+    get('message').textContent = message;
+    get('message').className = type;
+    get('message').hidden = false;
+
+    get('message').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+
+}
+
+
+function formatTime(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return '—';
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+
+    }).format(date);
+
+}
+
+
+function formatStatus(status) {
+
+    return String(status)
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, letter =>
+            letter.toUpperCase()
+        );
+
+}
+
+
+function getAction(action) {
+
+    return document.querySelector(
+        `[data-action="${action}"]`
+    );
+
+}
+
+
+function enableAction(action, enabled) {
+
+    getAction(action).disabled = !enabled;
+
+}
+
+
+function profileName(userId) {
+
+    return profiles.get(userId)?.display_name
+
+        || profiles.get(userId)?.username
+
+        || 'Unknown Racer';
+
+}
+
+
+function updateActions() {
+
+    const event = currentEvent;
+
+    const status = event.status;
+
+    const preRace = [
+
+        'draft',
+        'published',
+        'registration_open',
+        'registration_closed',
+        'postponed'
+
+    ].includes(status);
+
+    const published = [
+
+        'published',
+        'registration_open',
+        'registration_closed'
+
+    ].includes(status);
+
+    const unlocked = !event.lineup_locked;
+
+    const hasHost = officials.some(
+
+        official => official.official_role === 'host'
+
+    );
+
+    const hasCheckInHistory = registrations.some(
+
+        rider => rider.checked_in_at
+            || rider.status === 'no_show'
+
+    );
+
+    enableAction(
+        'edit',
+        isSeriesAdmin && preRace && unlocked
+    );
+
+    enableAction(
+        'officials',
+        (isSeriesAdmin || isHost)
+            && preRace && unlocked
+    );
+
+    enableAction(
+        'publish',
+        isSeriesAdmin
+            && status === 'draft'
+            && hasHost
+            && unlocked
+    );
+
+    enableAction('racers', true);
+
+    enableAction('reserves', true);
+
+    // Race Control is not installed yet.
+
+    enableAction('race-control', false);
+
+    enableAction(
+        'registration',
+        isSeriesAdmin && published && unlocked
+    );
+
+    setText(
+
+        'registration-action-title',
+
+        status === 'registration_closed'
+            ? 'Reopen Registration'
+            : 'Close Registration'
+
+    );
+
+    enableAction(
+
+        'schedule',
+
+        isSeriesAdmin
+
+            && unlocked
+
+            && (
+
+                status === 'postponed'
+
+                || (published && !hasCheckInHistory)
+
+            )
+
+    );
+
+    setText(
+
+        'schedule-action-title',
+
+        status === 'postponed'
+            ? 'Reschedule Event'
+            : 'Postpone Event'
+
+    );
+
+    enableAction(
+
+        'cancel',
+
+        isSeriesAdmin
+
+            && unlocked
+
+            && (published || status === 'postponed')
+
+    );
+
+}
+
+
+function renderEvent(seriesName, className) {
+
+    const event = currentEvent;
+
+    document.title =
+
+        event.name + ' | VSHRA Event Administration';
+
+    setText('event-name', event.name);
+
+    setText(
+
+        'event-subtitle',
+
+        seriesName + ' · '
+
+        + className + ' · Season '
+
+        + event.season
+
+    );
+
+    setText(
+        'event-date',
+        formatTime(event.scheduled_start)
+    );
+
+    setText(
+        'event-status',
+        formatStatus(event.status)
+    );
+
+    get('event-status').className =
+
+        'status-badge status-' + event.status;
+
+    setText('map-name', event.map_name || 'Not Specified');
+
+    setText(
+        'course-name',
+        event.course_name || 'Not Specified'
+    );
+
+    const isRCE = event.event_type === 'classification';
+
+    setText(
+
+        'event-type',
+
+        isRCE
+
+            ? 'Rider Classification Event'
+
+            : 'Championship Event'
+
+    );
+
+    setText(
+
+        'description',
+
+        event.description || 'No description provided.'
+
+    );
+
+    setText(
+
+        'lineup-status',
+
+        event.lineup_locked ? 'Locked' : 'Unlocked'
+
+    );
+
+    setText(
+        'registration-limit',
+        event.registration_limit
+    );
+
+    setText('reserve-limit', event.reserve_limit);
+
+    setText(
+        'qualifying-attempts',
+        event.qualifying_attempts
+    );
+
+    setText(
+        'maximum-attempts',
+        event.maximum_qualifying_attempts
+    );
+
+    setText(
+
+        'finals-capacity',
+
+        isRCE ? 'Not Applicable' : event.finals_capacity
+
+    );
+
+    setText(
+
+        'finals-attempts',
+
+        isRCE ? 'Not Applicable' : event.finals_attempts
+
+    );
+
+    const orderLabels = {
+
+        qualifier_choice: 'Qualifier Position Selection',
+
+        fastest_first: 'Fastest Qualifier First',
+
+        fastest_last: 'Fastest Qualifier Last',
+
+        random: 'Random'
+
+    };
+
+    setText(
+
+        'finals-order',
+
+        isRCE
+
+            ? 'Not Applicable'
+
+            : orderLabels[event.finals_order_method]
+
+    );
+
+    setText(
+
+        'qualifying-reset',
+
+        event.qualifying_snow_reset ? 'Enabled' : 'Disabled'
+
+    );
+
+    setText(
+
+        'finals-reset',
+
+        isRCE
+
+            ? 'Not Applicable'
+
+            : event.finals_snow_reset
+
+                ? 'Enabled'
+
+                : 'Disabled'
+
+    );
+
+    const start = new Date(event.scheduled_start);
+
+    const checkinOpen = new Date(
+
+        start.getTime()
+
+        - event.check_in_opens_minutes * 60000
+
+    );
+
+    const checkinClose = new Date(
+
+        start.getTime()
+
+        - event.check_in_closes_minutes * 60000
+
+    );
+
+    const reserveClose = new Date(
+
+        start.getTime()
+
+        - event.reserve_check_in_closes_minutes * 60000
+
+    );
+
+    setText(
+
+        'registration-opens',
+
+        event.registration_opens
+
+            ? formatTime(event.registration_opens)
+
+            : event.published_at
+
+                ? formatTime(event.published_at)
+
+                : 'Upon Publishing'
+
+    );
+
+    setText(
+
+        'registration-closes',
+
+        formatTime(
+
+            event.registration_closes
+
+                ? new Date(Math.min(
+
+                    new Date(
+                        event.registration_closes
+                    ).getTime(),
+
+                    checkinOpen.getTime()
+
+                ))
+
+                : checkinOpen
+
+        )
+
+    );
+
+    setText('checkin-opens', formatTime(checkinOpen));
+
+    setText('checkin-closes', formatTime(checkinClose));
+
+    setText('reserve-opens', formatTime(checkinClose));
+
+    setText('reserve-closes', formatTime(reserveClose));
+
+    setText('scheduled-start', formatTime(start));
+
+    const host = officials.find(
+
+        item => item.official_role === 'host'
+
+    );
+
+    const cohost = officials.find(
+
+        item => item.official_role === 'co_host'
+
+    );
+
+    setText(
+
+        'race-host',
+
+        host ? profileName(host.user_id) : 'Not Assigned'
+
+    );
+
+    setText(
+
+        'race-cohost',
+
+        cohost ? profileName(cohost.user_id) : 'Not Assigned'
+
+    );
+
+    const confirmed = registrations.filter(
+
+        rider => rider.registration_type === 'confirmed'
+
+            && ['registered', 'checked_in']
+                .includes(rider.status)
+
+    ).length;
+
+    const reserves = registrations.filter(
+
+        rider => rider.registration_type === 'reserve'
+
+            && rider.status === 'registered'
+
+    ).length;
+
+    const checkedIn = registrations.filter(
+
+        rider => rider.registration_type === 'confirmed'
+
+            && rider.status === 'checked_in'
+
+    ).length;
+
+    setText(
+
+        'confirmed-count',
+
+        confirmed + ' / ' + event.registration_limit
+
+    );
+
+    setText(
+
+        'reserve-count',
+
+        reserves + ' / ' + event.reserve_limit
+
+    );
+
+    setText(
+
+        'checkin-count',
+
+        checkedIn + ' / ' + event.registration_limit
+
+    );
+
+    updateActions();
+
+    if (activeRacerList) {
+
+        renderRacerList(activeRacerList, false);
+
+    }
+
+}
+
+
+function renderRacerList(type, scroll = true) {
+
+    activeRacerList = type;
+
+    get('racer-panel').hidden = false;
+
+    setText(
+
+        'racer-list-title',
+
+        type === 'confirmed'
+
+            ? 'Registered Racers'
+
+            : 'Reserve Riders'
+
+    );
+
+    const list = get('racer-list');
+
+    list.replaceChildren();
+
+    const riders = registrations.filter(
+
+        rider => rider.registration_type === type
+
+            && ['registered', 'checked_in']
+                .includes(rider.status)
+
+    );
+
+    get('racer-empty').hidden = riders.length > 0;
+
+    for (const rider of riders) {
+
+        const row = document.createElement('tr');
+
+        const values = [
+
+            '#' + rider.race_number,
+
+            profileName(rider.racer_id),
+
+            rider.manufacturer,
+
+            formatStatus(rider.status)
+
+        ];
+
+        for (const value of values) {
+
+            const cell = document.createElement('td');
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        }
+
+        list.appendChild(row);
+
+    }
+
+    if (scroll) {
+
+        get('racer-panel').scrollIntoView({
+
+            behavior: 'smooth'
+
+        });
+
+    }
+
+}
+
+
+async function loadEvent() {
+
+    if (loading) return;
+
+    loading = true;
+
+    get('refresh-button').disabled = true;
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error('No event was selected.');
+
+        }
+
+        const {
+
+            data: { user },
+
+            error: userError
+
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+        const {
+
+            data: event,
+
+            error: eventError
+
+        } = await supabase
+
+            .from('race_events')
+
+            .select('*')
+
+            .eq('id', eventId)
+
+            .single();
+
+        if (eventError) throw eventError;
+
+        const [
+
+            adminResult,
+
+            officialResult,
+
+            hostResult
+
+        ] = await Promise.all([
+
+            supabase.rpc('is_series_admin', {
+
+                p_series_id: event.series_id
+
+            }),
+
+            supabase.rpc('is_event_official', {
+
+                p_event_id: eventId
+
+            }),
+
+            supabase.rpc('is_event_host', {
+
+                p_event_id: eventId
+
+            })
+
+        ]);
+
+        if (adminResult.error) throw adminResult.error;
+
+        if (officialResult.error) throw officialResult.error;
+
+        if (hostResult.error) throw hostResult.error;
+
+        isSeriesAdmin = Boolean(adminResult.data);
+
+        isEventOfficial = Boolean(officialResult.data);
+
+        isHost = Boolean(hostResult.data);
+
+        if (!isSeriesAdmin && !isEventOfficial) {
+
+            throw new Error(
+
+                'Access denied. Event administration permissions required.'
+
+            );
+
+        }
+
+        const {
+
+            data: refreshedStatus,
+
+            error: refreshError
+
+        } = await supabase.rpc(
+
+            'refresh_event_status',
+
+            { p_event_id: eventId }
+
+        );
+
+        if (refreshError) throw refreshError;
+
+        event.status = refreshedStatus;
+
+        const [
+
+            seriesResult,
+
+            classResult,
+
+            officialsResult
+
+        ] = await Promise.all([
+
+            supabase
+
+                .from('series')
+
+                .select('name')
+
+                .eq('id', event.series_id)
+
+                .single(),
+
+            event.classification_id
+
+                ? supabase
+
+                    .from('series_classifications')
+
+                    .select('name')
+
+                    .eq('id', event.classification_id)
+
+                    .single()
+
+                : Promise.resolve({
+
+                    data: { name: 'RCE' },
+
+                    error: null
+
+                }),
+
+            supabase
+
+                .from('race_event_officials')
+
+                .select('user_id, official_role')
+
+                .eq('event_id', eventId)
+
+        ]);
+
+        if (seriesResult.error) throw seriesResult.error;
+
+        if (classResult.error) throw classResult.error;
+
+        if (officialsResult.error) throw officialsResult.error;
+
+        const registrationRows = [];
+
+        let offset = 0;
+
+        while (true) {
+
+            const { data, error } = await supabase
+
+                .from('event_registrations')
+
+                .select('*')
+
+                .eq('event_id', eventId)
+
+                .order('registered_at')
+
+                .order('id')
+
+                .range(offset, offset + 499);
+
+            if (error) throw error;
+
+            registrationRows.push(...data);
+
+            if (data.length < 500) break;
+
+            offset += 500;
+
+        }
+
+        const userIds = [...new Set([
+
+            ...officialsResult.data.map(
+                item => item.user_id
+            ),
+
+            ...registrationRows.map(
+                item => item.racer_id
+            )
+
+        ])];
+
+        const profileRows = [];
+
+        for (let i = 0; i < userIds.length; i += 100) {
+
+            const { data, error } = await supabase
+
+                .from('profiles')
+
+                .select('id, username, display_name')
+
+                .in('id', userIds.slice(i, i + 100));
+
+            if (error) throw error;
+
+            profileRows.push(...data);
+
+        }
+
+        profiles = new Map(
+
+            profileRows.map(item => [item.id, item])
+
+        );
+
+        currentEvent = event;
+
+        officials = officialsResult.data;
+
+        registrations = registrationRows;
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+        renderEvent(
+
+            seriesResult.data.name,
+
+            classResult.data.name
+
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (get('main-content').hidden) {
+
+            get('loading-screen').textContent =
+
+                error.message;
+
+        } else {
+
+            showMessage(error.message, 'error');
+
+            document.querySelectorAll('[data-action]')
+
+                .forEach(button => {
+
+                    button.disabled = true;
+
+                });
+
+        }
+
+    } finally {
+
+        loading = false;
+
+        get('refresh-button').disabled = false;
+
+    }
+
+}
+
+
+document.querySelectorAll('[data-action]')
+
+    .forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            if (loading || !currentEvent) return;
+
+            const action = button.dataset.action;
+
+            switch (action) {
+
+                case 'racers':
+
+                    renderRacerList('confirmed');
+
+                    break;
+
+                case 'reserves':
+
+                    renderRacerList('reserve');
+
+                    break;
+
+                case 'edit':
+
+                    showMessage(
+
+                        'Event editing will be connected in the next development stage.'
+
+                    );
+
+                    break;
+
+                case 'officials':
+
+                    showMessage(
+
+                        'Race official assignment will be connected in an upcoming stage.'
+
+                    );
+
+                    break;
+
+                case 'publish':
+
+                    showMessage(
+
+                        'Event publishing is not enabled yet.'
+
+                    );
+
+                    break;
+
+                case 'registration':
+
+                    showMessage(
+
+                        'Registration controls will be connected in an upcoming stage.'
+
+                    );
+
+                    break;
+
+                case 'schedule':
+
+                    showMessage(
+
+                        'Postponement and rescheduling controls will be connected soon.'
+
+                    );
+
+                    break;
+
+                case 'cancel':
+
+                    showMessage(
+
+                        'Event cancellation controls will be connected soon.'
+
+                    );
+
+                    break;
+
+            }
+
+        });
+
+    });
+
+
+get('refresh-button').addEventListener('click', () => {
+
+    get('message').hidden = true;
+
+    loadEvent();
+
+});
+
+
+loadEvent();
+
+</script>
+
+</body>
+</html>
