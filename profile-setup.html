@@ -1,0 +1,779 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Create Racer Profile | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.setup-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.setup-container {
+    max-width: 550px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.setup-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 30px;
+}
+
+h1 {
+    color: var(--yellow);
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 28px;
+    margin: 0 0 12px;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.profile-icon {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #252525;
+    border: 2px solid var(--yellow);
+    margin: 25px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-icon svg {
+    width: 55px;
+    height: 55px;
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 1.5;
+}
+
+.verified-account {
+    background: #202A17;
+    border: 1px solid #465C32;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 25px;
+}
+
+.verified-title {
+    color: #A8E77C;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.account-email {
+    color: #CCCCCC;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.form-group input {
+    width: 100%;
+    background: #111111;
+    border: 1px solid #444444;
+    border-radius: 5px;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 14px;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.form-help {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.notice {
+    background: #242819;
+    border: 1px solid #59652B;
+    color: #DDDDDD;
+    padding: 15px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.notice strong {
+    color: var(--yellow);
+}
+
+.primary-button {
+    width: 100%;
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+    color: black;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.primary-button:hover:not(:disabled) {
+    background: #E3FF55;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.secondary-actions a,
+.secondary-actions button {
+    color: var(--muted);
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.secondary-actions a:hover,
+.secondary-actions button:hover {
+    color: var(--yellow);
+}
+
+#message {
+    padding: 14px;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+#message.error {
+    background: #301515;
+    border: 1px solid #A33A3A;
+    color: #FFAAAA;
+}
+
+#message.success {
+    background: #17250D;
+    border: 1px solid #669933;
+    color: var(--yellow);
+}
+
+#loading-screen {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--yellow);
+}
+
+#blocked-screen {
+    text-align: center;
+    line-height: 1.6;
+}
+
+#blocked-screen a {
+    color: var(--yellow);
+}
+
+@media (max-width: 600px) {
+
+    .setup-container {
+        margin: 20px auto;
+        padding: 0 12px;
+    }
+
+    .setup-panel {
+        padding: 22px 18px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             class="setup-banner"
+             alt="VSHRA">
+    </a>
+</header>
+
+<main class="setup-container">
+
+    <div id="loading-screen">
+        Checking your account...
+    </div>
+
+    <section class="setup-panel"
+             id="blocked-screen"
+             hidden>
+
+        <h1>Account Setup</h1>
+
+        <p id="blocked-message"></p>
+
+        <p>
+            <a href="login.html">
+                Return to Login
+            </a>
+        </p>
+
+        <p>
+            <a href="index.html">
+                Return to Homepage
+            </a>
+        </p>
+
+    </section>
+
+    <section class="setup-panel"
+             id="setup-panel"
+             hidden>
+
+        <h1>Welcome to VSHRA</h1>
+
+        <p class="subtitle">
+            Create your racer profile to get started
+            with the Virtual Snowmobile Hillclimb
+            Racing Association.
+        </p>
+
+        <div class="profile-icon">
+
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <circle cx="12"
+                        cy="8"
+                        r="4"/>
+
+                <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+            </svg>
+
+        </div>
+
+        <div class="verified-account">
+
+            <div class="verified-title">
+                ✓ Email Verified
+            </div>
+
+            <div class="account-email"
+                 id="account-email"></div>
+
+        </div>
+
+        <div id="message"
+             role="alert"
+             hidden></div>
+
+        <form id="profile-form">
+
+            <div class="form-group">
+
+                <label for="username">
+                    Username
+                </label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       placeholder="Choose a unique username"
+                       minlength="3"
+                       maxlength="24"
+                       pattern="[A-Za-z0-9_]{3,24}"
+                       autocomplete="username"
+                       autocapitalize="none"
+                       spellcheck="false"
+                       required>
+
+                <div class="form-help">
+                    3–24 characters. Letters, numbers
+                    and underscores only.
+                    Your username must be unique.
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="display-name">
+                    Display Name
+                </label>
+
+                <input type="text"
+                       id="display-name"
+                       name="display-name"
+                       placeholder="Choose your racing display name"
+                       minlength="2"
+                       maxlength="40"
+                       autocomplete="nickname"
+                       required>
+
+                <div class="form-help">
+                    This name will appear on race results,
+                    standings and your public profile.
+                    Your display name can be changed later.
+                </div>
+
+            </div>
+
+            <div class="notice">
+
+                <strong>One Account. Multiple Series.</strong>
+
+                <br><br>
+
+                Your VSHRA profile is your universal
+                racing identity. You will be able to
+                join racing series, select race numbers,
+                customize your profile and track your
+                racing career.
+
+                <br><br>
+
+                Race numbers and rider classifications
+                are assigned separately from your
+                personal profile.
+
+            </div>
+
+            <button type="submit"
+                    class="primary-button"
+                    id="create-button">
+
+                CREATE MY PROFILE
+
+            </button>
+
+        </form>
+
+        <div class="secondary-actions">
+
+            <a href="index.html">
+                Return to Homepage
+            </a>
+
+            <button type="button"
+                    id="logout-button">
+                Log Out
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+let currentUser = null;
+
+let busy = false;
+
+let ready = false;
+
+
+function showMessage(message, type) {
+
+    get('message').textContent = message;
+
+    get('message').className = type;
+
+    get('message').hidden = false;
+
+}
+
+
+function showBlocked(message) {
+
+    get('loading-screen').hidden = true;
+
+    get('setup-panel').hidden = true;
+
+    get('blocked-message').textContent = message;
+
+    get('blocked-screen').hidden = false;
+
+}
+
+
+function updateControls() {
+
+    get('username').disabled = busy || !ready;
+
+    get('display-name').disabled = busy || !ready;
+
+    get('create-button').disabled = busy || !ready;
+
+    get('logout-button').disabled = busy;
+
+}
+
+
+async function initialize() {
+
+    try {
+
+        const {
+
+            data: { user },
+
+            error: userError
+
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+
+            window.location.replace('login.html');
+
+            return;
+
+        }
+
+        currentUser = user;
+
+        if (!user.email_confirmed_at) {
+
+            showBlocked(
+
+                'Please verify your email address '
+
+                + 'before creating your racer profile.'
+
+            );
+
+            return;
+
+        }
+
+        const {
+
+            data: profile,
+
+            error: profileError
+
+        } = await supabase
+
+            .from('profiles')
+
+            .select('id')
+
+            .eq('id', user.id)
+
+            .maybeSingle();
+
+        if (profileError) throw profileError;
+
+        if (profile) {
+
+            window.location.replace('profile.html');
+
+            return;
+
+        }
+
+        get('account-email').textContent =
+
+            user.email || 'Verified Account';
+
+        get('loading-screen').hidden = true;
+
+        get('setup-panel').hidden = false;
+
+        ready = true;
+
+        updateControls();
+
+        get('username').focus();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showBlocked(
+
+            'Unable to load your account: '
+
+            + error.message
+
+        );
+
+    }
+
+}
+
+
+async function createProfile(event) {
+
+    event.preventDefault();
+
+    if (busy || !ready || !currentUser) return;
+
+    const username = get('username').value.trim();
+
+    const displayName = get('display-name').value.trim();
+
+    get('message').hidden = true;
+
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+
+        showMessage(
+
+            'Username must contain 3 to 24 letters, '
+
+            + 'numbers or underscores.',
+
+            'error'
+
+        );
+
+        return;
+
+    }
+
+    if (
+
+        displayName.length < 2
+
+        || displayName.length > 40
+
+    ) {
+
+        showMessage(
+
+            'Display name must contain '
+
+            + '2 to 40 characters.',
+
+            'error'
+
+        );
+
+        return;
+
+    }
+
+    busy = true;
+
+    updateControls();
+
+    get('create-button').textContent =
+
+        'CREATING PROFILE...';
+
+    let created = false;
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            'create_racer_profile',
+
+            {
+
+                p_username: username,
+
+                p_display_name: displayName
+
+            }
+
+        );
+
+        if (error) throw error;
+
+        if (data !== currentUser.id) {
+
+            throw new Error(
+
+                'Profile creation could not be confirmed. '
+
+                + 'Please refresh the page.'
+
+            );
+
+        }
+
+        created = true;
+
+        ready = false;
+
+        showMessage(
+
+            'Your racer profile has been successfully '
+
+            + 'created. Welcome to VSHRA!',
+
+            'success'
+
+        );
+
+        get('create-button').textContent =
+
+            'PROFILE CREATED';
+
+        setTimeout(() => {
+
+            window.location.replace('profile.html');
+
+        }, 1200);
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(error.message, 'error');
+
+        get('create-button').textContent =
+
+            'CREATE MY PROFILE';
+
+    } finally {
+
+        busy = false;
+
+        if (!created) {
+
+            updateControls();
+
+        }
+
+    }
+
+}
+
+
+async function logout() {
+
+    if (busy) return;
+
+    busy = true;
+
+    updateControls();
+
+    try {
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) throw error;
+
+        window.location.replace('index.html');
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+        busy = false;
+
+        updateControls();
+
+    }
+
+}
+
+
+get('profile-form').addEventListener(
+
+    'submit',
+
+    createProfile
+
+);
+
+
+get('logout-button').addEventListener(
+
+    'click',
+
+    logout
+
+);
+
+
+initialize();
+
+</script>
+
+</body>
+</html>
