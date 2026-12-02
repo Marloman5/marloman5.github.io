@@ -1,0 +1,1843 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Publish Event | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.publish-container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    font-size: 18px;
+    text-transform: uppercase;
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span:first-child {
+    color: var(--muted);
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.description {
+    color: #DDDDDD;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    background: #242819;
+    border: 1px solid #59652B;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 20px;
+    color: var(--yellow);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.requirement {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.requirement:last-child {
+    border-bottom: none;
+}
+
+.requirement-icon {
+    font-size: 19px;
+    font-weight: bold;
+    min-width: 25px;
+}
+
+.requirement.pass .requirement-icon {
+    color: #8CDB65;
+}
+
+.requirement.fail .requirement-icon {
+    color: #FF6666;
+}
+
+.requirement.warning .requirement-icon {
+    color: #FFB347;
+}
+
+.requirement-title {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.requirement-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.6;
+    margin: 20px 0;
+    font-size: 14px;
+}
+
+.confirmation input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--yellow);
+}
+
+.button-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    padding: 14px 22px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: var(--yellow);
+    color: black;
+    border: 1px solid var(--yellow);
+}
+
+.secondary-button {
+    background: #222222;
+    color: white;
+    border: 1px solid #444444;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#loading-screen {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--yellow);
+}
+
+#message {
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+#message.error {
+    background: #301515;
+    color: #FFAAAA;
+    border: 1px solid #A33A3A;
+}
+
+#message.success {
+    background: #17250D;
+    color: var(--yellow);
+    border: 1px solid #669933;
+}
+
+@media (max-width: 600px) {
+
+    .publish-container {
+        padding: 0 10px;
+        margin-top: 20px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .detail-row {
+        font-size: 12px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             class="admin-banner"
+             alt="VSHRA">
+    </a>
+</header>
+
+<div id="loading-screen">
+    Loading publishing review...
+</div>
+
+<main class="publish-container"
+      id="main-content"
+      hidden>
+
+    <h1>Publish Event</h1>
+
+    <p class="subtitle" id="event-subtitle"></p>
+
+    <div id="message" role="alert" hidden></div>
+
+    <div class="notice">
+        Review all event information before publishing.
+        Published events become publicly accessible,
+        and eligible racers can register when the
+        registration window opens.
+    </div>
+
+    <div class="details-grid">
+
+        <section class="panel">
+
+            <h2>Event Information</h2>
+
+            <div class="detail-row">
+                <span>Event Name</span>
+                <span id="event-name">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Series</span>
+                <span id="series-name">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Event Type</span>
+                <span id="event-type">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Classification</span>
+                <span id="classification">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Season</span>
+                <span id="season">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Map</span>
+                <span id="map-name">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Course</span>
+                <span id="course-name">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Current Status</span>
+                <span id="current-status">—</span>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Race Officials</h2>
+
+            <div class="detail-row">
+                <span>Race Host</span>
+                <span id="race-host">Not Assigned</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Race Co-Host</span>
+                <span id="race-cohost">Not Assigned</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Twitch Verification</span>
+                <span>Pending Implementation</span>
+            </div>
+
+            <div class="button-row">
+
+                <a class="secondary-button"
+                   id="officials-button"
+                   href="#">
+                    Manage Officials
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Event Schedule</h2>
+
+            <div class="detail-row">
+                <span>Registration Opens</span>
+                <span id="registration-opens">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Registration Closes</span>
+                <span id="registration-closes">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Confirmed Check-In Opens</span>
+                <span id="checkin-opens">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Confirmed Check-In Closes</span>
+                <span id="checkin-closes">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Reserve Claims Open</span>
+                <span id="reserve-opens">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Reserve Claims Close</span>
+                <span id="reserve-closes">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Event Start</span>
+                <span id="event-start">—</span>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Competition Settings</h2>
+
+            <div class="detail-row">
+                <span>Confirmed Racer Capacity</span>
+                <span id="registration-limit">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Reserve Rider Capacity</span>
+                <span id="reserve-limit">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Qualifying Attempts</span>
+                <span id="qualifying-attempts">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Maximum Qualifying Attempts</span>
+                <span id="maximum-attempts">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Capacity</span>
+                <span id="finals-capacity">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Attempts</span>
+                <span id="finals-attempts">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Starting Order</span>
+                <span id="finals-order">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Qualifying Snow Reset</span>
+                <span id="qualifying-reset">—</span>
+            </div>
+
+            <div class="detail-row">
+                <span>Finals Snow Reset Between Riders</span>
+                <span id="finals-reset">—</span>
+            </div>
+
+        </section>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Event Description</h2>
+
+        <div class="description" id="description"></div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Publishing Requirements</h2>
+
+        <div id="requirements-list"></div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Publishing Confirmation</h2>
+
+        <div class="detail-row">
+            <span>Expected Status After Publishing</span>
+            <span id="expected-status">—</span>
+        </div>
+
+        <div class="notice" id="development-notice">
+            Public publishing is temporarily disabled
+            on this page while Twitch verification and
+            other launch requirements are being developed.
+            You can review the event without publishing it.
+        </div>
+
+        <label class="confirmation">
+
+            <input type="checkbox"
+                   id="confirm-publish"
+                   disabled>
+
+            <span>
+                I have reviewed the event information,
+                schedule, officials and competition
+                settings. I understand that publishing
+                makes this event publicly accessible.
+            </span>
+
+        </label>
+
+        <div class="button-row">
+
+            <button class="primary-button"
+                    id="publish-button"
+                    disabled>
+                Publish Event
+            </button>
+
+            <a class="secondary-button"
+               id="edit-button"
+               href="#">
+                Edit Event
+            </a>
+
+            <a class="secondary-button"
+               id="back-button"
+               href="admin-events.html">
+                Back to Event Management
+            </a>
+
+            <button class="secondary-button"
+                    id="refresh-button">
+                Refresh Review
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+// Temporary website-level development lock.
+// This is not a database security restriction.
+// Do not enable until launch requirements are complete.
+
+const PUBLIC_PUBLISHING_ENABLED = false;
+
+let currentEvent = null;
+let currentSeries = null;
+let currentClassification = null;
+
+let officials = [];
+let profiles = new Map();
+
+let requirements = [];
+let busy = false;
+let ready = false;
+let isSeriesAdmin = false;
+
+
+function setText(id, value) {
+
+    get(id).textContent = value ?? '—';
+
+}
+
+
+function showMessage(message, type) {
+
+    get('message').textContent = message;
+
+    get('message').className = type;
+
+    get('message').hidden = false;
+
+    get('message').scrollIntoView({
+
+        behavior: 'smooth',
+
+        block: 'center'
+
+    });
+
+}
+
+
+function formatTime(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return 'Invalid Date';
+
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+
+        year: 'numeric',
+
+        month: 'short',
+
+        day: 'numeric',
+
+        hour: 'numeric',
+
+        minute: '2-digit',
+
+        timeZoneName: 'short'
+
+    }).format(date);
+
+}
+
+
+function formatStatus(value) {
+
+    return String(value)
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, letter =>
+
+            letter.toUpperCase()
+
+        );
+
+}
+
+
+function profileName(userId) {
+
+    return profiles.get(userId)?.display_name
+
+        || profiles.get(userId)?.username
+
+        || 'Unknown Account';
+
+}
+
+
+function officialByRole(role) {
+
+    return officials.find(
+
+        official => official.official_role === role
+
+    );
+
+}
+
+
+function scheduleTimes() {
+
+    const event = currentEvent;
+
+    const start = new Date(event.scheduled_start);
+
+    const checkinOpen = new Date(
+
+        start.getTime()
+
+        - event.check_in_opens_minutes * 60000
+
+    );
+
+    const checkinClose = new Date(
+
+        start.getTime()
+
+        - event.check_in_closes_minutes * 60000
+
+    );
+
+    const reserveClose = new Date(
+
+        start.getTime()
+
+        - event.reserve_check_in_closes_minutes * 60000
+
+    );
+
+    const registrationClose =
+
+        event.registration_closes
+
+            ? new Date(Math.min(
+
+                new Date(
+
+                    event.registration_closes
+
+                ).getTime(),
+
+                checkinOpen.getTime()
+
+            ))
+
+            : checkinOpen;
+
+    return {
+
+        start,
+
+        checkinOpen,
+
+        checkinClose,
+
+        reserveClose,
+
+        registrationClose
+
+    };
+
+}
+
+
+function expectedStatus() {
+
+    const event = currentEvent;
+
+    const times = scheduleTimes();
+
+    const now = Date.now();
+
+    if (event.status !== 'draft') {
+
+        return formatStatus(event.status);
+
+    }
+
+    if (
+
+        event.registration_manually_closed
+
+        || now >= times.registrationClose.getTime()
+
+    ) {
+
+        return 'Registration Closed';
+
+    }
+
+    if (
+
+        event.registration_opens
+
+        && now < new Date(
+
+            event.registration_opens
+
+        ).getTime()
+
+    ) {
+
+        return 'Published — Registration Not Yet Open';
+
+    }
+
+    return 'Registration Open';
+
+}
+
+
+function addRequirement(title, description, status) {
+
+    requirements.push({
+
+        title,
+
+        description,
+
+        status
+
+    });
+
+}
+
+
+function buildRequirements() {
+
+    requirements = [];
+
+    const event = currentEvent;
+
+    const times = scheduleTimes();
+
+    const now = Date.now();
+
+    const host = officialByRole('host');
+
+    const cohost = officialByRole('co_host');
+
+    const isRCE = event.event_type === 'classification';
+
+    addRequirement(
+
+        'Series Administration Permission',
+
+        isSeriesAdmin
+
+            ? 'You have permission to publish this event.'
+
+            : 'Series Administration permission is required.',
+
+        isSeriesAdmin ? 'pass' : 'fail'
+
+    );
+
+    addRequirement(
+
+        'Approved Series',
+
+        currentSeries.status === 'approved'
+
+            ? 'The event belongs to an approved series.'
+
+            : 'The series is not approved.',
+
+        currentSeries.status === 'approved'
+
+            ? 'pass' : 'fail'
+
+    );
+
+    addRequirement(
+
+        'Draft Event',
+
+        event.status === 'draft'
+
+            ? 'The event is currently unpublished.'
+
+            : 'Only draft events can be published.',
+
+        event.status === 'draft'
+
+            ? 'pass' : 'fail'
+
+    );
+
+    const validName =
+
+        event.name.trim().length >= 3
+
+        && event.name.trim().length <= 100;
+
+    addRequirement(
+
+        'Event Name',
+
+        validName
+
+            ? 'A valid event name has been provided.'
+
+            : 'A valid event name is required.',
+
+        validName ? 'pass' : 'fail'
+
+    );
+
+    const validClassification =
+
+        isRCE
+
+            ? !event.classification_id
+
+            : Boolean(
+
+                currentClassification
+
+                && currentClassification.active
+
+            );
+
+    addRequirement(
+
+        'Event Classification',
+
+        validClassification
+
+            ? isRCE
+
+                ? 'Rider Classification Event.'
+
+                : currentClassification.name
+
+                  + ' is an active classification.'
+
+            : 'The event classification is invalid or inactive.',
+
+        validClassification ? 'pass' : 'fail'
+
+    );
+
+    const futureStart = times.start.getTime() > now;
+
+    addRequirement(
+
+        'Scheduled Event Start',
+
+        futureStart
+
+            ? 'The scheduled event start is in the future.'
+
+            : 'The scheduled event start must be in the future.',
+
+        futureStart ? 'pass' : 'fail'
+
+    );
+
+    const beforeCheckin =
+
+        now < times.checkinOpen.getTime();
+
+    addRequirement(
+
+        'Check-In Has Not Started',
+
+        beforeCheckin
+
+            ? 'The event is still before its check-in window.'
+
+            : 'The confirmed check-in window has already started.',
+
+        beforeCheckin ? 'pass' : 'fail'
+
+    );
+
+    const registrationAvailable =
+
+        now < times.registrationClose.getTime()
+
+        && !event.registration_manually_closed;
+
+    addRequirement(
+
+        'Registration Window',
+
+        registrationAvailable
+
+            ? 'Registration has not passed its closing time.'
+
+            : 'The registration window is already closed.',
+
+        registrationAvailable ? 'pass' : 'fail'
+
+    );
+
+    addRequirement(
+
+        'Race Host Assigned',
+
+        host
+
+            ? profileName(host.user_id)
+
+              + ' is assigned as Race Host.'
+
+            : 'A Race Host must be assigned before publishing.',
+
+        host ? 'pass' : 'fail'
+
+    );
+
+    addRequirement(
+
+        'Race Co-Host Assigned',
+
+        cohost
+
+            ? profileName(cohost.user_id)
+
+              + ' is assigned as Race Co-Host.'
+
+            : 'No Co-Host is assigned. A Co-Host can be assigned later before the lineup is locked.',
+
+        cohost ? 'pass' : 'warning'
+
+    );
+
+    const courseProvided = Boolean(
+
+        event.map_name?.trim()
+
+        && event.course_name?.trim()
+
+    );
+
+    addRequirement(
+
+        'Course Information',
+
+        courseProvided
+
+            ? 'Map and course information are provided.'
+
+            : 'Map or course information is missing.',
+
+        courseProvided ? 'pass' : 'warning'
+
+    );
+
+    addRequirement(
+
+        'Lineup Unlocked',
+
+        !event.lineup_locked
+
+            ? 'The event lineup has not been locked.'
+
+            : 'The event lineup is locked.',
+
+        !event.lineup_locked ? 'pass' : 'fail'
+
+    );
+
+    addRequirement(
+
+        'Twitch Verification',
+
+        'Twitch account verification has not been implemented.',
+
+        'warning'
+
+    );
+
+    addRequirement(
+
+        'Public Publishing Availability',
+
+        PUBLIC_PUBLISHING_ENABLED
+
+            ? 'Public publishing is enabled on this page.'
+
+            : 'Public publishing is temporarily disabled during development.',
+
+        PUBLIC_PUBLISHING_ENABLED
+
+            ? 'pass' : 'fail'
+
+    );
+
+}
+
+
+function renderRequirements() {
+
+    const list = get('requirements-list');
+
+    list.replaceChildren();
+
+    const icons = {
+
+        pass: '✓',
+
+        fail: '✕',
+
+        warning: '⚠'
+
+    };
+
+    for (const requirement of requirements) {
+
+        const row = document.createElement('div');
+
+        row.className =
+
+            'requirement ' + requirement.status;
+
+        const icon = document.createElement('div');
+
+        icon.className = 'requirement-icon';
+
+        icon.textContent = icons[requirement.status];
+
+        const content = document.createElement('div');
+
+        const title = document.createElement('div');
+
+        title.className = 'requirement-title';
+
+        title.textContent = requirement.title;
+
+        const description = document.createElement('div');
+
+        description.className =
+
+            'requirement-description';
+
+        description.textContent =
+
+            requirement.description;
+
+        content.appendChild(title);
+
+        content.appendChild(description);
+
+        row.appendChild(icon);
+
+        row.appendChild(content);
+
+        list.appendChild(row);
+
+    }
+
+}
+
+
+function updateControls() {
+
+    const hasFailures = requirements.some(
+
+        requirement => requirement.status === 'fail'
+
+    );
+
+    const allowed =
+
+        ready
+
+        && !busy
+
+        && !hasFailures
+
+        && PUBLIC_PUBLISHING_ENABLED;
+
+    get('confirm-publish').disabled = !allowed;
+
+    get('publish-button').disabled =
+
+        !allowed || !get('confirm-publish').checked;
+
+    get('refresh-button').disabled = busy;
+
+    get('development-notice').hidden =
+
+        PUBLIC_PUBLISHING_ENABLED;
+
+}
+
+
+function renderEvent() {
+
+    const event = currentEvent;
+
+    const isRCE = event.event_type === 'classification';
+
+    const className =
+
+        isRCE
+
+            ? 'RCE'
+
+            : currentClassification?.name || 'Unknown';
+
+    setText(
+
+        'event-subtitle',
+
+        event.name
+
+        + ' · ' + className
+
+        + ' · Season ' + event.season
+
+    );
+
+    setText('event-name', event.name);
+
+    setText('series-name', currentSeries.name);
+
+    setText(
+
+        'event-type',
+
+        isRCE
+
+            ? 'Rider Classification Event'
+
+            : 'Championship Event'
+
+    );
+
+    setText('classification', className);
+
+    setText('season', event.season);
+
+    setText('map-name', event.map_name || 'Not Specified');
+
+    setText(
+
+        'course-name',
+
+        event.course_name || 'Not Specified'
+
+    );
+
+    setText('current-status', formatStatus(event.status));
+
+    setText(
+
+        'description',
+
+        event.description || 'No description provided.'
+
+    );
+
+    const host = officialByRole('host');
+
+    const cohost = officialByRole('co_host');
+
+    setText(
+
+        'race-host',
+
+        host
+
+            ? profileName(host.user_id)
+
+            : 'Not Assigned'
+
+    );
+
+    setText(
+
+        'race-cohost',
+
+        cohost
+
+            ? profileName(cohost.user_id)
+
+            : 'Not Assigned'
+
+    );
+
+    const times = scheduleTimes();
+
+    setText(
+
+        'registration-opens',
+
+        event.registration_opens
+
+            ? formatTime(event.registration_opens)
+
+            : 'Upon Publishing'
+
+    );
+
+    setText(
+
+        'registration-closes',
+
+        formatTime(times.registrationClose)
+
+    );
+
+    setText(
+
+        'checkin-opens',
+
+        formatTime(times.checkinOpen)
+
+    );
+
+    setText(
+
+        'checkin-closes',
+
+        formatTime(times.checkinClose)
+
+    );
+
+    setText(
+
+        'reserve-opens',
+
+        formatTime(times.checkinClose)
+
+    );
+
+    setText(
+
+        'reserve-closes',
+
+        formatTime(times.reserveClose)
+
+    );
+
+    setText(
+
+        'event-start',
+
+        formatTime(times.start)
+
+    );
+
+    setText(
+
+        'registration-limit',
+
+        event.registration_limit
+
+    );
+
+    setText('reserve-limit', event.reserve_limit);
+
+    setText(
+
+        'qualifying-attempts',
+
+        event.qualifying_attempts
+
+    );
+
+    setText(
+
+        'maximum-attempts',
+
+        event.maximum_qualifying_attempts
+
+    );
+
+    setText(
+
+        'finals-capacity',
+
+        isRCE ? 'Not Applicable' : event.finals_capacity
+
+    );
+
+    setText(
+
+        'finals-attempts',
+
+        isRCE ? 'Not Applicable' : event.finals_attempts
+
+    );
+
+    const orderLabels = {
+
+        qualifier_choice: 'Qualifier Position Selection',
+
+        fastest_first: 'Fastest Qualifier First',
+
+        fastest_last: 'Fastest Qualifier Last',
+
+        random: 'Random'
+
+    };
+
+    setText(
+
+        'finals-order',
+
+        isRCE
+
+            ? 'Not Applicable'
+
+            : orderLabels[event.finals_order_method]
+
+    );
+
+    setText(
+
+        'qualifying-reset',
+
+        event.qualifying_snow_reset
+
+            ? 'Enabled' : 'Disabled'
+
+    );
+
+    setText(
+
+        'finals-reset',
+
+        isRCE
+
+            ? 'Not Applicable'
+
+            : event.finals_snow_reset
+
+                ? 'Enabled' : 'Disabled'
+
+    );
+
+    setText('expected-status', expectedStatus());
+
+    get('back-button').href =
+
+        'admin-manage-event.html?id='
+
+        + encodeURIComponent(eventId);
+
+    get('edit-button').href =
+
+        'admin-create-event.html?id='
+
+        + encodeURIComponent(eventId);
+
+    get('officials-button').href =
+
+        'admin-event-officials.html?id='
+
+        + encodeURIComponent(eventId);
+
+    get('edit-button').hidden =
+
+        event.status !== 'draft'
+
+        || event.lineup_locked;
+
+    get('officials-button').hidden =
+
+        event.status !== 'draft'
+
+        || event.lineup_locked;
+
+    buildRequirements();
+
+    renderRequirements();
+
+}
+
+
+async function loadPage() {
+
+    if (busy) return;
+
+    busy = true;
+
+    ready = false;
+
+    get('confirm-publish').checked = false;
+
+    updateControls();
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error('No event was selected.');
+
+        }
+
+        const {
+
+            data: { user },
+
+            error: userError
+
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+        const {
+
+            data: event,
+
+            error: eventError
+
+        } = await supabase
+
+            .from('race_events')
+
+            .select('*')
+
+            .eq('id', eventId)
+
+            .single();
+
+        if (eventError) throw eventError;
+
+        const {
+
+            data: admin,
+
+            error: adminError
+
+        } = await supabase.rpc(
+
+            'is_series_admin',
+
+            { p_series_id: event.series_id }
+
+        );
+
+        if (adminError) throw adminError;
+
+        isSeriesAdmin = Boolean(admin);
+
+        if (!isSeriesAdmin) {
+
+            throw new Error(
+
+                'Access denied. Series Administration required.'
+
+            );
+
+        }
+
+        const [
+
+            seriesResult,
+
+            classificationResult,
+
+            officialsResult
+
+        ] = await Promise.all([
+
+            supabase
+
+                .from('series')
+
+                .select('id, name, status')
+
+                .eq('id', event.series_id)
+
+                .single(),
+
+            event.classification_id
+
+                ? supabase
+
+                    .from('series_classifications')
+
+                    .select('id, name, active')
+
+                    .eq('id', event.classification_id)
+
+                    .single()
+
+                : Promise.resolve({
+
+                    data: null,
+
+                    error: null
+
+                }),
+
+            supabase
+
+                .from('race_event_officials')
+
+                .select('user_id, official_role')
+
+                .eq('event_id', eventId)
+
+        ]);
+
+        if (seriesResult.error) {
+
+            throw seriesResult.error;
+
+        }
+
+        if (classificationResult.error) {
+
+            throw classificationResult.error;
+
+        }
+
+        if (officialsResult.error) {
+
+            throw officialsResult.error;
+
+        }
+
+        const userIds = [...new Set(
+
+            officialsResult.data.map(
+
+                official => official.user_id
+
+            )
+
+        )];
+
+        let profileRows = [];
+
+        if (userIds.length) {
+
+            const { data, error } = await supabase
+
+                .from('profiles')
+
+                .select('id, username, display_name')
+
+                .in('id', userIds);
+
+            if (error) throw error;
+
+            profileRows = data;
+
+        }
+
+        profiles = new Map(
+
+            profileRows.map(profile => [
+
+                profile.id,
+
+                profile
+
+            ])
+
+        );
+
+        currentEvent = event;
+
+        currentSeries = seriesResult.data;
+
+        currentClassification = classificationResult.data;
+
+        officials = officialsResult.data;
+
+        renderEvent();
+
+        ready = true;
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (get('main-content').hidden) {
+
+            get('loading-screen').textContent =
+
+                error.message;
+
+        } else {
+
+            showMessage(error.message, 'error');
+
+        }
+
+    } finally {
+
+        busy = false;
+
+        updateControls();
+
+    }
+
+}
+
+
+async function publishEvent() {
+
+    if (
+
+        busy
+
+        || !ready
+
+        || !isSeriesAdmin
+
+        || !PUBLIC_PUBLISHING_ENABLED
+
+        || !get('confirm-publish').checked
+
+    ) return;
+
+    buildRequirements();
+
+    renderRequirements();
+
+    if (requirements.some(
+
+        requirement => requirement.status === 'fail'
+
+    )) {
+
+        updateControls();
+
+        showMessage(
+
+            'Publishing requirements have not been met.',
+
+            'error'
+
+        );
+
+        return;
+
+    }
+
+    const confirmed = window.confirm(
+
+        'Publish "' + currentEvent.name + '"? '
+
+        + 'This event will become publicly accessible.'
+
+    );
+
+    if (!confirmed) return;
+
+    busy = true;
+
+    updateControls();
+
+    get('message').hidden = true;
+
+    get('publish-button').textContent = 'Publishing...';
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            'publish_race_event',
+
+            { p_event_id: eventId }
+
+        );
+
+        if (error) throw error;
+
+        ready = false;
+
+        currentEvent.status = data;
+
+        setText('current-status', formatStatus(data));
+
+        setText('expected-status', formatStatus(data));
+
+        get('confirm-publish').checked = false;
+
+        get('edit-button').hidden = true;
+
+        get('officials-button').hidden = true;
+
+        get('publish-button').textContent =
+
+            'Event Published';
+
+        buildRequirements();
+
+        renderRequirements();
+
+        showMessage(
+
+            'Event successfully published. Current status: '
+
+            + formatStatus(data) + '.',
+
+            'success'
+
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(error.message, 'error');
+
+        get('publish-button').textContent =
+
+            'Publish Event';
+
+    } finally {
+
+        busy = false;
+
+        updateControls();
+
+    }
+
+}
+
+
+get('confirm-publish').addEventListener(
+
+    'change',
+
+    updateControls
+
+);
+
+
+get('publish-button').addEventListener(
+
+    'click',
+
+    publishEvent
+
+);
+
+
+get('refresh-button').addEventListener('click', () => {
+
+    get('message').hidden = true;
+
+    loadPage();
+
+});
+
+
+loadPage();
+
+</script>
+
+</body>
+</html>
