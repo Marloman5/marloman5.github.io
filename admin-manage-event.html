@@ -1428,13 +1428,15 @@ case 'publish':
 
     break;
 
-                case 'registration':
+case 'registration':
 
-                    showMessage(
-                        'Registration controls will be connected in an upcoming stage.'
-                    );
+    if (!isSeriesAdmin) return;
 
-                    break;
+    window.location.href =
+        'admin-event-registration.html?id='
+        + encodeURIComponent(currentEvent.id);
+
+    break;
 
                 case 'schedule':
 
