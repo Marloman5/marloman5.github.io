@@ -1,0 +1,1582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Race Officials | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.officials-container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.officials-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 25px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.panel-description {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.current-official {
+    background: #111111;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.current-label {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.official-name {
+    font-size: 22px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.official-username {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input,
+select {
+    width: 100%;
+    background: #111111;
+    color: white;
+    border: 1px solid #444444;
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+input:focus,
+select:focus {
+    outline: 1px solid var(--yellow);
+    border-color: var(--yellow);
+}
+
+input:disabled,
+select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: var(--yellow);
+    color: black;
+    border: 1px solid var(--yellow);
+}
+
+.secondary-button {
+    background: #222222;
+    color: white;
+    border: 1px solid #444444;
+}
+
+.danger-button {
+    background: #301515;
+    color: #FF8888;
+    border: 1px solid #A33A3A;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.notice {
+    background: #242819;
+    border: 1px solid #59652B;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 20px;
+    color: var(--yellow);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.permission-note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 15px;
+}
+
+.history-panel {
+    margin-bottom: 25px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th {
+    background: #111111;
+    color: var(--yellow);
+    text-align: left;
+    padding: 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.history-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+}
+
+#loading-screen {
+    text-align: center;
+    color: var(--yellow);
+    padding: 80px 20px;
+}
+
+#message {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    line-height: 1.5;
+}
+
+#message.error {
+    background: #301515;
+    color: #FFAAAA;
+    border: 1px solid #A33A3A;
+}
+
+#message.success {
+    background: #17250D;
+    color: var(--yellow);
+    border: 1px solid #669933;
+}
+
+#message.info {
+    background: #222222;
+    color: #DDDDDD;
+    border: 1px solid #555555;
+}
+
+@media (max-width: 600px) {
+
+    .officials-container {
+        padding: 0 10px;
+        margin-top: 20px;
+    }
+
+    .officials-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .history-table th,
+    .history-table td {
+        padding: 9px;
+        font-size: 11px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             class="admin-banner"
+             alt="VSHRA">
+    </a>
+</header>
+
+<div id="loading-screen">
+    Loading race official assignments...
+</div>
+
+<main class="officials-container" id="main-content" hidden>
+
+    <h1>Assign Race Officials</h1>
+
+    <p class="subtitle" id="event-subtitle"></p>
+
+    <div id="message" role="alert" hidden></div>
+
+    <div class="notice" id="permission-notice"></div>
+
+    <div class="notice">
+        Development Mode: Twitch verification is not
+        currently enforced. Official assignments require
+        a verified website account. Twitch verification
+        will be required before official competition.
+    </div>
+
+    <div class="officials-grid">
+
+        <!-- RACE HOST -->
+
+        <section class="panel">
+
+            <h2>🛡️ Race Host</h2>
+
+            <p class="panel-description">
+                Primary event official responsible for
+                overseeing the competition and assigning
+                the Race Co-Host.
+            </p>
+
+            <div class="current-official">
+
+                <div class="current-label">
+                    Currently Assigned
+                </div>
+
+                <div class="official-name" id="host-name">
+                    Not Assigned
+                </div>
+
+                <div class="official-username"
+                     id="host-username"></div>
+
+            </div>
+
+            <div class="field">
+
+                <label for="host-search">
+                    Search Website Accounts
+                </label>
+
+                <input id="host-search"
+                       type="search"
+                       maxlength="100"
+                       placeholder="Search name or username">
+
+            </div>
+
+            <div class="field">
+
+                <label for="host-select">
+                    Select Race Host
+                </label>
+
+                <select id="host-select">
+                    <option value="">
+                        Select an account
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="button-row">
+
+                <button class="primary-button"
+                        id="assign-host">
+                    Assign Host
+                </button>
+
+                <button class="danger-button"
+                        id="remove-host">
+                    Remove Host
+                </button>
+
+            </div>
+
+            <p class="permission-note" id="host-note">
+                Only Series Administration can assign,
+                replace or remove the Race Host.
+            </p>
+
+        </section>
+
+        <!-- RACE CO-HOST -->
+
+        <section class="panel">
+
+            <h2>🛡️ Race Co-Host</h2>
+
+            <p class="panel-description">
+                Secondary event official responsible
+                for assisting the Race Host with
+                competition operations and timing.
+            </p>
+
+            <div class="current-official">
+
+                <div class="current-label">
+                    Currently Assigned
+                </div>
+
+                <div class="official-name" id="cohost-name">
+                    Not Assigned
+                </div>
+
+                <div class="official-username"
+                     id="cohost-username"></div>
+
+            </div>
+
+            <div class="field">
+
+                <label for="cohost-search">
+                    Search Website Accounts
+                </label>
+
+                <input id="cohost-search"
+                       type="search"
+                       maxlength="100"
+                       placeholder="Search name or username">
+
+            </div>
+
+            <div class="field">
+
+                <label for="cohost-select">
+                    Select Race Co-Host
+                </label>
+
+                <select id="cohost-select">
+                    <option value="">
+                        Select an account
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="button-row">
+
+                <button class="primary-button"
+                        id="assign-cohost">
+                    Assign Co-Host
+                </button>
+
+                <button class="danger-button"
+                        id="remove-cohost">
+                    Remove Co-Host
+                </button>
+
+            </div>
+
+            <p class="permission-note" id="cohost-note">
+                Series Administration or the assigned
+                Race Host can manage this position.
+            </p>
+
+        </section>
+
+    </div>
+
+    <!-- ASSIGNMENT HISTORY -->
+
+    <section class="panel history-panel" id="history-panel">
+
+        <h2>Assignment History</h2>
+
+        <div class="table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Official</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                        <th>Performed By</th>
+                    </tr>
+                </thead>
+
+                <tbody id="history-list"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-message"
+             id="history-empty"
+             hidden>
+            No assignment history found.
+        </div>
+
+    </section>
+
+    <div class="button-row">
+
+        <a href="admin-events.html"
+           class="primary-button"
+           id="back-button">
+            Back to Event Management
+        </a>
+
+        <button class="secondary-button"
+                id="refresh-button">
+            Refresh Officials
+        </button>
+
+    </div>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+let currentEvent = null;
+let currentUser = null;
+
+let officials = [];
+let accounts = [];
+let history = [];
+
+let profileMap = new Map();
+
+let isSeriesAdmin = false;
+let isHost = false;
+
+let busy = false;
+let ready = false;
+
+
+function showMessage(message, type = 'info') {
+
+    get('message').textContent = message;
+
+    get('message').className = type;
+
+    get('message').hidden = false;
+
+    get('message').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+
+}
+
+
+function formatTime(value) {
+
+    if (!value) return '—';
+
+    return new Intl.DateTimeFormat(undefined, {
+
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+
+    }).format(new Date(value));
+
+}
+
+
+function profileName(userId) {
+
+    return profileMap.get(userId)?.display_name
+
+        || profileMap.get(userId)?.username
+
+        || 'Unknown Account';
+
+}
+
+
+function currentOfficial(role) {
+
+    return officials.find(
+        official => official.official_role === role
+    );
+
+}
+
+
+function canModifyOfficials() {
+
+    return Boolean(
+
+        currentEvent
+
+        && !currentEvent.lineup_locked
+
+        && [
+
+            'draft',
+            'published',
+            'registration_open',
+            'registration_closed',
+            'postponed'
+
+        ].includes(currentEvent.status)
+
+    );
+
+}
+
+
+function canManageHost() {
+
+    return isSeriesAdmin && canModifyOfficials();
+
+}
+
+
+function canManageCoHost() {
+
+    return (isSeriesAdmin || isHost)
+
+        && canModifyOfficials()
+
+        && Boolean(currentOfficial('host'));
+
+}
+
+
+function renderCurrentOfficial(role, prefix) {
+
+    const official = currentOfficial(role);
+
+    if (!official) {
+
+        get(prefix + '-name').textContent =
+            'Not Assigned';
+
+        get(prefix + '-username').textContent = '';
+
+        return;
+
+    }
+
+    const profile = profileMap.get(official.user_id);
+
+    get(prefix + '-name').textContent =
+
+        profileName(official.user_id);
+
+    get(prefix + '-username').textContent =
+
+        profile?.username
+
+            ? '@' + profile.username
+
+            : '';
+
+}
+
+
+function renderAccountOptions(role, prefix) {
+
+    const select = get(prefix + '-select');
+
+    const previousSelection = select.value;
+
+    const search = get(prefix + '-search')
+
+        .value.trim().toLowerCase();
+
+    const oppositeRole =
+
+        role === 'host' ? 'co_host' : 'host';
+
+    const oppositeOfficial =
+
+        currentOfficial(oppositeRole);
+
+    const assignedOfficial = currentOfficial(role);
+
+    select.replaceChildren();
+
+    const placeholder = document.createElement('option');
+
+    placeholder.value = '';
+
+    placeholder.textContent = 'Select an account';
+
+    select.appendChild(placeholder);
+
+    const filteredAccounts = accounts.filter(account => {
+
+        if (account.id === oppositeOfficial?.user_id) {
+
+            return false;
+
+        }
+
+        if (account.id === assignedOfficial?.user_id) {
+
+            return false;
+
+        }
+
+        const searchable =
+
+            (account.display_name + ' ' + account.username)
+
+                .toLowerCase();
+
+        return searchable.includes(search);
+
+    });
+
+    for (const account of filteredAccounts) {
+
+        const option = document.createElement('option');
+
+        option.value = account.id;
+
+        option.textContent =
+
+            account.display_name
+
+            + ' (@' + account.username + ')'
+
+            + (
+
+                account.id === currentUser?.id
+
+                    ? ' — Your Account'
+
+                    : ''
+
+            );
+
+        select.appendChild(option);
+
+    }
+
+    if (!filteredAccounts.length) {
+
+        placeholder.textContent =
+            'No matching accounts';
+
+    }
+
+    if (filteredAccounts.some(
+
+        account => account.id === previousSelection
+
+    )) {
+
+        select.value = previousSelection;
+
+    }
+
+    updatePermissions();
+
+}
+
+
+function updatePermissions() {
+
+    const host = currentOfficial('host');
+
+    const cohost = currentOfficial('co_host');
+
+    const hostAllowed =
+
+        ready && !busy && canManageHost();
+
+    const cohostAllowed =
+
+        ready && !busy && canManageCoHost();
+
+    get('host-search').disabled = !hostAllowed;
+
+    get('host-select').disabled = !hostAllowed;
+
+    get('cohost-search').disabled = !cohostAllowed;
+
+    get('cohost-select').disabled = !cohostAllowed;
+
+    get('assign-host').disabled =
+
+        !hostAllowed || !get('host-select').value;
+
+    get('assign-cohost').disabled =
+
+        !cohostAllowed || !get('cohost-select').value;
+
+    get('remove-host').disabled =
+
+        !hostAllowed || !host || Boolean(cohost);
+
+    get('remove-cohost').disabled =
+
+        !cohostAllowed || !cohost;
+
+    get('assign-host').textContent =
+
+        host ? 'Replace Host' : 'Assign Host';
+
+    get('assign-cohost').textContent =
+
+        cohost ? 'Replace Co-Host' : 'Assign Co-Host';
+
+    get('refresh-button').disabled = busy;
+
+    if (!canModifyOfficials()) {
+
+        get('permission-notice').textContent =
+
+            'Official assignments are locked because '
+
+            + 'of the current event status or lineup lock.';
+
+    } else if (isSeriesAdmin) {
+
+        get('permission-notice').textContent =
+
+            'Series Administration Access: You can '
+
+            + 'manage both official positions.';
+
+    } else if (isHost) {
+
+        get('permission-notice').textContent =
+
+            'Race Host Access: You can manage '
+
+            + 'the Race Co-Host position.';
+
+    }
+
+    get('host-note').textContent =
+
+        cohost
+
+            ? 'Remove the Co-Host before removing the Host. '
+
+              + 'The Host may still be replaced.'
+
+            : 'Only Series Administration can assign, '
+
+              + 'replace or remove the Race Host.';
+
+    get('cohost-note').textContent =
+
+        host
+
+            ? 'Series Administration or the assigned '
+
+              + 'Race Host can manage this position.'
+
+            : 'A Race Host must be assigned first.';
+
+}
+
+
+function renderHistory() {
+
+    get('history-panel').hidden = !isSeriesAdmin;
+
+    const list = get('history-list');
+
+    list.replaceChildren();
+
+    get('history-empty').hidden = history.length > 0;
+
+    for (const item of history) {
+
+        const row = document.createElement('tr');
+
+        const role =
+
+            item.official_role === 'host'
+
+                ? 'Race Host'
+
+                : 'Race Co-Host';
+
+        const actionLabels = {
+
+            assigned: 'Assigned',
+
+            removed: 'Removed',
+
+            replaced: 'Replaced'
+
+        };
+
+        const values = [
+
+            formatTime(item.created_at),
+
+            profileName(item.user_id),
+
+            role,
+
+            actionLabels[item.action] || item.action,
+
+            profileName(item.performed_by)
+
+        ];
+
+        for (const value of values) {
+
+            const cell = document.createElement('td');
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        }
+
+        list.appendChild(row);
+
+    }
+
+}
+
+
+async function loadAccounts() {
+
+    const rows = [];
+
+    let offset = 0;
+
+    while (true) {
+
+        const { data, error } = await supabase
+
+            .from('profiles')
+
+            .select('id, username, display_name')
+
+            .order('display_name')
+
+            .order('id')
+
+            .range(offset, offset + 499);
+
+        if (error) throw error;
+
+        rows.push(...data);
+
+        if (data.length < 500) break;
+
+        offset += 500;
+
+    }
+
+    return rows;
+
+}
+
+
+async function loadHistory() {
+
+    if (!isSeriesAdmin) return [];
+
+    const rows = [];
+
+    let offset = 0;
+
+    while (true) {
+
+        const { data, error } = await supabase
+
+            .from('race_official_history')
+
+            .select('*')
+
+            .eq('event_id', eventId)
+
+            .order('created_at', { ascending: false })
+
+            .order('id')
+
+            .range(offset, offset + 499);
+
+        if (error) throw error;
+
+        rows.push(...data);
+
+        if (data.length < 500) break;
+
+        offset += 500;
+
+    }
+
+    return rows;
+
+}
+
+
+async function loadPage() {
+
+    if (busy) return;
+
+    busy = true;
+
+    ready = false;
+
+    updatePermissions();
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error('No event was selected.');
+
+        }
+
+        const {
+
+            data: { user },
+
+            error: userError
+
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+        currentUser = user;
+
+        const {
+
+            data: event,
+
+            error: eventError
+
+        } = await supabase
+
+            .from('race_events')
+
+            .select('*')
+
+            .eq('id', eventId)
+
+            .single();
+
+        if (eventError) throw eventError;
+
+        currentEvent = event;
+
+        const [adminResult, hostResult] =
+
+            await Promise.all([
+
+                supabase.rpc('is_series_admin', {
+
+                    p_series_id: event.series_id
+
+                }),
+
+                supabase.rpc('is_event_host', {
+
+                    p_event_id: eventId
+
+                })
+
+            ]);
+
+        if (adminResult.error) throw adminResult.error;
+
+        if (hostResult.error) throw hostResult.error;
+
+        isSeriesAdmin = Boolean(adminResult.data);
+
+        isHost = Boolean(hostResult.data);
+
+        if (!isSeriesAdmin && !isHost) {
+
+            throw new Error(
+
+                'Access denied. Series Administration '
+
+                + 'or Race Host permissions required.'
+
+            );
+
+        }
+
+        const [
+
+            officialsResult,
+
+            classResult,
+
+            accountRows,
+
+            historyRows
+
+        ] = await Promise.all([
+
+            supabase
+
+                .from('race_event_officials')
+
+                .select('user_id, official_role')
+
+                .eq('event_id', eventId),
+
+            event.classification_id
+
+                ? supabase
+
+                    .from('series_classifications')
+
+                    .select('name')
+
+                    .eq('id', event.classification_id)
+
+                    .single()
+
+                : Promise.resolve({
+
+                    data: { name: 'RCE' },
+
+                    error: null
+
+                }),
+
+            loadAccounts(),
+
+            loadHistory()
+
+        ]);
+
+        if (officialsResult.error) {
+
+            throw officialsResult.error;
+
+        }
+
+        if (classResult.error) {
+
+            throw classResult.error;
+
+        }
+
+        officials = officialsResult.data;
+
+        accounts = accountRows;
+
+        history = historyRows;
+
+        profileMap = new Map(
+
+            accounts.map(account => [
+
+                account.id,
+
+                account
+
+            ])
+
+        );
+
+        get('event-subtitle').textContent =
+
+            event.name
+
+            + ' · ' + classResult.data.name
+
+            + ' · Season ' + event.season;
+
+        get('back-button').href =
+
+            'admin-manage-event.html?id='
+
+            + encodeURIComponent(eventId);
+
+        renderCurrentOfficial('host', 'host');
+
+        renderCurrentOfficial('co_host', 'cohost');
+
+        renderAccountOptions('host', 'host');
+
+        renderAccountOptions('co_host', 'cohost');
+
+        renderHistory();
+
+        ready = true;
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (get('main-content').hidden) {
+
+            get('loading-screen').textContent =
+
+                error.message;
+
+        } else {
+
+            showMessage(error.message, 'error');
+
+        }
+
+    } finally {
+
+        busy = false;
+
+        updatePermissions();
+
+    }
+
+}
+
+
+async function assignOfficial(role, prefix) {
+
+    if (busy || !ready) return;
+
+    const allowed =
+
+        role === 'host'
+
+            ? canManageHost()
+
+            : canManageCoHost();
+
+    if (!allowed) return;
+
+    const userId = get(prefix + '-select').value;
+
+    if (!userId) return;
+
+    const existing = currentOfficial(role);
+
+    const roleName =
+
+        role === 'host'
+
+            ? 'Race Host'
+
+            : 'Race Co-Host';
+
+    const selectedName = profileName(userId);
+
+    const confirmation = existing
+
+        ? 'Replace ' + profileName(existing.user_id)
+
+          + ' with ' + selectedName
+
+          + ' as ' + roleName + '?'
+
+        : 'Assign ' + selectedName
+
+          + ' as ' + roleName + '?';
+
+    if (!window.confirm(confirmation)) return;
+
+    busy = true;
+
+    updatePermissions();
+
+    get('message').hidden = true;
+
+    try {
+
+        const { error } = await supabase.rpc(
+
+            'assign_race_official',
+
+            {
+
+                p_event_id: eventId,
+
+                p_user_id: userId,
+
+                p_official_role: role
+
+            }
+
+        );
+
+        if (error) throw error;
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(error.message, 'error');
+
+        busy = false;
+
+        updatePermissions();
+
+        return;
+
+    }
+
+    busy = false;
+
+    await loadPage();
+
+    if (ready) {
+
+        showMessage(
+
+            selectedName
+
+            + ' successfully assigned as '
+
+            + roleName + '.',
+
+            'success'
+
+        );
+
+    } else {
+
+        showMessage(
+
+            'Assignment saved, but the page could not '
+
+            + 'refresh. Please reload the page.',
+
+            'info'
+
+        );
+
+    }
+
+}
+
+
+async function removeOfficial(role) {
+
+    if (busy || !ready) return;
+
+    const allowed =
+
+        role === 'host'
+
+            ? canManageHost()
+
+            : canManageCoHost();
+
+    if (!allowed) return;
+
+    const official = currentOfficial(role);
+
+    if (!official) return;
+
+    if (
+
+        role === 'host'
+
+        && currentOfficial('co_host')
+
+    ) {
+
+        showMessage(
+
+            'Remove the Race Co-Host first.',
+
+            'error'
+
+        );
+
+        return;
+
+    }
+
+    const roleName =
+
+        role === 'host'
+
+            ? 'Race Host'
+
+            : 'Race Co-Host';
+
+    const name = profileName(official.user_id);
+
+    if (!window.confirm(
+
+        'Remove ' + name + ' as ' + roleName + '?'
+
+    )) return;
+
+    busy = true;
+
+    updatePermissions();
+
+    get('message').hidden = true;
+
+    try {
+
+        const { error } = await supabase.rpc(
+
+            'remove_race_official',
+
+            {
+
+                p_event_id: eventId,
+
+                p_official_role: role
+
+            }
+
+        );
+
+        if (error) throw error;
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(error.message, 'error');
+
+        busy = false;
+
+        updatePermissions();
+
+        return;
+
+    }
+
+    busy = false;
+
+    await loadPage();
+
+    if (ready) {
+
+        showMessage(
+
+            name + ' successfully removed as '
+
+            + roleName + '.',
+
+            'success'
+
+        );
+
+    } else {
+
+        showMessage(
+
+            'Removal saved, but the page could not '
+
+            + 'refresh. Please reload the page.',
+
+            'info'
+
+        );
+
+    }
+
+}
+
+
+get('host-search').addEventListener('input', () => {
+
+    renderAccountOptions('host', 'host');
+
+});
+
+
+get('cohost-search').addEventListener('input', () => {
+
+    renderAccountOptions('co_host', 'cohost');
+
+});
+
+
+get('host-select').addEventListener(
+
+    'change',
+
+    updatePermissions
+
+);
+
+
+get('cohost-select').addEventListener(
+
+    'change',
+
+    updatePermissions
+
+);
+
+
+get('assign-host').addEventListener('click', () => {
+
+    assignOfficial('host', 'host');
+
+});
+
+
+get('assign-cohost').addEventListener('click', () => {
+
+    assignOfficial('co_host', 'cohost');
+
+});
+
+
+get('remove-host').addEventListener('click', () => {
+
+    removeOfficial('host');
+
+});
+
+
+get('remove-cohost').addEventListener('click', () => {
+
+    removeOfficial('co_host');
+
+});
+
+
+get('refresh-button').addEventListener('click', () => {
+
+    get('message').hidden = true;
+
+    loadPage();
+
+});
+
+
+loadPage();
+
+</script>
+
+</body>
+</html>
