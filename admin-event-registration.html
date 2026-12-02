@@ -1,0 +1,2572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Registration Management | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.registration-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+h1 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    font-size: 18px;
+    text-transform: uppercase;
+    margin-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px 10px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--yellow);
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.control-card {
+    background: #242424;
+    border: 1px solid #444444;
+    border-radius: 5px;
+    color: white;
+    padding: 25px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 14px;
+    min-height: 110px;
+}
+
+.control-card:hover:not(:disabled),
+.control-card.active {
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+.control-card:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.control-icon {
+    display: block;
+    color: var(--yellow);
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span:first-child {
+    color: var(--muted);
+}
+
+.detail-row span:last-child {
+    text-align: right;
+}
+
+.notice {
+    background: #242819;
+    border: 1px solid #59652B;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 20px;
+    color: var(--yellow);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.status-label {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: #333333;
+    color: #DDDDDD;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-label.open,
+.status-label.checked-in {
+    background: #24351A;
+    color: #A8E77C;
+}
+
+.status-label.closed,
+.status-label.removed,
+.status-label.no-show {
+    background: #381C1C;
+    color: #FF9999;
+}
+
+.status-label.reserve {
+    background: #3B3218;
+    color: #FFD36A;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+th {
+    background: #252525;
+    color: var(--yellow);
+    text-align: left;
+    padding: 13px;
+}
+
+td {
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+.race-number {
+    color: var(--yellow);
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted);
+}
+
+.search-input,
+.reason-input {
+    width: 100%;
+    padding: 13px;
+    background: #111111;
+    border: 1px solid #444444;
+    border-radius: 4px;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.search-input:focus,
+.reason-input:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    display: inline-block;
+    padding: 13px 20px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+    color: black;
+}
+
+.secondary-button {
+    background: #252525;
+    border: 1px solid #444444;
+    color: white;
+}
+
+.danger-button {
+    background: #351919;
+    border: 1px solid #884444;
+    color: #FFAAAA;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#message {
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+#message.error {
+    background: #301515;
+    border: 1px solid #A33A3A;
+    color: #FFAAAA;
+}
+
+#message.success {
+    background: #17250D;
+    border: 1px solid #669933;
+    color: var(--yellow);
+}
+
+#loading-screen {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--yellow);
+}
+
+.dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 10000;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 500px;
+    background: var(--panel);
+    border: 1px solid #555555;
+    border-radius: 6px;
+    padding: 25px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.dialog h2 {
+    color: var(--yellow);
+    margin-top: 0;
+}
+
+.dialog p {
+    color: #DDDDDD;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+
+    .registration-container {
+        padding: 0 10px;
+        margin-top: 20px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid {
+        gap: 6px;
+    }
+
+    .stat-card {
+        padding: 15px 5px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+
+    .control-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .control-card {
+        font-size: 12px;
+    }
+
+    .detail-row {
+        font-size: 12px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             class="admin-banner"
+             alt="VSHRA">
+    </a>
+</header>
+
+<div id="loading-screen">
+    Loading registration management...
+</div>
+
+<main class="registration-container"
+      id="main-content"
+      hidden>
+
+    <h1>Registration Management</h1>
+
+    <p class="subtitle" id="event-subtitle"></p>
+
+    <div id="message" role="alert" hidden></div>
+
+    <div class="notice" id="event-notice" hidden></div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-value"
+                 id="confirmed-count">—</div>
+            <div class="stat-label">
+                Confirmed Racers
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value"
+                 id="reserve-count">—</div>
+            <div class="stat-label">
+                Reserve Riders
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value"
+                 id="checked-in-count">—</div>
+            <div class="stat-label">
+                Checked In
+            </div>
+        </div>
+
+    </div>
+
+    <section class="panel">
+
+        <h2>Registration Status</h2>
+
+        <div class="detail-row">
+            <span>Current Event Status</span>
+            <span id="event-status">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Registration Manually Closed</span>
+            <span id="manual-closure">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Lineup Status</span>
+            <span id="lineup-status">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Status Reason</span>
+            <span id="status-reason">—</span>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Registration Controls</h2>
+
+        <div class="control-grid">
+
+            <button class="control-card"
+                    id="close-registration"
+                    disabled>
+
+                <span class="control-icon">🔒</span>
+
+                Close Registration
+
+            </button>
+
+            <button class="control-card"
+                    id="reopen-registration"
+                    disabled>
+
+                <span class="control-icon">🔓</span>
+
+                Reopen Registration
+
+            </button>
+
+            <button class="control-card"
+                    data-filter="confirmed">
+
+                <span class="control-icon">👥</span>
+
+                Confirmed Racers
+
+            </button>
+
+            <button class="control-card"
+                    data-filter="reserve">
+
+                <span class="control-icon">☷</span>
+
+                Reserve Riders
+
+            </button>
+
+            <button class="control-card"
+                    data-filter="checkin">
+
+                <span class="control-icon">✓</span>
+
+                Check-In Status
+
+            </button>
+
+            <button class="control-card"
+                    data-filter="history">
+
+                <span class="control-icon">◷</span>
+
+                Registration History
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Automatic Check-In Windows</h2>
+
+        <div class="detail-row">
+            <span>Registration Opens</span>
+            <span id="registration-opens">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Registration Closes</span>
+            <span id="registration-closes">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Confirmed Check-In Opens</span>
+            <span id="checkin-opens">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Confirmed Check-In Closes</span>
+            <span id="checkin-closes">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Reserve Claims Open</span>
+            <span id="reserve-opens">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Reserve Claims Close</span>
+            <span id="reserve-closes">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Scheduled Event Start</span>
+            <span id="event-start">—</span>
+        </div>
+
+    </section>
+
+    <section class="panel" id="racer-panel">
+
+        <h2 id="racer-list-title">
+            Confirmed Racers
+        </h2>
+
+        <input type="search"
+               class="search-input"
+               id="racer-search"
+               placeholder="Search racer name, number or manufacturer...">
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Racer</th>
+                        <th>Manufacturer</th>
+                        <th>Entry Type</th>
+                        <th>Status</th>
+                        <th>Registered</th>
+                        <th>Checked In</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="racer-table"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-state"
+             id="empty-state"
+             hidden>
+            No registrations found.
+        </div>
+
+    </section>
+
+    <section class="panel"
+             id="history-panel"
+             hidden>
+
+        <h2>Registration Status History</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Previous Status</th>
+                        <th>New Status</th>
+                        <th>Changed By</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+
+                <tbody id="history-table"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-state"
+             id="history-empty"
+             hidden>
+            No registration status changes recorded.
+        </div>
+
+    </section>
+
+    <div class="button-row">
+
+        <a class="secondary-button"
+           id="back-button"
+           href="admin-events.html">
+            Back to Event Management
+        </a>
+
+        <button class="secondary-button"
+                id="refresh-button">
+            Refresh Registration Data
+        </button>
+
+    </div>
+
+</main>
+
+<div class="dialog-overlay"
+     id="action-dialog"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="dialog-title"
+     hidden>
+
+    <div class="dialog">
+
+        <h2 id="dialog-title"></h2>
+
+        <p id="dialog-description"></p>
+
+        <div id="reason-container">
+
+            <label for="action-reason">
+                Reason
+            </label>
+
+            <textarea class="reason-input"
+                      id="action-reason"
+                      rows="4"
+                      maxlength="500"
+                      placeholder="Enter a reason..."></textarea>
+
+        </div>
+
+        <div class="button-row">
+
+            <button class="primary-button"
+                    id="confirm-action">
+                Confirm
+            </button>
+
+            <button class="secondary-button"
+                    id="cancel-action">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+let currentEvent = null;
+
+let registrations = [];
+
+let statusHistory = [];
+
+let profiles = new Map();
+
+let activeFilter = 'confirmed';
+
+let pendingAction = null;
+
+let busy = false;
+
+let ready = false;
+
+let isSeriesAdmin = false;
+
+const activeStatuses = [
+    'registered',
+    'checked_in'
+];
+
+const manageableStatuses = [
+    'draft',
+    'published',
+    'registration_open',
+    'registration_closed'
+];
+
+
+function setText(id, value) {
+
+    get(id).textContent = value ?? '—';
+
+}
+
+
+function formatStatus(value) {
+
+    if (!value) return '—';
+
+    return String(value)
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, letter =>
+
+            letter.toUpperCase()
+
+        );
+
+}
+
+
+function formatTime(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return 'Invalid Date';
+
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+
+        year: 'numeric',
+
+        month: 'short',
+
+        day: 'numeric',
+
+        hour: 'numeric',
+
+        minute: '2-digit',
+
+        timeZoneName: 'short'
+
+    }).format(date);
+
+}
+
+
+function profileName(userId) {
+
+    if (!userId) return 'System';
+
+    const profile = profiles.get(userId);
+
+    return profile?.display_name
+
+        || profile?.username
+
+        || 'Unknown Racer';
+
+}
+
+
+function showMessage(message, type) {
+
+    get('message').textContent = message;
+
+    get('message').className = type;
+
+    get('message').hidden = false;
+
+    get('message').scrollIntoView({
+
+        behavior: 'smooth',
+
+        block: 'center'
+
+    });
+
+}
+
+
+function scheduleTimes() {
+
+    const event = currentEvent;
+
+    const start = new Date(event.scheduled_start);
+
+    const checkinOpen = new Date(
+
+        start.getTime()
+
+        - event.check_in_opens_minutes * 60000
+
+    );
+
+    const checkinClose = new Date(
+
+        start.getTime()
+
+        - event.check_in_closes_minutes * 60000
+
+    );
+
+    const reserveClose = new Date(
+
+        start.getTime()
+
+        - event.reserve_check_in_closes_minutes * 60000
+
+    );
+
+    const registrationClose =
+
+        event.registration_closes
+
+            ? new Date(Math.min(
+
+                new Date(
+
+                    event.registration_closes
+
+                ).getTime(),
+
+                checkinOpen.getTime()
+
+            ))
+
+            : checkinOpen;
+
+    return {
+
+        start,
+
+        checkinOpen,
+
+        checkinClose,
+
+        reserveClose,
+
+        registrationClose
+
+    };
+
+}
+
+
+function effectiveStatus() {
+
+    if (!currentEvent) return '';
+
+    const event = currentEvent;
+
+    if (![
+
+        'published',
+
+        'registration_open',
+
+        'registration_closed'
+
+    ].includes(event.status)) {
+
+        return event.status;
+
+    }
+
+    const now = Date.now();
+
+    const times = scheduleTimes();
+
+    if (
+
+        event.registration_manually_closed
+
+        || event.lineup_locked
+
+        || now >= times.registrationClose.getTime()
+
+    ) {
+
+        return 'registration_closed';
+
+    }
+
+    if (
+
+        event.registration_opens
+
+        && now < new Date(
+
+            event.registration_opens
+
+        ).getTime()
+
+    ) {
+
+        return 'published';
+
+    }
+
+    return 'registration_open';
+
+}
+
+
+function updateControls() {
+
+    const event = currentEvent;
+
+    const status = effectiveStatus();
+
+    const available = Boolean(
+
+        ready
+
+        && !busy
+
+        && isSeriesAdmin
+
+        && event
+
+        && !event.lineup_locked
+
+    );
+
+    get('close-registration').disabled =
+
+        !available
+
+        || ![
+
+            'published',
+
+            'registration_open'
+
+        ].includes(status);
+
+    let canReopen = false;
+
+    if (available && status === 'registration_closed') {
+
+        const times = scheduleTimes();
+
+        const now = Date.now();
+
+        canReopen =
+
+            event.registration_manually_closed
+
+            && now < times.registrationClose.getTime()
+
+            && (
+
+                !event.registration_opens
+
+                || now >= new Date(
+
+                    event.registration_opens
+
+                ).getTime()
+
+            );
+
+    }
+
+    get('reopen-registration').disabled = !canReopen;
+
+    get('refresh-button').disabled = busy;
+
+    get('confirm-action').disabled = busy;
+
+    get('cancel-action').disabled = busy;
+
+    for (const button of document.querySelectorAll(
+
+        '[data-filter]'
+
+    )) {
+
+        button.disabled = !ready || busy;
+
+        button.classList.toggle(
+
+            'active',
+
+            button.dataset.filter === activeFilter
+
+        );
+
+    }
+
+}
+
+
+function renderStatus() {
+
+    const event = currentEvent;
+
+    const status = effectiveStatus();
+
+    setText('event-status', formatStatus(status));
+
+    setText(
+
+        'manual-closure',
+
+        event.registration_manually_closed
+
+            ? 'Yes' : 'No'
+
+    );
+
+    setText(
+
+        'lineup-status',
+
+        event.lineup_locked
+
+            ? 'Locked' : 'Unlocked'
+
+    );
+
+    setText(
+
+        'status-reason',
+
+        event.status_reason || 'No reason recorded'
+
+    );
+
+    const notice = get('event-notice');
+
+    if (event.status === 'draft') {
+
+        notice.textContent =
+
+            'This event is currently a draft. '
+
+            + 'Registration cannot open until the event '
+
+            + 'has been published. Racer lists can still '
+
+            + 'be reviewed on this page.';
+
+        notice.hidden = false;
+
+    } else if (event.lineup_locked) {
+
+        notice.textContent =
+
+            'The event lineup is locked. Registration '
+
+            + 'changes are no longer permitted.';
+
+        notice.hidden = false;
+
+    } else if (event.status === 'postponed') {
+
+        notice.textContent =
+
+            'This event is postponed. Existing '
+
+            + 'registrations are retained.';
+
+        notice.hidden = false;
+
+    } else if (event.status === 'cancelled') {
+
+        notice.textContent =
+
+            'This event has been cancelled. '
+
+            + 'Registration records remain available.';
+
+        notice.hidden = false;
+
+    } else if (
+
+        status === 'registration_closed'
+
+        && !event.registration_manually_closed
+
+    ) {
+
+        notice.textContent =
+
+            'The scheduled registration deadline '
+
+            + 'has passed. Registration cannot be reopened.';
+
+        notice.hidden = false;
+
+    } else {
+
+        notice.hidden = true;
+
+    }
+
+}
+
+
+function renderStats() {
+
+    const confirmed = registrations.filter(
+
+        registration =>
+
+            registration.registration_type === 'confirmed'
+
+            && activeStatuses.includes(registration.status)
+
+    );
+
+    const reserves = registrations.filter(
+
+        registration =>
+
+            registration.registration_type === 'reserve'
+
+            && registration.status === 'registered'
+
+    );
+
+    const checkedIn = confirmed.filter(
+
+        registration =>
+
+            registration.status === 'checked_in'
+
+    );
+
+    setText(
+
+        'confirmed-count',
+
+        confirmed.length
+
+        + ' / '
+
+        + currentEvent.registration_limit
+
+    );
+
+    setText(
+
+        'reserve-count',
+
+        reserves.length
+
+        + ' / '
+
+        + currentEvent.reserve_limit
+
+    );
+
+    setText(
+
+        'checked-in-count',
+
+        checkedIn.length
+
+        + ' / '
+
+        + currentEvent.registration_limit
+
+    );
+
+}
+
+
+function renderSchedule() {
+
+    const event = currentEvent;
+
+    const times = scheduleTimes();
+
+    setText(
+
+        'registration-opens',
+
+        event.registration_opens
+
+            ? formatTime(event.registration_opens)
+
+            : event.published_at
+
+                ? formatTime(event.published_at)
+
+                : 'Upon Publishing'
+
+    );
+
+    setText(
+
+        'registration-closes',
+
+        formatTime(times.registrationClose)
+
+    );
+
+    setText(
+
+        'checkin-opens',
+
+        formatTime(times.checkinOpen)
+
+    );
+
+    setText(
+
+        'checkin-closes',
+
+        formatTime(times.checkinClose)
+
+    );
+
+    setText(
+
+        'reserve-opens',
+
+        formatTime(times.checkinClose)
+
+    );
+
+    setText(
+
+        'reserve-closes',
+
+        formatTime(times.reserveClose)
+
+    );
+
+    setText(
+
+        'event-start',
+
+        formatTime(times.start)
+
+    );
+
+}
+
+
+function addCell(row, value, className = '') {
+
+    const cell = document.createElement('td');
+
+    cell.textContent = value ?? '—';
+
+    if (className) {
+
+        cell.className = className;
+
+    }
+
+    row.appendChild(cell);
+
+    return cell;
+
+}
+
+
+function canRemove(registration) {
+
+    return Boolean(
+
+        ready
+
+        && !busy
+
+        && isSeriesAdmin
+
+        && !currentEvent.lineup_locked
+
+        && manageableStatuses.includes(
+
+            currentEvent.status
+
+        )
+
+        && activeStatuses.includes(
+
+            registration.status
+
+        )
+
+        && Date.now() < new Date(
+
+            currentEvent.scheduled_start
+
+        ).getTime()
+
+    );
+
+}
+
+
+function renderRacers() {
+
+    const titles = {
+
+        confirmed: 'Confirmed Racers',
+
+        reserve: 'Reserve Riders',
+
+        checkin: 'Check-In Status',
+
+        history: 'Registration History — All Entries'
+
+    };
+
+    setText(
+
+        'racer-list-title',
+
+        titles[activeFilter]
+
+    );
+
+    get('history-panel').hidden =
+
+        activeFilter !== 'history';
+
+    let rows = [...registrations];
+
+    if (activeFilter === 'confirmed') {
+
+        rows = rows.filter(
+
+            registration =>
+
+                registration.registration_type === 'confirmed'
+
+                && activeStatuses.includes(
+
+                    registration.status
+
+                )
+
+        );
+
+    } else if (activeFilter === 'reserve') {
+
+        rows = rows.filter(
+
+            registration =>
+
+                registration.registration_type === 'reserve'
+
+                && registration.status === 'registered'
+
+        );
+
+    } else if (activeFilter === 'checkin') {
+
+        rows = rows.filter(
+
+            registration =>
+
+                registration.registration_type === 'confirmed'
+
+                || registration.status === 'unused_reserve'
+
+        );
+
+    }
+
+    const search = get('racer-search')
+
+        .value.trim().toLowerCase();
+
+    if (search) {
+
+        rows = rows.filter(registration => {
+
+            const profile = profiles.get(
+
+                registration.racer_id
+
+            );
+
+            const searchable = [
+
+                profile?.display_name,
+
+                profile?.username,
+
+                registration.race_number,
+
+                registration.manufacturer,
+
+                registration.status
+
+            ].join(' ').toLowerCase();
+
+            return searchable.includes(search);
+
+        });
+
+    }
+
+    rows.sort((a, b) => {
+
+        if (activeFilter === 'reserve') {
+
+            return a.race_number - b.race_number;
+
+        }
+
+        if (activeFilter === 'history') {
+
+            return new Date(b.registered_at)
+
+                - new Date(a.registered_at);
+
+        }
+
+        return a.race_number - b.race_number;
+
+    });
+
+    const table = get('racer-table');
+
+    table.replaceChildren();
+
+    get('empty-state').hidden = rows.length !== 0;
+
+    for (const registration of rows) {
+
+        const row = document.createElement('tr');
+
+        addCell(
+
+            row,
+
+            '#' + registration.race_number,
+
+            'race-number'
+
+        );
+
+        addCell(
+
+            row,
+
+            profileName(registration.racer_id)
+
+        );
+
+        addCell(row, registration.manufacturer);
+
+        let entryType = formatStatus(
+
+            registration.registration_type
+
+        );
+
+        if (
+
+            registration.original_registration_type
+
+                === 'reserve'
+
+            && registration.registration_type
+
+                === 'confirmed'
+
+        ) {
+
+            entryType = 'Confirmed (Promoted Reserve)';
+
+        }
+
+        addCell(row, entryType);
+
+        const statusCell = document.createElement('td');
+
+        const statusLabel = document.createElement('span');
+
+        statusLabel.className =
+
+            'status-label '
+
+            + registration.status.replaceAll('_', '-');
+
+        statusLabel.textContent = formatStatus(
+
+            registration.status
+
+        );
+
+        statusCell.appendChild(statusLabel);
+
+        row.appendChild(statusCell);
+
+        addCell(
+
+            row,
+
+            formatTime(registration.registered_at)
+
+        );
+
+        addCell(
+
+            row,
+
+            formatTime(registration.checked_in_at)
+
+        );
+
+        const actionCell = document.createElement('td');
+
+        if (canRemove(registration)) {
+
+            const button = document.createElement('button');
+
+            button.className = 'danger-button';
+
+            button.textContent = 'Remove';
+
+            button.addEventListener('click', () => {
+
+                openAction('remove', registration);
+
+            });
+
+            actionCell.appendChild(button);
+
+        } else if (registration.removal_reason) {
+
+            actionCell.textContent =
+
+                registration.removal_reason;
+
+        } else {
+
+            actionCell.textContent = '—';
+
+        }
+
+        row.appendChild(actionCell);
+
+        table.appendChild(row);
+
+    }
+
+}
+
+
+function renderHistory() {
+
+    const table = get('history-table');
+
+    table.replaceChildren();
+
+    const rows = statusHistory.filter(entry =>
+
+        [
+
+            'published',
+
+            'registration_open',
+
+            'registration_closed'
+
+        ].includes(entry.previous_status)
+
+        || [
+
+            'published',
+
+            'registration_open',
+
+            'registration_closed'
+
+        ].includes(entry.new_status)
+
+    );
+
+    get('history-empty').hidden = rows.length !== 0;
+
+    for (const entry of rows) {
+
+        const row = document.createElement('tr');
+
+        addCell(row, formatTime(entry.created_at));
+
+        addCell(
+
+            row,
+
+            formatStatus(entry.previous_status)
+
+        );
+
+        addCell(
+
+            row,
+
+            formatStatus(entry.new_status)
+
+        );
+
+        addCell(
+
+            row,
+
+            profileName(entry.changed_by)
+
+        );
+
+        addCell(
+
+            row,
+
+            entry.reason || 'No reason recorded'
+
+        );
+
+        table.appendChild(row);
+
+    }
+
+}
+
+
+function selectFilter(filter) {
+
+    activeFilter = filter;
+
+    get('racer-search').value = '';
+
+    renderRacers();
+
+    updateControls();
+
+    get('racer-panel').scrollIntoView({
+
+        behavior: 'smooth',
+
+        block: 'start'
+
+    });
+
+}
+
+
+async function fetchAll(tableName, eventId, orderColumn) {
+
+    const rows = [];
+
+    const pageSize = 500;
+
+    let offset = 0;
+
+    while (true) {
+
+        const { data, error } = await supabase
+
+            .from(tableName)
+
+            .select('*')
+
+            .eq('event_id', eventId)
+
+            .order(orderColumn, {
+
+                ascending: false
+
+            })
+
+            .order('id', {
+
+                ascending: true
+
+            })
+
+            .range(
+
+                offset,
+
+                offset + pageSize - 1
+
+            );
+
+        if (error) throw error;
+
+        rows.push(...data);
+
+        if (data.length < pageSize) break;
+
+        offset += pageSize;
+
+    }
+
+    return rows;
+
+}
+
+
+async function loadPage() {
+
+    if (busy) return;
+
+    busy = true;
+
+    ready = false;
+
+    updateControls();
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error('No event was selected.');
+
+        }
+
+        const {
+
+            data: { user },
+
+            error: userError
+
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+        const {
+
+            data: event,
+
+            error: eventError
+
+        } = await supabase
+
+            .from('race_events')
+
+            .select('*')
+
+            .eq('id', eventId)
+
+            .single();
+
+        if (eventError) throw eventError;
+
+        const {
+
+            data: admin,
+
+            error: adminError
+
+        } = await supabase.rpc(
+
+            'is_series_admin',
+
+            {
+
+                p_series_id: event.series_id
+
+            }
+
+        );
+
+        if (adminError) throw adminError;
+
+        isSeriesAdmin = Boolean(admin);
+
+        if (!isSeriesAdmin) {
+
+            throw new Error(
+
+                'Access denied. Series Administration required.'
+
+            );
+
+        }
+
+        const { error: refreshError } =
+
+            await supabase.rpc(
+
+                'refresh_event_status',
+
+                {
+
+                    p_event_id: eventId
+
+                }
+
+            );
+
+        if (refreshError) throw refreshError;
+
+        const {
+
+            data: refreshedEvent,
+
+            error: refreshedEventError
+
+        } = await supabase
+
+            .from('race_events')
+
+            .select('*')
+
+            .eq('id', eventId)
+
+            .single();
+
+        if (refreshedEventError) {
+
+            throw refreshedEventError;
+
+        }
+
+        currentEvent = refreshedEvent;
+
+        const [
+
+            seriesResult,
+
+            classificationResult,
+
+            registrationRows,
+
+            historyRows
+
+        ] = await Promise.all([
+
+            supabase
+
+                .from('series')
+
+                .select('name')
+
+                .eq('id', event.series_id)
+
+                .single(),
+
+            event.classification_id
+
+                ? supabase
+
+                    .from('series_classifications')
+
+                    .select('name')
+
+                    .eq('id', event.classification_id)
+
+                    .single()
+
+                : Promise.resolve({
+
+                    data: null,
+
+                    error: null
+
+                }),
+
+            fetchAll(
+
+                'event_registrations',
+
+                eventId,
+
+                'registered_at'
+
+            ),
+
+            fetchAll(
+
+                'event_status_history',
+
+                eventId,
+
+                'created_at'
+
+            )
+
+        ]);
+
+        if (seriesResult.error) {
+
+            throw seriesResult.error;
+
+        }
+
+        if (classificationResult.error) {
+
+            throw classificationResult.error;
+
+        }
+
+        registrations = registrationRows;
+
+        statusHistory = historyRows;
+
+        const userIds = [...new Set([
+
+            ...registrations.map(
+
+                registration => registration.racer_id
+
+            ),
+
+            ...statusHistory.map(
+
+                entry => entry.changed_by
+
+            )
+
+        ].filter(Boolean))];
+
+        profiles = new Map();
+
+        for (
+
+            let index = 0;
+
+            index < userIds.length;
+
+            index += 100
+
+        ) {
+
+            const { data, error } = await supabase
+
+                .from('profiles')
+
+                .select('id, username, display_name')
+
+                .in(
+
+                    'id',
+
+                    userIds.slice(index, index + 100)
+
+                );
+
+            if (error) throw error;
+
+            for (const profile of data) {
+
+                profiles.set(profile.id, profile);
+
+            }
+
+        }
+
+        const className =
+
+            currentEvent.event_type === 'classification'
+
+                ? 'RCE'
+
+                : classificationResult.data?.name
+
+                    || 'Unknown Classification';
+
+        setText(
+
+            'event-subtitle',
+
+            currentEvent.name
+
+            + ' · '
+
+            + seriesResult.data.name
+
+            + ' · '
+
+            + className
+
+            + ' · Season '
+
+            + currentEvent.season
+
+        );
+
+        get('back-button').href =
+
+            'admin-manage-event.html?id='
+
+            + encodeURIComponent(eventId);
+
+        ready = true;
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+        renderStats();
+
+        renderStatus();
+
+        renderSchedule();
+
+        renderHistory();
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (get('main-content').hidden) {
+
+            get('loading-screen').textContent =
+
+                error.message;
+
+        } else {
+
+            showMessage(error.message, 'error');
+
+        }
+
+    } finally {
+
+        busy = false;
+
+        updateControls();
+
+        if (ready) renderRacers();
+
+    }
+
+}
+
+
+function openAction(type, registration = null) {
+
+    if (busy || !ready || !isSeriesAdmin) return;
+
+    updateControls();
+
+    if (
+
+        type === 'close'
+
+        && get('close-registration').disabled
+
+    ) return;
+
+    if (
+
+        type === 'reopen'
+
+        && get('reopen-registration').disabled
+
+    ) return;
+
+    if (
+
+        type === 'remove'
+
+        && (!registration || !canRemove(registration))
+
+    ) return;
+
+    pendingAction = {
+
+        type,
+
+        registration
+
+    };
+
+    get('action-reason').value = '';
+
+    get('reason-container').hidden =
+
+        type === 'reopen';
+
+    const confirmButton = get('confirm-action');
+
+    confirmButton.className =
+
+        type === 'reopen'
+
+            ? 'primary-button'
+
+            : 'danger-button';
+
+    if (type === 'close') {
+
+        setText(
+
+            'dialog-title',
+
+            'Close Registration'
+
+        );
+
+        setText(
+
+            'dialog-description',
+
+            'Registration will close immediately. '
+
+            + 'Existing confirmed racers and reserve '
+
+            + 'riders will retain their registrations. '
+
+            + 'Scheduled check-in windows will not change.'
+
+        );
+
+        confirmButton.textContent =
+
+            'Close Registration';
+
+    } else if (type === 'reopen') {
+
+        setText(
+
+            'dialog-title',
+
+            'Reopen Registration'
+
+        );
+
+        setText(
+
+            'dialog-description',
+
+            'Eligible racers will be able to register '
+
+            + 'again, provided the scheduled registration '
+
+            + 'deadline has not passed. All existing '
+
+            + 'capacity and eligibility rules remain in effect.'
+
+        );
+
+        confirmButton.textContent =
+
+            'Reopen Registration';
+
+    } else if (type === 'remove') {
+
+        setText(
+
+            'dialog-title',
+
+            'Remove Racer'
+
+        );
+
+        setText(
+
+            'dialog-description',
+
+            'Remove #'
+
+            + registration.race_number
+
+            + ' '
+
+            + profileName(registration.racer_id)
+
+            + ' from this event? Their registration '
+
+            + 'history will be preserved. This action '
+
+            + 'does not remove them from the series. '
+
+            + 'They cannot currently register again '
+
+            + 'for this same event.'
+
+        );
+
+        confirmButton.textContent =
+
+            'Remove Racer';
+
+    }
+
+    get('action-dialog').hidden = false;
+
+    if (type === 'reopen') {
+
+        get('cancel-action').focus();
+
+    } else {
+
+        get('action-reason').focus();
+
+    }
+
+}
+
+
+function closeDialog() {
+
+    if (busy) return;
+
+    pendingAction = null;
+
+    get('action-dialog').hidden = true;
+
+}
+
+
+async function executeAction() {
+
+    if (
+
+        busy
+
+        || !ready
+
+        || !isSeriesAdmin
+
+        || !pendingAction
+
+    ) return;
+
+    const action = pendingAction;
+
+    const reason = get('action-reason')
+
+        .value.trim();
+
+    if (
+
+        action.type !== 'reopen'
+
+        && reason.length < 3
+
+    ) {
+
+        alert(
+
+            'Please provide a reason of at least '
+
+            + 'three characters.'
+
+        );
+
+        return;
+
+    }
+
+    busy = true;
+
+    updateControls();
+
+    get('message').hidden = true;
+
+    let successMessage = '';
+
+    try {
+
+        let result;
+
+        if (action.type === 'close') {
+
+            result = await supabase.rpc(
+
+                'close_event_registration',
+
+                {
+
+                    p_event_id: eventId,
+
+                    p_reason: reason
+
+                }
+
+            );
+
+            successMessage =
+
+                'Event registration successfully closed.';
+
+        } else if (action.type === 'reopen') {
+
+            result = await supabase.rpc(
+
+                'reopen_event_registration',
+
+                {
+
+                    p_event_id: eventId
+
+                }
+
+            );
+
+            successMessage =
+
+                'Event registration successfully reopened.';
+
+        } else if (action.type === 'remove') {
+
+            result = await supabase.rpc(
+
+                'remove_event_registration',
+
+                {
+
+                    p_registration_id:
+
+                        action.registration.id,
+
+                    p_reason: reason
+
+                }
+
+            );
+
+            successMessage =
+
+                'Racer successfully removed from this event.';
+
+        } else {
+
+            throw new Error('Unknown action.');
+
+        }
+
+        if (result.error) throw result.error;
+
+        pendingAction = null;
+
+        get('action-dialog').hidden = true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+        successMessage = '';
+
+    } finally {
+
+        busy = false;
+
+        updateControls();
+
+    }
+
+    if (successMessage) {
+
+        await loadPage();
+
+        if (ready) {
+
+            showMessage(
+
+                successMessage,
+
+                'success'
+
+            );
+
+        } else {
+
+            showMessage(
+
+                successMessage
+
+                + ' Refresh the page to reload event data.',
+
+                'success'
+
+            );
+
+        }
+
+    }
+
+}
+
+
+get('close-registration').addEventListener(
+
+    'click',
+
+    () => openAction('close')
+
+);
+
+
+get('reopen-registration').addEventListener(
+
+    'click',
+
+    () => openAction('reopen')
+
+);
+
+
+for (const button of document.querySelectorAll(
+
+    '[data-filter]'
+
+)) {
+
+    button.addEventListener('click', () => {
+
+        selectFilter(button.dataset.filter);
+
+    });
+
+}
+
+
+get('racer-search').addEventListener(
+
+    'input',
+
+    renderRacers
+
+);
+
+
+get('refresh-button').addEventListener('click', () => {
+
+    get('message').hidden = true;
+
+    loadPage();
+
+});
+
+
+get('confirm-action').addEventListener(
+
+    'click',
+
+    executeAction
+
+);
+
+
+get('cancel-action').addEventListener(
+
+    'click',
+
+    closeDialog
+
+);
+
+
+document.addEventListener('keydown', event => {
+
+    if (
+
+        event.key === 'Escape'
+
+        && !get('action-dialog').hidden
+
+    ) {
+
+        closeDialog();
+
+    }
+
+});
+
+
+setInterval(() => {
+
+    if (ready && !busy) {
+
+        renderStatus();
+
+        updateControls();
+
+    }
+
+}, 1000);
+
+
+loadPage();
+
+</script>
+
+</body>
+</html>
