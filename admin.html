@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Administration | VSHRA</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 15px;
+            color: #FFFFFF;
+        }
+
+        .admin-header {
+            background: repeating-linear-gradient(
+                135deg,
+                #111111 0px,
+                #111111 8px,
+                #191919 8px,
+                #191919 16px
+            );
+            border: 2px solid #D4FF00;
+            border-radius: 6px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .admin-header h1 {
+            color: #D4FF00;
+            font-size: clamp(22px, 4vw, 36px);
+            font-style: italic;
+            margin: 0;
+        }
+
+        .admin-header.founder {
+            border-color: #D6B568;
+        }
+
+        .admin-header.founder h1 {
+            color: #D6B568;
+        }
+
+        .admin-subtitle {
+            color: #AAAAAA;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .admin-welcome {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .admin-stat {
+            background: #191919;
+            border: 1px solid #333333;
+            border-top: 3px solid #D4FF00;
+            border-radius: 5px;
+            padding: 25px 10px;
+            text-align: center;
+        }
+
+        .admin-stat-value {
+            display: block;
+            font-size: 36px;
+            color: #D4FF00;
+            font-weight: bold;
+        }
+
+        .admin-stat-label {
+            display: block;
+            color: #BBBBBB;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .admin-section-title {
+            border-left: 4px solid #D4FF00;
+            padding-left: 12px;
+            font-size: 22px;
+            font-style: italic;
+            text-transform: uppercase;
+            margin: 25px 0 15px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .admin-tile {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #202020;
+            color: white;
+            border: 1px solid #444444;
+            border-top: 3px solid #D4FF00;
+            border-radius: 5px;
+            padding: 20px 10px;
+            min-height: 150px;
+            text-align: center;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .admin-tile:hover {
+            background: #292929;
+            border-color: #D4FF00;
+            transform: translateY(-2px);
+        }
+
+        .admin-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .admin-tile-title {
+            font-size: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .admin-tile-description {
+            color: #AAAAAA;
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .admin-coming-soon {
+            font-size: 10px;
+            color: #888888;
+            letter-spacing: 1px;
+            margin-top: 12px;
+        }
+
+        .admin-security {
+            background: #191919;
+            border: 1px solid #444444;
+            border-radius: 5px;
+            padding: 18px;
+            margin-top: 25px;
+            color: #D4FF00;
+            font-size: 13px;
+        }
+
+        .admin-security.founder {
+            color: #D6B568;
+            border-color: #D6B568;
+        }
+
+        .admin-home {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #D4FF00;
+            color: #111111;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+
+        .admin-error {
+            color: #FF5555;
+            background: #191919;
+            border: 1px solid #FF5555;
+            border-radius: 5px;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+
+            .admin-container {
+                padding: 10px;
+                margin: 10px auto;
+            }
+
+            .admin-header {
+                padding: 18px;
+            }
+
+            .admin-grid,
+            .admin-stats {
+                gap: 7px;
+            }
+
+            .admin-tile {
+                min-height: 120px;
+                padding: 12px 5px;
+            }
+
+            .admin-icon {
+                font-size: 25px;
+            }
+
+            .admin-tile-title {
+                font-size: 11px;
+            }
+
+            .admin-tile-description {
+                display: none;
+            }
+
+            .admin-coming-soon {
+                font-size: 8px;
+            }
+
+            .admin-stat {
+                padding: 18px 5px;
+            }
+
+            .admin-stat-value {
+                font-size: 27px;
+            }
+
+            .admin-stat-label {
+                font-size: 10px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <img src="banner.png"
+             alt="VSHRA"
+             style="width:100%; display:block;">
+    </header>
+
+    <main class="admin-container">
+
+        <p id="loading-message">
+            Verifying administrator permissions...
+        </p>
+
+        <div id="access-denied"
+             class="admin-error" hidden>
+
+            <h2>Access Denied</h2>
+
+            <p>
+                You do not have permission to access
+                VSHRA Administration.
+            </p>
+
+            <a href="index.html"
+               class="admin-home">
+                Return Home
+            </a>
+
+        </div>
+
+        <div id="admin-content" hidden>
+
+            <section class="admin-header"
+                     id="admin-header">
+
+                <h1 id="admin-title">
+                    VSHRA ADMINISTRATION
+                </h1>
+
+                <p class="admin-subtitle"
+                   id="admin-subtitle">
+                    Association Control Panel
+                </p>
+
+                <div class="admin-welcome"
+                     id="admin-welcome">
+                    Welcome, Administrator
+                </div>
+
+            </section>
+
+            <section class="admin-stats">
+
+                <div class="admin-stat">
+                    <span class="admin-stat-value"
+                          id="racer-count">—</span>
+                    <span class="admin-stat-label">
+                        Approved Racers
+                    </span>
+                </div>
+
+                <div class="admin-stat">
+                    <span class="admin-stat-value"
+                          id="pending-count">—</span>
+                    <span class="admin-stat-label">
+                        Pending Applications
+                    </span>
+                </div>
+
+                <div class="admin-stat">
+                    <span class="admin-stat-value"
+                          id="series-count">—</span>
+                    <span class="admin-stat-label">
+                        Approved Series
+                    </span>
+                </div>
+
+            </section>
+
+            <h2 class="admin-section-title">
+                Management Center
+            </h2>
+
+            <section class="admin-grid">
+
+                <button class="admin-tile"
+                        data-feature="Manage Racers">
+
+                    <span class="admin-icon">👥</span>
+
+                    <span class="admin-tile-title">
+                        Manage Racers
+                    </span>
+
+                    <span class="admin-tile-description">
+                        View racer accounts, numbers
+                        and classifications.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Registration Approvals">
+
+                    <span class="admin-icon">📋</span>
+
+                    <span class="admin-tile-title">
+                        Registration Approvals
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Review, approve or reject
+                        racer applications.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Manage Events">
+
+                    <span class="admin-icon">📅</span>
+
+                    <span class="admin-tile-title">
+                        Manage Events
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Create races and manage
+                        event schedules.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Championships">
+
+                    <span class="admin-icon">🏆</span>
+
+                    <span class="admin-tile-title">
+                        Championships
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Manage seasons, points
+                        and championship titles.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Race Control">
+
+                    <span class="admin-icon">⏱️</span>
+
+                    <span class="admin-tile-title">
+                        Race Control
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Live timing, scoring
+                        and official results.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Manage Officials">
+
+                    <span class="admin-icon">🛡️</span>
+
+                    <span class="admin-tile-title">
+                        Manage Officials
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Assign administrators,
+                        hosts and co-hosts.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Manage Series">
+
+                    <span class="admin-icon">🏁</span>
+
+                    <span class="admin-tile-title">
+                        Manage Series
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Manage official and future
+                        community racing series.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Manage News">
+
+                    <span class="admin-icon">📰</span>
+
+                    <span class="admin-tile-title">
+                        Manage News
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Publish announcements
+                        and racing news.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+                <button class="admin-tile"
+                        data-feature="Site Settings">
+
+                    <span class="admin-icon">⚙️</span>
+
+                    <span class="admin-tile-title">
+                        Site Settings
+                    </span>
+
+                    <span class="admin-tile-description">
+                        Manage association-wide
+                        website settings.
+                    </span>
+
+                    <span class="admin-coming-soon">
+                        COMING SOON
+                    </span>
+
+                </button>
+
+            </section>
+
+            <div class="admin-security"
+                 id="admin-security">
+
+                Authorized Administrator Access
+
+            </div>
+
+            <a href="index.html"
+               class="admin-home">
+                Return Home
+            </a>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <p>
+            VSHRA | Virtual Snowmobile Hillclimb
+            Racing Association
+        </p>
+
+        <p>
+            Independent virtual racing organization.
+        </p>
+
+    </footer>
+
+    <script type="module"
+            src="account.js?v=5"></script>
+
+    <script type="module">
+
+        import { supabase } from './supabase.js';
+
+        function setText(id, value) {
+
+            document.getElementById(id)
+                .textContent = value;
+
+        }
+
+        async function loadAdmin() {
+
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
+
+            if (authError || !user) {
+
+                window.location.href = 'login.html';
+                return;
+
+            }
+
+            const adminResult =
+                await supabase.rpc('is_admin');
+
+            if (
+                adminResult.error ||
+                adminResult.data !== true
+            ) {
+
+                document
+                    .getElementById('loading-message')
+                    .hidden = true;
+
+                document
+                    .getElementById('access-denied')
+                    .hidden = false;
+
+                return;
+
+            }
+
+            const [
+                founderResult,
+                profileResult,
+                racerResult,
+                seriesResult
+            ] = await Promise.all([
+
+                supabase.rpc('is_founder'),
+
+                supabase
+                    .from('profiles')
+                    .select('display_name')
+                    .eq('id', user.id)
+                    .maybeSingle(),
+
+                supabase
+                    .from('series_memberships')
+                    .select('racer_id')
+                    .eq('status', 'approved'),
+
+                supabase
+                    .from('series')
+                    .select('id', {
+                        count: 'exact',
+                        head: true
+                    })
+                    .eq('status', 'approved')
+
+            ]);
+
+            const isFounder =
+                !founderResult.error &&
+                founderResult.data === true;
+
+            const name =
+                profileResult.data?.display_name ||
+                'Administrator';
+
+            setText(
+                'admin-welcome',
+                'Welcome, ' + name
+            );
+
+            if (isFounder) {
+
+                document
+                    .getElementById('admin-header')
+                    .classList.add('founder');
+
+                document
+                    .getElementById('admin-security')
+                    .classList.add('founder');
+
+                setText(
+                    'admin-title',
+                    '♛ VSHRA ADMINISTRATION'
+                );
+
+                setText(
+                    'admin-subtitle',
+                    'Owner & Creator Control Panel'
+                );
+
+                setText(
+                    'admin-security',
+                    '♛ Authorized Founder Access'
+                );
+
+            }
+
+            const uniqueRacers = new Set(
+                (racerResult.data || [])
+                    .map(racer => racer.racer_id)
+            );
+
+            setText(
+                'racer-count',
+                racerResult.error
+                    ? '—'
+                    : uniqueRacers.size
+            );
+
+            setText(
+                'series-count',
+                seriesResult.error
+                    ? '—'
+                    : seriesResult.count ?? '—'
+            );
+
+            setText('pending-count', '—');
+
+            document
+                .getElementById('loading-message')
+                .hidden = true;
+
+            document
+                .getElementById('admin-content')
+                .hidden = false;
+
+        }
+
+        document
+            .querySelectorAll('.admin-tile')
+            .forEach(tile => {
+
+                tile.addEventListener('click', () => {
+
+                    alert(
+                        tile.dataset.feature +
+                        ' is currently under development.'
+                    );
+
+                });
+
+            });
+
+        loadAdmin().catch(error => {
+
+            setText(
+                'loading-message',
+                'Unable to load administration: ' +
+                error.message
+            );
+
+        });
+
+    </script>
+
+</body>
+</html>
