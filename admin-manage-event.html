@@ -1408,13 +1408,15 @@ document.querySelectorAll('[data-action]')
 
                     break;
 
-                case 'officials':
+case 'officials':
 
-                    showMessage(
-                        'Race official assignment will be connected in an upcoming stage.'
-                    );
+    if (!isSeriesAdmin && !isHost) return;
 
-                    break;
+    window.location.href =
+        'admin-event-officials.html?id='
+        + encodeURIComponent(currentEvent.id);
+
+    break;
 
                 case 'publish':
 
