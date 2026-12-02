@@ -1418,13 +1418,15 @@ case 'officials':
 
     break;
 
-                case 'publish':
+case 'publish':
 
-                    showMessage(
-                        'Event publishing is not enabled yet.'
-                    );
+    if (!isSeriesAdmin) return;
 
-                    break;
+    window.location.href =
+        'admin-publish-event.html?id='
+        + encodeURIComponent(currentEvent.id);
+
+    break;
 
                 case 'registration':
 
