@@ -160,6 +160,54 @@ h1 {
     color: var(--yellow);
 }
 
+.identity-preview {
+    background: #151515;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 18px;
+    margin-bottom: 22px;
+}
+
+.preview-label {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.preview-name {
+    color: var(--yellow);
+    font-size: 24px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.preview-description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+.confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 22px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.confirmation input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--yellow);
+}
+
 .primary-button {
     width: 100%;
     background: var(--yellow);
@@ -347,75 +395,96 @@ button:disabled {
             <div class="form-group">
 
                 <label for="username">
-                    Username
+                    In-Game Display Name / Website Username *
                 </label>
 
                 <input type="text"
                        id="username"
                        name="username"
-                       placeholder="Choose a unique username"
-                       minlength="3"
-                       maxlength="24"
-                       pattern="[A-Za-z0-9_]{3,24}"
-                       autocomplete="username"
+                       placeholder="Enter your Sledders display name"
+                       minlength="1"
+                       maxlength="64"
+                       autocomplete="off"
                        autocapitalize="none"
                        spellcheck="false"
                        required>
 
                 <div class="form-help">
-                    3–24 characters. Letters, numbers
-                    and underscores only.
-                    Your username must be unique.
+                    Your website username must exactly
+                    match your current in-game Sledders
+                    display name, including capitalization,
+                    spaces and special characters.
                 </div>
 
             </div>
 
-            <div class="form-group">
+            <div class="identity-preview">
 
-                <label for="display-name">
-                    Display Name
-                </label>
+                <div class="preview-label">
+                    Your Racing Identity
+                </div>
 
-                <input type="text"
-                       id="display-name"
-                       name="display-name"
-                       placeholder="Choose your racing display name"
-                       minlength="2"
-                       maxlength="40"
-                       autocomplete="nickname"
-                       required>
+                <div class="preview-name"
+                     id="preview-name">
+                    Your Name
+                </div>
 
-                <div class="form-help">
-                    This name will appear on race results,
-                    standings and your public profile.
-                    Your display name can be changed later.
+                <div class="preview-description">
+                    This name will appear on your profile,
+                    event lineups, race results and
+                    championship standings.
                 </div>
 
             </div>
 
             <div class="notice">
 
+                <strong>Important Racer Identity Rule</strong>
+
+                <br><br>
+
+                Your website username and in-game
+                display name must match.
+
+                Race officials may verify your identity
+                during official VSHRA events.
+
+                <br><br>
+
+                Username changes cannot be made directly
+                through your account settings.
+
+                <br><br>
+
                 <strong>One Account. Multiple Series.</strong>
 
                 <br><br>
 
                 Your VSHRA profile is your universal
-                racing identity. You will be able to
-                join racing series, select race numbers,
-                customize your profile and track your
-                racing career.
-
-                <br><br>
-
-                Race numbers and rider classifications
-                are assigned separately from your
-                personal profile.
+                racing identity. Race numbers and
+                rider classifications are assigned
+                separately within each racing series.
 
             </div>
 
+            <label class="confirmation">
+
+                <input type="checkbox"
+                       id="confirm-identity"
+                       required>
+
+                <span>
+                    I confirm that the username entered
+                    above matches my current in-game
+                    Sledders display name.
+                </span>
+
+            </label>
+
             <button type="submit"
                     class="primary-button"
-                    id="create-button">
+                    id="create-button"
+                    disabled>
 
                 CREATE MY PROFILE
 
@@ -479,15 +548,63 @@ function showBlocked(message) {
 }
 
 
+function validUsername(username) {
+
+    const length = Array.from(username).length;
+
+    return (
+
+        length >= 1
+
+        && length <= 64
+
+        && !/[\u0000-\u001F\u007F-\u009F]/.test(username)
+
+    );
+
+}
+
+
 function updateControls() {
+
+    const username = get('username').value.trim();
+
+    const confirmed = get('confirm-identity').checked;
 
     get('username').disabled = busy || !ready;
 
-    get('display-name').disabled = busy || !ready;
+    get('confirm-identity').disabled = busy || !ready;
 
-    get('create-button').disabled = busy || !ready;
+    get('create-button').disabled =
+
+        busy
+
+        || !ready
+
+        || !confirmed
+
+        || !validUsername(username);
 
     get('logout-button').disabled = busy;
+
+}
+
+
+function updatePreview() {
+
+    const username = get('username').value.trim();
+
+    get('preview-name').textContent =
+
+        username || 'Your Name';
+
+    // Require confirmation again if the name changes.
+
+    get('confirm-identity').checked = false;
+
+    get('message').hidden = true;
+
+    updateControls();
 
 }
 
@@ -593,17 +710,15 @@ async function createProfile(event) {
 
     const username = get('username').value.trim();
 
-    const displayName = get('display-name').value.trim();
-
     get('message').hidden = true;
 
-    if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+    if (!validUsername(username)) {
 
         showMessage(
 
-            'Username must contain 3 to 24 letters, '
+            'Enter a valid in-game display name '
 
-            + 'numbers or underscores.',
+            + 'between 1 and 64 characters.',
 
             'error'
 
@@ -613,19 +728,13 @@ async function createProfile(event) {
 
     }
 
-    if (
-
-        displayName.length < 2
-
-        || displayName.length > 40
-
-    ) {
+    if (!get('confirm-identity').checked) {
 
         showMessage(
 
-            'Display name must contain '
+            'You must confirm that your username '
 
-            + '2 to 40 characters.',
+            + 'matches your in-game display name.',
 
             'error'
 
@@ -655,7 +764,7 @@ async function createProfile(event) {
 
                 p_username: username,
 
-                p_display_name: displayName
+                p_display_name: username
 
             }
 
@@ -751,6 +860,24 @@ async function logout() {
     }
 
 }
+
+
+get('username').addEventListener(
+
+    'input',
+
+    updatePreview
+
+);
+
+
+get('confirm-identity').addEventListener(
+
+    'change',
+
+    updateControls
+
+);
 
 
 get('profile-form').addEventListener(
