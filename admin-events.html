@@ -25,6 +25,11 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     margin: 0;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 .event-admin {
@@ -108,6 +113,11 @@ body {
     transform: translateY(-2px);
 }
 
+.event-admin-card.active {
+    border-color: var(--yellow);
+    background: #242819;
+}
+
 .card-icon {
     font-size: 34px;
     margin-bottom: 12px;
@@ -161,9 +171,18 @@ body {
     margin-bottom: 25px;
 }
 
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
 .event-panel h2 {
     color: var(--yellow);
-    margin-top: 0;
+    margin: 0;
     text-transform: uppercase;
 }
 
@@ -191,6 +210,27 @@ body {
     font-size: 14px;
 }
 
+.event-table tr:hover td {
+    background: #222222;
+}
+
+.event-name-link {
+    color: var(--yellow);
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.event-name-link:hover {
+    text-decoration: underline;
+}
+
+.event-date-small {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
 .event-status {
     display: inline-block;
     padding: 6px 9px;
@@ -207,10 +247,7 @@ body {
 }
 
 .status-qualifying,
-.status-finals {
-    color: #FF5555;
-}
-
+.status-finals,
 .status-cancelled {
     color: #FF5555;
 }
@@ -223,6 +260,22 @@ body {
     color: #80D890;
 }
 
+.manage-button {
+    display: inline-block;
+    background: var(--yellow);
+    color: #111111;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 9px 15px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.manage-button:hover {
+    background: #B9DF00;
+}
+
 .back-button {
     display: inline-block;
     padding: 12px 20px;
@@ -231,6 +284,25 @@ body {
     font-weight: bold;
     text-decoration: none;
     border-radius: 4px;
+}
+
+.refresh-button {
+    background: #222222;
+    color: white;
+    border: 1px solid #444444;
+    border-radius: 4px;
+    padding: 9px 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.refresh-button:hover {
+    border-color: var(--yellow);
+}
+
+.refresh-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .empty-message {
@@ -291,6 +363,37 @@ body {
         font-size: 24px;
     }
 
+    .event-panel {
+        padding: 12px;
+    }
+
+    .event-panel h2 {
+        font-size: 18px;
+    }
+
+    .event-table th,
+    .event-table td {
+        padding: 10px 7px;
+        font-size: 11px;
+    }
+
+    .event-name-link {
+        font-size: 12px;
+    }
+
+    .event-date-small {
+        font-size: 10px;
+    }
+
+    .event-status {
+        font-size: 9px;
+    }
+
+    .manage-button {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
 }
 
 </style>
@@ -321,7 +424,7 @@ body {
         Create, schedule and manage VSHRA events.
     </p>
 
-    <div id="error-message" role="alert"></div>
+    <div id="error-message" role="alert" hidden></div>
 
     <div class="series-selector">
 
@@ -430,9 +533,20 @@ body {
 
     <section class="event-panel" id="event-panel">
 
-        <h2 id="event-list-title">
-            Upcoming Events
-        </h2>
+        <div class="panel-heading">
+
+            <h2 id="event-list-title">
+                Upcoming Events
+            </h2>
+
+            <button
+                class="refresh-button"
+                id="refresh-button"
+            >
+                Refresh
+            </button>
+
+        </div>
 
         <div class="event-table-wrapper">
 
@@ -442,8 +556,8 @@ body {
                     <tr>
                         <th>Event</th>
                         <th>Class</th>
-                        <th>Date & Time</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
 
@@ -471,25 +585,30 @@ body {
 
 import { supabase } from './supabase.js';
 
-const loadingScreen =
-    document.getElementById('loading-screen');
+const get = id => document.getElementById(id);
 
-const adminContent =
-    document.getElementById('admin-content');
+const loadingScreen = get('loading-screen');
 
-const seriesSelect =
-    document.getElementById('series-select');
+const adminContent = get('admin-content');
 
-const errorMessage =
-    document.getElementById('error-message');
+const seriesSelect = get('series-select');
+
+const errorMessage = get('error-message');
 
 let events = [];
 let classifications = new Map();
 let currentFilter = 'upcoming';
 let loadVersion = 0;
+let loadingEvents = false;
 
 
 function formatLocalTime(timestamp) {
+
+    const date = new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Unknown Date';
+    }
 
     return new Intl.DateTimeFormat(undefined, {
 
@@ -500,16 +619,20 @@ function formatLocalTime(timestamp) {
         minute: '2-digit',
         timeZoneName: 'short'
 
-    }).format(new Date(timestamp));
+    }).format(date);
 
 }
 
 
 function statusLabel(status) {
 
-    return status
+    return String(status)
+
         .replaceAll('_', ' ')
-        .replace(/\b\w/g, letter => letter.toUpperCase());
+
+        .replace(/\b\w/g, letter =>
+            letter.toUpperCase()
+        );
 
 }
 
@@ -529,13 +652,19 @@ function effectiveStatus(event) {
     const now = Date.now();
 
     const checkInStart =
+
         new Date(event.scheduled_start).getTime()
+
         - event.check_in_opens_minutes * 60000;
 
     if (
-        event.registration_manually_closed ||
-        event.lineup_locked ||
-        now >= checkInStart
+
+        event.registration_manually_closed
+
+        || event.lineup_locked
+
+        || now >= checkInStart
+
     ) {
 
         return 'registration_closed';
@@ -543,8 +672,13 @@ function effectiveStatus(event) {
     }
 
     if (
-        event.registration_closes &&
-        now >= new Date(event.registration_closes).getTime()
+
+        event.registration_closes
+
+        && now >= new Date(
+            event.registration_closes
+        ).getTime()
+
     ) {
 
         return 'registration_closed';
@@ -552,8 +686,13 @@ function effectiveStatus(event) {
     }
 
     if (
-        event.registration_opens &&
-        now < new Date(event.registration_opens).getTime()
+
+        event.registration_opens
+
+        && now < new Date(
+            event.registration_opens
+        ).getTime()
+
     ) {
 
         return 'published';
@@ -573,9 +712,7 @@ function isUpcoming(event) {
         'registration_open',
         'registration_closed'
 
-    ].includes(effectiveStatus(event))
-
-    && new Date(event.scheduled_start).getTime() > Date.now();
+    ].includes(effectiveStatus(event));
 
 }
 
@@ -583,6 +720,7 @@ function isUpcoming(event) {
 function isLive(event) {
 
     return ['qualifying', 'finals']
+
         .includes(event.status);
 
 }
@@ -616,12 +754,42 @@ function filterEvents(filter) {
 
             return events.filter(
                 event => event.status === 'completed'
+            ).sort((a, b) =>
+
+                new Date(b.scheduled_start)
+
+                - new Date(a.scheduled_start)
+
             );
 
         case 'cancelled':
 
             return events.filter(
                 event => event.status === 'cancelled'
+            );
+
+        case 'registrations':
+
+            return events.filter(event =>
+
+                isUpcoming(event)
+
+                || isLive(event)
+
+            );
+
+        case 'officials':
+
+            return events.filter(event =>
+
+                event.status === 'draft'
+
+                || event.status === 'postponed'
+
+                || isUpcoming(event)
+
+                || isLive(event)
+
             );
 
         default:
@@ -633,79 +801,184 @@ function filterEvents(filter) {
 }
 
 
+function updateActiveCard(filter) {
+
+    document.querySelectorAll('[data-action]')
+
+        .forEach(button => {
+
+            const active =
+
+                button.dataset.action === filter;
+
+            button.classList.toggle('active', active);
+
+            if (button.dataset.action !== 'create') {
+
+                button.setAttribute(
+                    'aria-pressed',
+                    String(active)
+                );
+
+            }
+
+        });
+
+}
+
+
 function renderEvents(filter = currentFilter) {
 
     currentFilter = filter;
 
+    updateActiveCard(filter);
+
     const titles = {
 
         draft: 'Draft Events',
+
         upcoming: 'Upcoming Events',
+
         live: 'Live Events',
+
         postponed: 'Postponed Events',
+
         past: 'Past Events',
-        cancelled: 'Cancelled Events'
+
+        cancelled: 'Cancelled Events',
+
+        registrations: 'Select Event to Manage Registrations',
+
+        officials: 'Select Event to Manage Officials'
 
     };
 
-    document.getElementById('event-list-title')
-        .textContent = titles[filter] || 'Events';
+    get('event-list-title').textContent =
 
-    const list =
-        document.getElementById('event-list');
+        titles[filter] || 'Events';
 
-    const emptyMessage =
-        document.getElementById('empty-message');
+    const list = get('event-list');
+
+    const emptyMessage = get('empty-message');
 
     list.replaceChildren();
+
+    if (loadingEvents) {
+
+        emptyMessage.hidden = false;
+
+        emptyMessage.textContent = 'Loading events...';
+
+        return;
+
+    }
 
     const filteredEvents = filterEvents(filter);
 
     emptyMessage.hidden = filteredEvents.length > 0;
 
     emptyMessage.textContent =
+
         'No events found in this category.';
 
     for (const event of filteredEvents) {
 
         const row = document.createElement('tr');
 
+        const eventUrl =
+
+            'admin-manage-event.html?id='
+
+            + encodeURIComponent(event.id);
+
+        // EVENT NAME AND DATE
+
         const nameCell = document.createElement('td');
 
-        nameCell.textContent = event.name;
+        const nameLink = document.createElement('a');
+
+        nameLink.href = eventUrl;
+
+        nameLink.className = 'event-name-link';
+
+        nameLink.textContent = event.name;
+
+        const dateText = document.createElement('div');
+
+        dateText.className = 'event-date-small';
+
+        dateText.textContent =
+
+            formatLocalTime(event.scheduled_start);
+
+        nameCell.append(nameLink, dateText);
+
+        // CLASSIFICATION
 
         const classCell = document.createElement('td');
 
         classCell.textContent =
+
             event.event_type === 'classification'
+
                 ? 'RCE'
-                : classifications.get(event.classification_id)
-                    || 'Unknown';
 
-        const dateCell = document.createElement('td');
+                : classifications.get(
+                    event.classification_id
+                ) || 'Unknown';
 
-        dateCell.textContent =
-            formatLocalTime(event.scheduled_start);
+        // EVENT STATUS
 
         const statusCell = document.createElement('td');
 
         const status = effectiveStatus(event);
 
         const statusBadge =
+
             document.createElement('span');
 
         statusBadge.className =
+
             'event-status status-' + status;
 
         statusBadge.textContent = statusLabel(status);
 
         statusCell.appendChild(statusBadge);
 
+        // MANAGE BUTTON
+
+        const actionCell = document.createElement('td');
+
+        const manageButton =
+
+            document.createElement('a');
+
+        manageButton.href = eventUrl;
+
+        manageButton.className = 'manage-button';
+
+        manageButton.textContent = 'Manage';
+
+        manageButton.setAttribute(
+
+            'aria-label',
+
+            'Manage ' + event.name
+
+        );
+
+        actionCell.appendChild(manageButton);
+
         row.append(
+
             nameCell,
+
             classCell,
-            dateCell,
-            statusCell
+
+            statusCell,
+
+            actionCell
+
         );
 
         list.appendChild(row);
@@ -721,22 +994,25 @@ async function loadSeriesEvents() {
 
     const seriesId = seriesSelect.value;
 
+    if (!seriesId) return;
+
+    errorMessage.hidden = true;
+
     errorMessage.textContent = '';
+
+    loadingEvents = true;
+
+    get('refresh-button').disabled = true;
 
     events = [];
 
     renderEvents();
 
-    document.getElementById('upcoming-count')
-        .textContent = '—';
+    get('upcoming-count').textContent = '—';
 
-    document.getElementById('registration-count')
-        .textContent = '—';
+    get('registration-count').textContent = '—';
 
-    document.getElementById('live-count')
-        .textContent = '—';
-
-    if (!seriesId) return;
+    get('live-count').textContent = '—';
 
     try {
 
@@ -771,6 +1047,7 @@ async function loadSeriesEvents() {
         }
 
         const { data: classRows, error: classError } =
+
             await supabase
 
                 .from('series_classifications')
@@ -782,33 +1059,51 @@ async function loadSeriesEvents() {
         if (classError) throw classError;
 
         const {
+
             count: registrationCount,
+
             error: registrationError
+
         } = await supabase
 
             .from('event_registrations')
 
             .select(
+
                 'id, race_events!inner(series_id,status)',
+
                 {
+
                     count: 'exact',
+
                     head: true
+
                 }
+
             )
 
             .eq('race_events.series_id', seriesId)
 
             .in('race_events.status', [
+
                 'published',
+
                 'registration_open',
+
                 'registration_closed',
+
                 'qualifying',
+
                 'finals'
+
             ])
 
             .in('status', [
+
                 'registered',
+
                 'checked_in'
+
             ]);
 
         if (registrationError) throw registrationError;
@@ -818,17 +1113,30 @@ async function loadSeriesEvents() {
         events = eventRows;
 
         classifications = new Map(
-            classRows.map(item => [item.id, item.name])
+
+            classRows.map(item => [
+
+                item.id,
+
+                item.name
+
+            ])
+
         );
 
-        document.getElementById('upcoming-count')
-            .textContent = events.filter(isUpcoming).length;
+        get('upcoming-count').textContent =
 
-        document.getElementById('live-count')
-            .textContent = events.filter(isLive).length;
+            events.filter(isUpcoming).length;
 
-        document.getElementById('registration-count')
-            .textContent = registrationCount ?? 0;
+        get('live-count').textContent =
+
+            events.filter(isLive).length;
+
+        get('registration-count').textContent =
+
+            registrationCount ?? 0;
+
+        loadingEvents = false;
 
         renderEvents();
 
@@ -839,7 +1147,28 @@ async function loadSeriesEvents() {
         console.error(error);
 
         errorMessage.textContent =
+
             'Unable to load events: ' + error.message;
+
+        errorMessage.hidden = false;
+
+        loadingEvents = false;
+
+        get('empty-message').hidden = false;
+
+        get('empty-message').textContent =
+
+            'Events could not be loaded. Please refresh.';
+
+    } finally {
+
+        if (version === loadVersion) {
+
+            loadingEvents = false;
+
+            get('refresh-button').disabled = false;
+
+        }
 
     }
 
@@ -851,8 +1180,11 @@ async function initialize() {
     try {
 
         const {
+
             data: { user },
+
             error: userError
+
         } = await supabase.auth.getUser();
 
         if (userError || !user) {
@@ -864,8 +1196,11 @@ async function initialize() {
         }
 
         const {
+
             data: series,
+
             error: seriesError
+
         } = await supabase
 
             .from('series')
@@ -883,14 +1218,19 @@ async function initialize() {
         for (const item of series) {
 
             const {
+
                 data: allowed,
+
                 error: permissionError
+
             } = await supabase.rpc(
 
                 'is_series_admin',
 
                 {
+
                     p_series_id: item.id
+
                 }
 
             );
@@ -908,6 +1248,7 @@ async function initialize() {
         if (!authorizedSeries.length) {
 
             loadingScreen.textContent =
+
                 'Access denied. Series Administration required.';
 
             return;
@@ -917,6 +1258,7 @@ async function initialize() {
         for (const item of authorizedSeries) {
 
             const option =
+
                 document.createElement('option');
 
             option.value = item.id;
@@ -927,17 +1269,59 @@ async function initialize() {
 
         }
 
-        const officialSeries = authorizedSeries.find(
+        const params = new URLSearchParams(
 
-            item => item.name === 'Official VSHRA'
+            window.location.search
 
         );
 
-        if (officialSeries) {
+        const requestedSeries = params.get('series');
 
-            seriesSelect.value = officialSeries.id;
+        const requestedFilter = params.get('filter');
+
+        const allowedFilters = [
+
+            'draft',
+
+            'upcoming',
+
+            'live',
+
+            'postponed',
+
+            'past',
+
+            'cancelled',
+
+            'registrations',
+
+            'officials'
+
+        ];
+
+        if (allowedFilters.includes(requestedFilter)) {
+
+            currentFilter = requestedFilter;
 
         }
+
+        const preferredSeries =
+
+            authorizedSeries.find(
+
+                item => item.id === requestedSeries
+
+            )
+
+            || authorizedSeries.find(
+
+                item => item.name === 'Official VSHRA'
+
+            )
+
+            || authorizedSeries[0];
+
+        seriesSelect.value = preferredSeries.id;
 
         loadingScreen.hidden = true;
 
@@ -950,56 +1334,69 @@ async function initialize() {
         console.error(error);
 
         loadingScreen.textContent =
-            'Unable to load administration: ' + error.message;
+
+            'Unable to load administration: '
+
+            + error.message;
 
     }
 
 }
 
 
-seriesSelect.addEventListener('change', loadSeriesEvents);
+seriesSelect.addEventListener(
+
+    'change',
+
+    loadSeriesEvents
+
+);
 
 
-document.querySelectorAll('[data-action]').forEach(button => {
+get('refresh-button').addEventListener(
 
-    button.addEventListener('click', () => {
+    'click',
 
-        const action = button.dataset.action;
+    loadSeriesEvents
 
-        if (action === 'create') {
+);
 
-            alert('Event creation interface coming in Part B.');
 
-            return;
+document.querySelectorAll('[data-action]')
 
-        }
+    .forEach(button => {
 
-        if (action === 'registrations') {
+        button.addEventListener('click', () => {
 
-            alert('Registration management interface coming soon.');
+            const action = button.dataset.action;
 
-            return;
+            if (action === 'create') {
 
-        }
+                window.location.href =
 
-        if (action === 'officials') {
+                    'admin-create-event.html?series='
 
-            alert('Race official management interface coming soon.');
+                    + encodeURIComponent(
 
-            return;
+                        seriesSelect.value
 
-        }
+                    );
 
-        renderEvents(action);
+                return;
 
-        document.getElementById('event-panel')
-            .scrollIntoView({
+            }
+
+            renderEvents(action);
+
+            get('event-panel').scrollIntoView({
+
                 behavior: 'smooth'
+
             });
 
-    });
+        });
 
-});
+    });
 
 
 initialize();
