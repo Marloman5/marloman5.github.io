@@ -1,0 +1,840 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Racer Registration | VSHRA</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        .registration-container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 15px;
+            color: #FFFFFF;
+        }
+
+        .registration-panel {
+            background: #191919;
+            border: 1px solid #444444;
+            border-top: 4px solid #D4FF00;
+            border-radius: 6px;
+            padding: 25px;
+        }
+
+        .registration-panel h1 {
+            color: #D4FF00;
+            font-style: italic;
+            font-size: clamp(22px, 4vw, 32px);
+            margin-top: 0;
+        }
+
+        .registration-description {
+            color: #AAAAAA;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            box-sizing: border-box;
+            background: #111111;
+            color: #FFFFFF;
+            border: 1px solid #555555;
+            border-radius: 4px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #D4FF00;
+        }
+
+        .form-group input:disabled,
+        .form-group select:disabled {
+            opacity: 0.6;
+        }
+
+        .field-help {
+            font-size: 12px;
+            color: #AAAAAA;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .number-availability {
+            color: #D4FF00;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .founder-notice {
+            background: #111111;
+            border: 1px solid #D6B568;
+            color: #D6B568;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .registration-button {
+            width: 100%;
+            background: #D4FF00;
+            color: #111111;
+            border: none;
+            border-radius: 4px;
+            padding: 16px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .registration-button:hover {
+            background: #BFE600;
+        }
+
+        .registration-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .registration-status {
+            border: 1px solid #555555;
+            background: #111111;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .registration-status.pending {
+            border-color: #FFB800;
+            color: #FFB800;
+        }
+
+        .registration-status.approved {
+            border-color: #D4FF00;
+            color: #D4FF00;
+        }
+
+        .registration-status.rejected {
+            border-color: #FF5555;
+            color: #FF5555;
+        }
+
+        .registration-status.founder {
+            border-color: #D6B568;
+            color: #D6B568;
+        }
+
+        .registration-status h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .registration-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            line-height: 1.5;
+        }
+
+        .registration-message.error {
+            background: #281414;
+            color: #FF7777;
+            border: 1px solid #FF5555;
+        }
+
+        .registration-message.success {
+            background: #192410;
+            color: #D4FF00;
+            border: 1px solid #D4FF00;
+        }
+
+        .registration-footer {
+            color: #AAAAAA;
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .registration-home {
+            display: inline-block;
+            color: #D4FF00;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+
+            .registration-container {
+                margin: 10px auto;
+                padding: 10px;
+            }
+
+            .registration-panel {
+                padding: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <img src="banner.png"
+             alt="VSHRA"
+             style="width:100%; display:block;">
+
+    </header>
+
+    <main class="registration-container">
+
+        <section class="registration-panel">
+
+            <h1>VSHRA RACER REGISTRATION</h1>
+
+            <p class="registration-description">
+                Apply to become an official racer
+                in a VSHRA racing series.
+            </p>
+
+            <p id="loading-message">
+                Loading registration information...
+            </p>
+
+            <div id="registration-content" hidden>
+
+                <div class="form-group">
+
+                    <label for="series">
+                        Racing Series
+                    </label>
+
+                    <select id="series">
+
+                        <option value="">
+                            Select a racing series
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div id="application-status"
+                     class="registration-status"
+                     hidden>
+
+                    <h2 id="status-title"></h2>
+
+                    <p id="status-description"></p>
+
+                </div>
+
+                <form id="registration-form" hidden>
+
+                    <div class="form-group">
+
+                        <label for="username">
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            minlength="3"
+                            maxlength="24"
+                            pattern="[A-Za-z0-9_]{3,24}"
+                            placeholder="Enter username"
+                            required>
+
+                        <p class="field-help">
+                            3–24 characters. Letters,
+                            numbers and underscores only.
+                        </p>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="display-name">
+                            Display Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="display-name"
+                            minlength="2"
+                            maxlength="40"
+                            placeholder="Enter racing name"
+                            required>
+
+                        <p class="field-help">
+                            This name will appear in
+                            results, standings and
+                            racer profiles.
+                        </p>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="race-number">
+                            Race Number
+                        </label>
+
+                        <select id="race-number" required>
+
+                            <option value="">
+                                Select an available number
+                            </option>
+
+                        </select>
+
+                        <p id="number-availability"
+                           class="number-availability">
+                        </p>
+
+                        <div class="founder-notice">
+                            ♛ #1 — Permanently reserved
+                            for the VSHRA Founder.
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="submit-button"
+                        class="registration-button">
+
+                        SUBMIT RACER APPLICATION
+
+                    </button>
+
+                    <p class="registration-footer">
+                        All racer applications require
+                        administrator approval before
+                        entering official competitions.
+                        Your selected race number will
+                        be reserved while your
+                        application is pending.
+                    </p>
+
+                </form>
+
+            </div>
+
+            <div id="registration-message"
+                 class="registration-message"
+                 hidden>
+            </div>
+
+            <a href="index.html"
+               class="registration-home">
+
+                Return Home
+
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <p>
+            VSHRA | Virtual Snowmobile Hillclimb
+            Racing Association
+        </p>
+
+        <p>
+            Independent virtual racing organization.
+        </p>
+
+    </footer>
+
+    <script type="module"
+            src="account.js?v=5"></script>
+
+    <script type="module">
+
+        import { supabase } from './supabase.js';
+
+        const seriesSelect =
+            document.getElementById('series');
+
+        const numberSelect =
+            document.getElementById('race-number');
+
+        const form =
+            document.getElementById('registration-form');
+
+        const usernameInput =
+            document.getElementById('username');
+
+        const displayNameInput =
+            document.getElementById('display-name');
+
+        const submitButton =
+            document.getElementById('submit-button');
+
+        const statusPanel =
+            document.getElementById('application-status');
+
+        const messagePanel =
+            document.getElementById('registration-message');
+
+        let currentUser = null;
+        let currentProfile = null;
+        let isFounder = false;
+        let requestVersion = 0;
+
+
+        function showMessage(message, type) {
+
+            messagePanel.textContent = message;
+
+            messagePanel.className =
+                'registration-message ' + type;
+
+            messagePanel.hidden = false;
+
+        }
+
+
+        function showStatus(title, description, type) {
+
+            statusPanel.className =
+                'registration-status ' + type;
+
+            document.getElementById('status-title')
+                .textContent = title;
+
+            document.getElementById('status-description')
+                .textContent = description;
+
+            statusPanel.hidden = false;
+
+        }
+
+
+        async function loadSeriesRegistration() {
+
+            const version = ++requestVersion;
+
+            const seriesId = seriesSelect.value;
+
+            form.hidden = true;
+            statusPanel.hidden = true;
+            messagePanel.hidden = true;
+            submitButton.disabled = true;
+
+            numberSelect.replaceChildren(
+                new Option(
+                    'Select an available number',
+                    ''
+                )
+            );
+
+            document.getElementById('number-availability')
+                .textContent = '';
+
+            if (!seriesId) return;
+
+            const membershipResult = await supabase
+
+                .from('series_memberships')
+                .select('race_number, status')
+                .eq('series_id', seriesId)
+                .eq('racer_id', currentUser.id)
+                .maybeSingle();
+
+            if (version !== requestVersion) return;
+
+            if (membershipResult.error) {
+
+                showMessage(
+                    membershipResult.error.message,
+                    'error'
+                );
+
+                return;
+
+            }
+
+            const membership = membershipResult.data;
+
+            if (membership?.status === 'approved') {
+
+                if (isFounder) {
+
+                    showStatus(
+                        '♛ Founder Registration',
+                        'You are registered as race number #1. ' +
+                        'Your Founder membership is approved.',
+                        'founder'
+                    );
+
+                } else {
+
+                    showStatus(
+                        'Registration Approved',
+                        'You are officially registered as race ' +
+                        'number #' + membership.race_number +
+                        '. You are eligible to enter events.',
+                        'approved'
+                    );
+
+                }
+
+                return;
+
+            }
+
+            if (membership?.status === 'pending') {
+
+                showStatus(
+                    'Application Pending',
+                    'Your race number #' +
+                    membership.race_number +
+                    ' is reserved while an administrator ' +
+                    'reviews your application.',
+                    'pending'
+                );
+
+                return;
+
+            }
+
+            if (isFounder) {
+
+                showStatus(
+                    '♛ Founder Membership',
+                    'Your exclusive race number is #1. ' +
+                    'Founder membership in additional series ' +
+                    'must be assigned separately.',
+                    'founder'
+                );
+
+                return;
+
+            }
+
+            if (membership?.status === 'rejected') {
+
+                showStatus(
+                    'Previous Application Rejected',
+                    'Your previous number reservation has ' +
+                    'been released. You may submit a new application.',
+                    'rejected'
+                );
+
+            }
+
+            const numberResult = await supabase.rpc(
+                'available_race_numbers',
+                { p_series_id: seriesId }
+            );
+
+            if (version !== requestVersion) return;
+
+            if (numberResult.error) {
+
+                showMessage(
+                    numberResult.error.message,
+                    'error'
+                );
+
+                return;
+
+            }
+
+            const numbers = numberResult.data || [];
+
+            numbers.forEach(item => {
+
+                numberSelect.add(
+                    new Option(
+                        '#' + item.race_number,
+                        item.race_number
+                    )
+                );
+
+            });
+
+            document.getElementById('number-availability')
+                .textContent =
+                    numbers.length + ' race numbers available';
+
+            if (currentProfile) {
+
+                usernameInput.value =
+                    currentProfile.username;
+
+                displayNameInput.value =
+                    currentProfile.display_name;
+
+                usernameInput.readOnly = true;
+                displayNameInput.readOnly = true;
+
+            }
+
+            form.hidden = false;
+
+            submitButton.disabled =
+                numbers.length === 0;
+
+        }
+
+
+        async function initializeRegistration() {
+
+            const {
+                data: { user },
+                error
+            } = await supabase.auth.getUser();
+
+            if (error || !user) {
+
+                window.location.href = 'login.html';
+                return;
+
+            }
+
+            currentUser = user;
+
+            if (!user.email_confirmed_at) {
+
+                document.getElementById('loading-message')
+                    .textContent =
+                        'Verify your email before registering.';
+
+                return;
+
+            }
+
+            const [
+                profileResult,
+                founderResult,
+                seriesResult
+            ] = await Promise.all([
+
+                supabase
+                    .from('profiles')
+                    .select('username, display_name')
+                    .eq('id', user.id)
+                    .maybeSingle(),
+
+                supabase.rpc('is_founder'),
+
+                supabase
+                    .from('series')
+                    .select('id, name')
+                    .eq('status', 'approved')
+                    .order('name')
+
+            ]);
+
+            if (
+                profileResult.error ||
+                founderResult.error ||
+                seriesResult.error
+            ) {
+
+                throw new Error(
+                    profileResult.error?.message ||
+                    founderResult.error?.message ||
+                    seriesResult.error?.message
+                );
+
+            }
+
+            currentProfile = profileResult.data;
+            isFounder = founderResult.data === true;
+
+            const seriesList = seriesResult.data || [];
+
+            seriesList.forEach(series => {
+
+                seriesSelect.add(
+                    new Option(series.name, series.id)
+                );
+
+            });
+
+            document.getElementById('loading-message')
+                .hidden = true;
+
+            document.getElementById('registration-content')
+                .hidden = false;
+
+            if (seriesList.length === 0) {
+
+                showMessage(
+                    'No racing series are currently available.',
+                    'error'
+                );
+
+                return;
+
+            }
+
+            const officialSeries = seriesList.find(
+                series => series.name === 'Official VSHRA'
+            );
+
+            seriesSelect.value =
+                officialSeries?.id || seriesList[0].id;
+
+            await loadSeriesRegistration();
+
+        }
+
+
+        seriesSelect.addEventListener('change', () => {
+
+            loadSeriesRegistration().catch(error => {
+
+                showMessage(error.message, 'error');
+
+            });
+
+        });
+
+
+        form.addEventListener('submit', async event => {
+
+            event.preventDefault();
+
+            if (!form.reportValidity()) return;
+
+            submitButton.disabled = true;
+            seriesSelect.disabled = true;
+
+            submitButton.textContent =
+                'SUBMITTING APPLICATION...';
+
+            messagePanel.hidden = true;
+
+            try {
+
+                const result = await supabase.rpc(
+
+                    'submit_racer_application',
+
+                    {
+                        p_series_id: seriesSelect.value,
+                        p_username: usernameInput.value.trim(),
+                        p_display_name: displayNameInput.value.trim(),
+                        p_race_number: Number(numberSelect.value)
+                    }
+
+                );
+
+                if (result.error) {
+
+                    if (result.error.code === '23505') {
+
+                        await loadSeriesRegistration();
+
+                        showMessage(
+                            'That username or race number ' +
+                            'is already reserved. Please ' +
+                            'choose another and try again.',
+                            'error'
+                        );
+
+                    } else {
+
+                        showMessage(
+                            result.error.message,
+                            'error'
+                        );
+
+                    }
+
+                    return;
+
+                }
+
+                const profileResult = await supabase
+
+                    .from('profiles')
+                    .select('username, display_name')
+                    .eq('id', currentUser.id)
+                    .maybeSingle();
+
+                if (!profileResult.error) {
+
+                    currentProfile = profileResult.data;
+
+                }
+
+                await loadSeriesRegistration();
+
+                showMessage(
+                    'Your racer application was submitted successfully.',
+                    'success'
+                );
+
+            } catch (error) {
+
+                showMessage(error.message, 'error');
+
+            } finally {
+
+                seriesSelect.disabled = false;
+
+                submitButton.disabled =
+                    numberSelect.options.length <= 1;
+
+                submitButton.textContent =
+                    'SUBMIT RACER APPLICATION';
+
+            }
+
+        });
+
+
+        initializeRegistration().catch(error => {
+
+            document.getElementById('loading-message')
+                .textContent =
+                    'Unable to load registration: ' +
+                    error.message;
+
+        });
+
+    </script>
+
+</body>
+</html>
