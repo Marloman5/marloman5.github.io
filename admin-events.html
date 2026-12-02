@@ -1,0 +1,1010 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Event Administration | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+body {
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+.event-admin {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.event-admin h1 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.admin-subtitle {
+    color: var(--muted);
+    margin-bottom: 25px;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.series-selector {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 6px;
+}
+
+.series-selector label {
+    display: block;
+    color: var(--yellow);
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.series-selector select {
+    width: 100%;
+    background: #111111;
+    color: white;
+    border: 1px solid #444444;
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 16px;
+}
+
+.event-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.event-admin-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 150px;
+    padding: 20px 10px;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    font-family: inherit;
+}
+
+.event-admin-card:hover {
+    border-color: var(--yellow);
+    background: #252525;
+    transform: translateY(-2px);
+}
+
+.card-icon {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.card-title {
+    font-size: 17px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.card-description {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.event-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.event-stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 25px 10px;
+    text-align: center;
+}
+
+.stat-number {
+    color: var(--yellow);
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.stat-label {
+    color: var(--muted);
+    margin-top: 8px;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.event-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.event-panel h2 {
+    color: var(--yellow);
+    margin-top: 0;
+    text-transform: uppercase;
+}
+
+.event-table-wrapper {
+    overflow-x: auto;
+}
+
+.event-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.event-table th {
+    background: #111111;
+    color: var(--yellow);
+    padding: 12px;
+    text-align: left;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+.event-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.event-status {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #303030;
+    color: white;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-registration_open {
+    color: var(--yellow);
+}
+
+.status-qualifying,
+.status-finals {
+    color: #FF5555;
+}
+
+.status-cancelled {
+    color: #FF5555;
+}
+
+.status-postponed {
+    color: #FFB347;
+}
+
+.status-completed {
+    color: #80D890;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 12px 20px;
+    background: var(--yellow);
+    color: black;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.empty-message {
+    color: var(--muted);
+    text-align: center;
+    padding: 30px;
+}
+
+#loading-screen {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--yellow);
+}
+
+#error-message {
+    color: #FF7777;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+
+    .event-admin {
+        padding: 0 10px;
+        margin-top: 20px;
+    }
+
+    .event-admin-grid,
+    .event-statistics {
+        gap: 7px;
+    }
+
+    .event-admin-card {
+        min-height: 110px;
+        padding: 12px 5px;
+    }
+
+    .card-icon {
+        font-size: 25px;
+    }
+
+    .card-title {
+        font-size: 11px;
+    }
+
+    .card-description {
+        display: none;
+    }
+
+    .stat-number {
+        font-size: 26px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+
+    .event-admin h1 {
+        font-size: 24px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img
+            src="banner.png"
+            class="admin-banner"
+            alt="VSHRA"
+        >
+    </a>
+</header>
+
+<div id="loading-screen">
+    Checking administration permissions...
+</div>
+
+<main class="event-admin" id="admin-content" hidden>
+
+    <h1>Event Administration</h1>
+
+    <p class="admin-subtitle">
+        Create, schedule and manage VSHRA events.
+    </p>
+
+    <div id="error-message" role="alert"></div>
+
+    <div class="series-selector">
+
+        <label for="series-select">
+            SELECT SERIES
+        </label>
+
+        <select id="series-select"></select>
+
+    </div>
+
+    <div class="event-admin-grid">
+
+        <button class="event-admin-card" data-action="create">
+            <span class="card-icon">➕</span>
+            <span class="card-title">Create Event</span>
+            <span class="card-description">
+                Create a new event
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="draft">
+            <span class="card-icon">📄</span>
+            <span class="card-title">Draft Events</span>
+            <span class="card-description">
+                Unpublished events
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="upcoming">
+            <span class="card-icon">📅</span>
+            <span class="card-title">Upcoming Events</span>
+            <span class="card-description">
+                Scheduled competitions
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="live">
+            <span class="card-icon">🔴</span>
+            <span class="card-title">Live Events</span>
+            <span class="card-description">
+                Active competitions
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="registrations">
+            <span class="card-icon">👥</span>
+            <span class="card-title">Manage Registrations</span>
+            <span class="card-description">
+                Racers and reserves
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="officials">
+            <span class="card-icon">🛡️</span>
+            <span class="card-title">Manage Officials</span>
+            <span class="card-description">
+                Hosts and Co-Hosts
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="postponed">
+            <span class="card-icon">⏳</span>
+            <span class="card-title">Postponed Events</span>
+            <span class="card-description">
+                Reschedule competitions
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="past">
+            <span class="card-icon">🏆</span>
+            <span class="card-title">Past Events</span>
+            <span class="card-description">
+                Completed competitions
+            </span>
+        </button>
+
+        <button class="event-admin-card" data-action="cancelled">
+            <span class="card-icon">❌</span>
+            <span class="card-title">Cancelled Events</span>
+            <span class="card-description">
+                Cancelled competitions
+            </span>
+        </button>
+
+    </div>
+
+    <div class="event-statistics">
+
+        <div class="event-stat">
+            <div class="stat-number" id="upcoming-count">—</div>
+            <div class="stat-label">Upcoming Events</div>
+        </div>
+
+        <div class="event-stat">
+            <div class="stat-number" id="registration-count">—</div>
+            <div class="stat-label">Event Entries</div>
+        </div>
+
+        <div class="event-stat">
+            <div class="stat-number" id="live-count">—</div>
+            <div class="stat-label">Live Events</div>
+        </div>
+
+    </div>
+
+    <section class="event-panel" id="event-panel">
+
+        <h2 id="event-list-title">
+            Upcoming Events
+        </h2>
+
+        <div class="event-table-wrapper">
+
+            <table class="event-table">
+
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Class</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="event-list"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-message" id="empty-message">
+            Loading events...
+        </div>
+
+    </section>
+
+    <a href="admin.html" class="back-button">
+        Back to Administration
+    </a>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const loadingScreen =
+    document.getElementById('loading-screen');
+
+const adminContent =
+    document.getElementById('admin-content');
+
+const seriesSelect =
+    document.getElementById('series-select');
+
+const errorMessage =
+    document.getElementById('error-message');
+
+let events = [];
+let classifications = new Map();
+let currentFilter = 'upcoming';
+let loadVersion = 0;
+
+
+function formatLocalTime(timestamp) {
+
+    return new Intl.DateTimeFormat(undefined, {
+
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+
+    }).format(new Date(timestamp));
+
+}
+
+
+function statusLabel(status) {
+
+    return status
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+
+}
+
+
+function effectiveStatus(event) {
+
+    if (![
+        'published',
+        'registration_open',
+        'registration_closed'
+    ].includes(event.status)) {
+
+        return event.status;
+
+    }
+
+    const now = Date.now();
+
+    const checkInStart =
+        new Date(event.scheduled_start).getTime()
+        - event.check_in_opens_minutes * 60000;
+
+    if (
+        event.registration_manually_closed ||
+        event.lineup_locked ||
+        now >= checkInStart
+    ) {
+
+        return 'registration_closed';
+
+    }
+
+    if (
+        event.registration_closes &&
+        now >= new Date(event.registration_closes).getTime()
+    ) {
+
+        return 'registration_closed';
+
+    }
+
+    if (
+        event.registration_opens &&
+        now < new Date(event.registration_opens).getTime()
+    ) {
+
+        return 'published';
+
+    }
+
+    return 'registration_open';
+
+}
+
+
+function isUpcoming(event) {
+
+    return [
+
+        'published',
+        'registration_open',
+        'registration_closed'
+
+    ].includes(effectiveStatus(event))
+
+    && new Date(event.scheduled_start).getTime() > Date.now();
+
+}
+
+
+function isLive(event) {
+
+    return ['qualifying', 'finals']
+        .includes(event.status);
+
+}
+
+
+function filterEvents(filter) {
+
+    switch (filter) {
+
+        case 'draft':
+
+            return events.filter(
+                event => event.status === 'draft'
+            );
+
+        case 'upcoming':
+
+            return events.filter(isUpcoming);
+
+        case 'live':
+
+            return events.filter(isLive);
+
+        case 'postponed':
+
+            return events.filter(
+                event => event.status === 'postponed'
+            );
+
+        case 'past':
+
+            return events.filter(
+                event => event.status === 'completed'
+            );
+
+        case 'cancelled':
+
+            return events.filter(
+                event => event.status === 'cancelled'
+            );
+
+        default:
+
+            return events;
+
+    }
+
+}
+
+
+function renderEvents(filter = currentFilter) {
+
+    currentFilter = filter;
+
+    const titles = {
+
+        draft: 'Draft Events',
+        upcoming: 'Upcoming Events',
+        live: 'Live Events',
+        postponed: 'Postponed Events',
+        past: 'Past Events',
+        cancelled: 'Cancelled Events'
+
+    };
+
+    document.getElementById('event-list-title')
+        .textContent = titles[filter] || 'Events';
+
+    const list =
+        document.getElementById('event-list');
+
+    const emptyMessage =
+        document.getElementById('empty-message');
+
+    list.replaceChildren();
+
+    const filteredEvents = filterEvents(filter);
+
+    emptyMessage.hidden = filteredEvents.length > 0;
+
+    emptyMessage.textContent =
+        'No events found in this category.';
+
+    for (const event of filteredEvents) {
+
+        const row = document.createElement('tr');
+
+        const nameCell = document.createElement('td');
+
+        nameCell.textContent = event.name;
+
+        const classCell = document.createElement('td');
+
+        classCell.textContent =
+            event.event_type === 'classification'
+                ? 'RCE'
+                : classifications.get(event.classification_id)
+                    || 'Unknown';
+
+        const dateCell = document.createElement('td');
+
+        dateCell.textContent =
+            formatLocalTime(event.scheduled_start);
+
+        const statusCell = document.createElement('td');
+
+        const status = effectiveStatus(event);
+
+        const statusBadge =
+            document.createElement('span');
+
+        statusBadge.className =
+            'event-status status-' + status;
+
+        statusBadge.textContent = statusLabel(status);
+
+        statusCell.appendChild(statusBadge);
+
+        row.append(
+            nameCell,
+            classCell,
+            dateCell,
+            statusCell
+        );
+
+        list.appendChild(row);
+
+    }
+
+}
+
+
+async function loadSeriesEvents() {
+
+    const version = ++loadVersion;
+
+    const seriesId = seriesSelect.value;
+
+    errorMessage.textContent = '';
+
+    events = [];
+
+    renderEvents();
+
+    document.getElementById('upcoming-count')
+        .textContent = '—';
+
+    document.getElementById('registration-count')
+        .textContent = '—';
+
+    document.getElementById('live-count')
+        .textContent = '—';
+
+    if (!seriesId) return;
+
+    try {
+
+        const eventRows = [];
+
+        let offset = 0;
+
+        while (true) {
+
+            const { data, error } = await supabase
+
+                .from('race_events')
+
+                .select('*')
+
+                .eq('series_id', seriesId)
+
+                .order('scheduled_start')
+
+                .order('id')
+
+                .range(offset, offset + 499);
+
+            if (error) throw error;
+
+            eventRows.push(...data);
+
+            if (data.length < 500) break;
+
+            offset += 500;
+
+        }
+
+        const { data: classRows, error: classError } =
+            await supabase
+
+                .from('series_classifications')
+
+                .select('id, name')
+
+                .eq('series_id', seriesId);
+
+        if (classError) throw classError;
+
+        const {
+            count: registrationCount,
+            error: registrationError
+        } = await supabase
+
+            .from('event_registrations')
+
+            .select(
+                'id, race_events!inner(series_id,status)',
+                {
+                    count: 'exact',
+                    head: true
+                }
+            )
+
+            .eq('race_events.series_id', seriesId)
+
+            .in('race_events.status', [
+                'published',
+                'registration_open',
+                'registration_closed',
+                'qualifying',
+                'finals'
+            ])
+
+            .in('status', [
+                'registered',
+                'checked_in'
+            ]);
+
+        if (registrationError) throw registrationError;
+
+        if (version !== loadVersion) return;
+
+        events = eventRows;
+
+        classifications = new Map(
+            classRows.map(item => [item.id, item.name])
+        );
+
+        document.getElementById('upcoming-count')
+            .textContent = events.filter(isUpcoming).length;
+
+        document.getElementById('live-count')
+            .textContent = events.filter(isLive).length;
+
+        document.getElementById('registration-count')
+            .textContent = registrationCount ?? 0;
+
+        renderEvents();
+
+    } catch (error) {
+
+        if (version !== loadVersion) return;
+
+        console.error(error);
+
+        errorMessage.textContent =
+            'Unable to load events: ' + error.message;
+
+    }
+
+}
+
+
+async function initialize() {
+
+    try {
+
+        const {
+            data: { user },
+            error: userError
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+
+        }
+
+        const {
+            data: series,
+            error: seriesError
+        } = await supabase
+
+            .from('series')
+
+            .select('id, name')
+
+            .eq('status', 'approved')
+
+            .order('name');
+
+        if (seriesError) throw seriesError;
+
+        const authorizedSeries = [];
+
+        for (const item of series) {
+
+            const {
+                data: allowed,
+                error: permissionError
+            } = await supabase.rpc(
+
+                'is_series_admin',
+
+                {
+                    p_series_id: item.id
+                }
+
+            );
+
+            if (permissionError) throw permissionError;
+
+            if (allowed) {
+
+                authorizedSeries.push(item);
+
+            }
+
+        }
+
+        if (!authorizedSeries.length) {
+
+            loadingScreen.textContent =
+                'Access denied. Series Administration required.';
+
+            return;
+
+        }
+
+        for (const item of authorizedSeries) {
+
+            const option =
+                document.createElement('option');
+
+            option.value = item.id;
+
+            option.textContent = item.name;
+
+            seriesSelect.appendChild(option);
+
+        }
+
+        const officialSeries = authorizedSeries.find(
+
+            item => item.name === 'Official VSHRA'
+
+        );
+
+        if (officialSeries) {
+
+            seriesSelect.value = officialSeries.id;
+
+        }
+
+        loadingScreen.hidden = true;
+
+        adminContent.hidden = false;
+
+        await loadSeriesEvents();
+
+    } catch (error) {
+
+        console.error(error);
+
+        loadingScreen.textContent =
+            'Unable to load administration: ' + error.message;
+
+    }
+
+}
+
+
+seriesSelect.addEventListener('change', loadSeriesEvents);
+
+
+document.querySelectorAll('[data-action]').forEach(button => {
+
+    button.addEventListener('click', () => {
+
+        const action = button.dataset.action;
+
+        if (action === 'create') {
+
+            alert('Event creation interface coming in Part B.');
+
+            return;
+
+        }
+
+        if (action === 'registrations') {
+
+            alert('Registration management interface coming soon.');
+
+            return;
+
+        }
+
+        if (action === 'officials') {
+
+            alert('Race official management interface coming soon.');
+
+            return;
+
+        }
+
+        renderEvents(action);
+
+        document.getElementById('event-panel')
+            .scrollIntoView({
+                behavior: 'smooth'
+            });
+
+    });
+
+});
+
+
+initialize();
+
+</script>
+
+</body>
+</html>
