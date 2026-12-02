@@ -781,11 +781,12 @@ function updateActions() {
         'registration_closed',
         'postponed'
     ].includes(status);
-
+ 
     const published = [
-        'published',
-        'registration_open',
-        'registration_closed'
+'draft',
+'published',
+'registration_open',
+'registration_closed'
     ].includes(status);
 
     const unlocked = !event.lineup_locked;
@@ -834,7 +835,7 @@ function updateActions() {
         'registration-action-title',
         status === 'registration_closed'
             ? 'Reopen Registration'
-            : 'Close Registration'
+            : 'Manage Registration'
     );
 
     enableAction(
