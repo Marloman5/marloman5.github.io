@@ -1,0 +1,2353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Classification Settings | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+    [hidden] {
+        display: none !important;
+    }
+
+    .admin-container {
+        max-width: 1200px;
+        margin: 25px auto;
+        padding: 15px;
+        color: white;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        color: #D4FF00;
+        font-size: 28px;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .subtitle {
+        color: #AAAAAA;
+        margin-top: 8px;
+    }
+
+    .panel {
+        background: #191919;
+        border: 1px solid #333333;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .panel h2 {
+        color: #D4FF00;
+        font-size: 19px;
+        text-transform: uppercase;
+        margin-top: 0;
+    }
+
+    .admin-button {
+        display: inline-block;
+        background: #D4FF00;
+        color: #111111;
+        border: 1px solid #D4FF00;
+        border-radius: 5px;
+        padding: 12px 18px;
+        font-weight: bold;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .admin-button:hover {
+        background: #B8DF00;
+    }
+
+    .secondary-button {
+        background: #222222;
+        color: white;
+        border-color: #444444;
+    }
+
+    .secondary-button:hover {
+        background: #333333;
+    }
+
+    .admin-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .settings-grid .panel {
+        min-width: 0;
+    }
+
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .status-card {
+        background: #191919;
+        border: 1px solid #333333;
+        border-top: 3px solid #D4FF00;
+        border-radius: 6px;
+        padding: 18px 12px;
+        text-align: center;
+    }
+
+    .status-label {
+        display: block;
+        color: #AAAAAA;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .status-value {
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .enabled {
+        color: #75E895;
+    }
+
+    .disabled {
+        color: #FFD166;
+    }
+
+    .form-field {
+        margin-bottom: 20px;
+    }
+
+    .form-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: #DDDDDD;
+        margin-bottom: 8px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background: #111111;
+        color: white;
+        border: 1px solid #444444;
+        border-radius: 5px;
+        padding: 12px;
+        font-size: 15px;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+        outline: none;
+        border-color: #D4FF00;
+    }
+
+    .form-field textarea {
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .field-description {
+        color: #AAAAAA;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-top: 8px;
+    }
+
+    .warning {
+        background: #332A14;
+        border: 1px solid #806A25;
+        color: #FFD166;
+        padding: 15px;
+        border-radius: 5px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .success-message {
+        background: #173A24;
+        border: 1px solid #397A50;
+        color: #75E895;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    .error-message {
+        background: #401D1D;
+        border: 1px solid #A33A3A;
+        color: #FFAAAA;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    .loading {
+        text-align: center;
+        color: #D4FF00;
+        padding: 30px;
+    }
+
+    .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .classification-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .classification-card {
+        background: #111111;
+        border: 1px solid #444444;
+        border-radius: 5px;
+        padding: 18px;
+        text-align: center;
+    }
+
+    .classification-name {
+        font-size: 19px;
+        font-weight: bold;
+        color: #D4FF00;
+        margin-bottom: 8px;
+    }
+
+    .classification-level {
+        color: #AAAAAA;
+        font-size: 12px;
+    }
+
+    .history-entry {
+        background: #111111;
+        border: 1px solid #333333;
+        border-left: 3px solid #D4FF00;
+        border-radius: 4px;
+        padding: 15px;
+        margin-bottom: 12px;
+    }
+
+    .history-title {
+        color: #D4FF00;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .history-detail {
+        font-size: 14px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .history-date {
+        color: #999999;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .muted {
+        color: #999999;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
+
+        .admin-container {
+            padding: 10px;
+        }
+
+        .page-heading h1 {
+            font-size: 24px;
+        }
+
+        .settings-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .status-grid {
+            gap: 7px;
+        }
+
+        .status-card {
+            padding: 15px 5px;
+        }
+
+        .status-label {
+            font-size: 10px;
+        }
+
+        .status-value {
+            font-size: 14px;
+        }
+
+        .panel {
+            padding: 15px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            font-size: 16px;
+        }
+
+        .classification-list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .classification-card {
+            padding: 15px 5px;
+        }
+
+        .classification-name {
+            font-size: 15px;
+        }
+
+        .button-group .admin-button {
+            flex: 1;
+        }
+
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html">
+        <img src="banner.png"
+             alt="VSHRA"
+             style="width:100%;display:block;">
+    </a>
+
+</header>
+
+<main class="admin-container">
+
+    <div class="page-heading">
+
+        <div>
+
+            <h1>Classification Settings</h1>
+
+            <p class="subtitle">
+                VSHRA Series Administration
+            </p>
+
+        </div>
+
+        <a id="back-button"
+           href="admin-racers.html"
+           class="admin-button secondary-button">
+
+            Back to Manage Racers
+
+        </a>
+
+    </div>
+
+    <div id="loading-message" class="loading">
+        Loading classification settings...
+    </div>
+
+    <div id="error-panel"
+         class="error-message"
+         role="alert"
+         hidden>
+
+        <p id="error-text"></p>
+
+        <button id="retry-button"
+                class="admin-button secondary-button">
+
+            Reload Settings
+
+        </button>
+
+    </div>
+
+    <div id="success-panel"
+         class="success-message"
+         role="status"
+         hidden>
+    </div>
+
+    <div id="settings-content" hidden>
+
+        <!-- Series selection -->
+
+        <section class="panel">
+
+            <h2>Racing Series</h2>
+
+            <div class="form-field">
+
+                <label for="series-select">
+                    Select Racing Series
+                </label>
+
+                <select id="series-select"></select>
+
+                <p class="field-description">
+
+                    Classification requirements are
+                    managed independently for each
+                    racing series.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- System status -->
+
+        <div class="status-grid">
+
+            <div class="status-card">
+
+                <span class="status-label">
+                    RCE Requirement
+                </span>
+
+                <span id="rce-status"
+                      class="status-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="status-card">
+
+                <span class="status-label">
+                    Class Lock
+                </span>
+
+                <span id="class-lock-status"
+                      class="status-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="status-card">
+
+                <span class="status-label">
+                    Mandatory Promotions
+                </span>
+
+                <span id="promotion-status"
+                      class="status-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="status-card">
+
+                <span class="status-label">
+                    Classification Status
+                </span>
+
+                <span id="provisional-status"
+                      class="status-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="status-card">
+
+                <span class="status-label">
+                    Automatic Enforcement
+                </span>
+
+                <span id="enforcement-status"
+                      class="status-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="status-card">
+
+                <span class="status-label">
+                    Active Classes
+                </span>
+
+                <span id="active-class-count"
+                      class="status-value">
+                    —
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- Available classifications -->
+
+        <section class="panel">
+
+            <h2>Classification Structure</h2>
+
+            <div id="classification-list"
+                 class="classification-list">
+            </div>
+
+            <p class="muted">
+
+                Classifications are displayed from
+                lowest to highest skill level.
+
+            </p>
+
+        </section>
+
+        <div id="enforcement-warning" class="warning">
+
+            <strong>Automatic enforcement is disabled.</strong>
+
+            <p>
+
+                These settings store the performance
+                requirements for promotions and demotions.
+                Automatic evaluation will be implemented
+                when the official race results and
+                championship systems are completed.
+
+            </p>
+
+            <p>
+
+                Saving these settings will not immediately
+                promote or demote any racers.
+
+            </p>
+
+        </div>
+
+        <form id="settings-form">
+
+            <div class="settings-grid">
+
+                <!-- Promotion settings -->
+
+                <section class="panel">
+
+                    <h2>Promotion Requirements</h2>
+
+                    <div class="form-field">
+
+                        <label for="consecutive-championships">
+
+                            Consecutive Championships
+
+                        </label>
+
+                        <input id="consecutive-championships"
+                               type="number"
+                               min="1"
+                               max="2147483647"
+                               step="1"
+                               placeholder="Not set">
+
+                        <p class="field-description">
+
+                            Number of consecutive championship
+                            titles in the same classification
+                            required for a performance-based
+                            promotion.
+
+                        </p>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="dominant-win-margin">
+
+                            Dominant Winning Margin (%)
+
+                        </label>
+
+                        <input id="dominant-win-margin"
+                               type="number"
+                               min="0.01"
+                               max="100"
+                               step="0.01"
+                               placeholder="Not set">
+
+                        <p class="field-description">
+
+                            Required percentage reduction
+                            in elapsed time compared with
+                            the second-place finisher.
+
+                            For example, a 75-second winning
+                            time against a 100-second
+                            second-place time represents
+                            a 25% margin.
+
+                        </p>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="consecutive-dominant-wins">
+
+                            Consecutive Dominant Wins
+
+                        </label>
+
+                        <input id="consecutive-dominant-wins"
+                               type="number"
+                               min="1"
+                               max="2147483647"
+                               step="1"
+                               placeholder="Not set">
+
+                        <p class="field-description">
+
+                            Number of consecutive dominant
+                            event victories required before
+                            a performance-based promotion.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <!-- Demotion settings -->
+
+                <section class="panel">
+
+                    <h2>Demotion Requirements</h2>
+
+                    <div class="form-field">
+
+                        <label for="demotion-bottom-positions">
+
+                            Bottom Finishing Positions
+
+                        </label>
+
+                        <input id="demotion-bottom-positions"
+                               type="number"
+                               min="1"
+                               max="2147483647"
+                               step="1"
+                               placeholder="Not set">
+
+                        <p class="field-description">
+
+                            Number of finishing positions
+                            at the bottom of the event
+                            results that qualify toward
+                            potential demotion.
+
+                            For example, entering 3
+                            represents the bottom three
+                            finishing positions.
+
+                        </p>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="demotion-event-percent">
+
+                            Demotion Event Percentage (%)
+
+                        </label>
+
+                        <input id="demotion-event-percent"
+                               type="number"
+                               min="0.01"
+                               max="100"
+                               step="0.01"
+                               placeholder="Not set">
+
+                        <p class="field-description">
+
+                            Required frequency of bottom
+                            finishing positions for a
+                            performance-based demotion.
+
+                            The treatment of missed events
+                            will be finalized when automatic
+                            evaluation is implemented.
+
+                        </p>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="minimum-participation">
+
+                            Minimum Season Participation (%)
+
+                        </label>
+
+                        <input id="minimum-participation"
+                               type="number"
+                               min="0.01"
+                               max="100"
+                               step="0.01"
+                               placeholder="Not set">
+
+                        <p class="field-description">
+
+                            Minimum season participation
+                            threshold for performance-based
+                            classification evaluation.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- Save settings -->
+
+            <section class="panel">
+
+                <h2>Save Classification Settings</h2>
+
+                <p class="muted">
+
+                    Leaving a threshold blank stores it
+                    as not configured. Mandatory promotions,
+                    class lock, RCE requirements and automatic
+                    enforcement cannot be changed through
+                    this form.
+
+                </p>
+
+                <div class="form-field">
+
+                    <label for="change-reason">
+
+                        Reason for Settings Change
+
+                    </label>
+
+                    <textarea id="change-reason"
+                              minlength="3"
+                              required
+                              placeholder="Explain why these requirements are being changed..."></textarea>
+
+                </div>
+
+                <div class="button-group">
+
+                    <button id="save-button"
+                            type="submit"
+                            class="admin-button">
+
+                        Save Settings
+
+                    </button>
+
+                    <button id="reload-button"
+                            type="button"
+                            class="admin-button secondary-button">
+
+                        Discard Changes
+
+                    </button>
+
+                    <button id="defaults-button"
+                            type="button"
+                            class="admin-button secondary-button">
+
+                        Load Original Defaults
+
+                    </button>
+
+                </div>
+
+                <p id="last-updated" class="muted"></p>
+
+            </section>
+
+        </form>
+
+        <!-- Settings history -->
+
+        <section class="panel">
+
+            <h2>Classification Settings History</h2>
+
+            <div id="settings-history"></div>
+
+            <button id="load-more-history"
+                    class="admin-button secondary-button"
+                    hidden>
+
+                Load More History
+
+            </button>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+
+    <p>
+
+        VSHRA | Virtual Snowmobile Hillclimb
+        Racing Association
+
+    </p>
+
+    <p>
+
+        Independent virtual racing organization.
+
+    </p>
+
+</footer>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const params = new URLSearchParams(window.location.search);
+
+const requestedSeries = params.get('series');
+
+let authorizedSeries = [];
+
+let selectedSeriesId = null;
+
+let currentSettings = null;
+
+let busy = false;
+
+let historyBusy = false;
+
+let historyOffset = 0;
+
+const historyPageSize = 25;
+
+
+const fields = [
+
+    {
+        id: 'consecutive-championships',
+        key: 'consecutive_championships',
+        label: 'Consecutive Championships',
+        integer: true
+    },
+
+    {
+        id: 'dominant-win-margin',
+        key: 'dominant_win_margin_percent',
+        label: 'Dominant Winning Margin',
+        percent: true
+    },
+
+    {
+        id: 'consecutive-dominant-wins',
+        key: 'consecutive_dominant_wins',
+        label: 'Consecutive Dominant Wins',
+        integer: true
+    },
+
+    {
+        id: 'demotion-bottom-positions',
+        key: 'demotion_bottom_positions',
+        label: 'Bottom Finishing Positions',
+        integer: true
+    },
+
+    {
+        id: 'demotion-event-percent',
+        key: 'demotion_event_percent',
+        label: 'Demotion Event Percentage',
+        percent: true
+    },
+
+    {
+        id: 'minimum-participation',
+        key: 'minimum_participation_percent',
+        label: 'Minimum Season Participation',
+        percent: true
+    }
+
+];
+
+
+const originalDefaults = {
+
+    consecutive_championships: 2,
+
+    dominant_win_margin_percent: 25,
+
+    consecutive_dominant_wins: null,
+
+    demotion_bottom_positions: 3,
+
+    demotion_event_percent: 70,
+
+    minimum_participation_percent: null
+
+};
+
+
+function setText(id, value) {
+
+    get(id).textContent = value;
+
+}
+
+
+function showError(message) {
+
+    setText('error-text', message);
+
+    get('error-panel').hidden = false;
+
+}
+
+
+function showSuccess(message) {
+
+    setText('success-panel', message);
+
+    get('success-panel').hidden = false;
+
+}
+
+
+function clearMessages() {
+
+    get('error-panel').hidden = true;
+
+    get('success-panel').hidden = true;
+
+}
+
+
+function formatDate(value) {
+
+    if (!value) return 'Unknown';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return 'Unknown';
+
+    }
+
+    return date.toLocaleString(
+
+        undefined,
+
+        {
+
+            year: 'numeric',
+
+            month: 'short',
+
+            day: 'numeric',
+
+            hour: 'numeric',
+
+            minute: '2-digit',
+
+            timeZoneName: 'short'
+
+        }
+
+    );
+
+}
+
+
+function formatValue(value, percent = false) {
+
+    if (value === null || value === undefined) {
+
+        return 'Not set';
+
+    }
+
+    return String(value) + (percent ? '%' : '');
+
+}
+
+
+function normalizeValue(value) {
+
+    return value === null || value === undefined
+
+        ? null
+
+        : Number(value);
+
+}
+
+
+function setBusy(value) {
+
+    busy = value;
+
+    get('series-select').disabled = value;
+
+    get('retry-button').disabled = value;
+
+    for (const element of get('settings-form').elements) {
+
+        element.disabled = value || !currentSettings;
+
+    }
+
+    get('load-more-history').disabled =
+
+        value || historyBusy;
+
+}
+
+
+function setStatus(id, enabled, trueText, falseText) {
+
+    const element = get(id);
+
+    element.textContent = enabled
+
+        ? trueText
+
+        : falseText;
+
+    element.className =
+
+        'status-value ' +
+
+        (enabled ? 'enabled' : 'disabled');
+
+}
+
+
+function populateForm(settings) {
+
+    for (const field of fields) {
+
+        get(field.id).value =
+
+            settings[field.key] ?? '';
+
+    }
+
+}
+
+
+function renderSettings() {
+
+    const settings = currentSettings;
+
+    populateForm(settings);
+
+    get('change-reason').value = '';
+
+
+    setStatus(
+
+        'rce-status',
+
+        settings.rce_required,
+
+        'Required',
+
+        'Not Required'
+
+    );
+
+
+    setStatus(
+
+        'class-lock-status',
+
+        settings.class_lock_enabled,
+
+        'Enabled',
+
+        'Disabled'
+
+    );
+
+
+    setStatus(
+
+        'promotion-status',
+
+        settings.mandatory_promotions,
+
+        'Enabled',
+
+        'Disabled'
+
+    );
+
+
+    setStatus(
+
+        'provisional-status',
+
+        !settings.provisional_classifications,
+
+        'Established',
+
+        'Provisional'
+
+    );
+
+
+    setStatus(
+
+        'enforcement-status',
+
+        settings.automatic_enforcement,
+
+        'Enabled',
+
+        'Disabled'
+
+    );
+
+
+    get('enforcement-warning').hidden =
+
+        settings.automatic_enforcement;
+
+
+    setText(
+
+        'last-updated',
+
+        'Last updated: ' +
+
+        formatDate(settings.updated_at)
+
+    );
+
+}
+
+
+function renderClassifications(classifications) {
+
+    const container = get('classification-list');
+
+    container.replaceChildren();
+
+    const activeClasses = classifications.filter(
+
+        classification => classification.active
+
+    );
+
+    setText('active-class-count', activeClasses.length);
+
+
+    if (classifications.length === 0) {
+
+        const empty = document.createElement('p');
+
+        empty.className = 'muted';
+
+        empty.textContent = 'No classifications configured.';
+
+        container.appendChild(empty);
+
+        return;
+
+    }
+
+
+    for (const classification of classifications) {
+
+        const card = document.createElement('div');
+
+        card.className = 'classification-card';
+
+
+        const name = document.createElement('div');
+
+        name.className = 'classification-name';
+
+        name.textContent = classification.name;
+
+
+        const level = document.createElement('div');
+
+        level.className = 'classification-level';
+
+        level.textContent =
+
+            'Skill Level ' + classification.skill_level;
+
+
+        if (!classification.active) {
+
+            level.textContent += ' · Inactive';
+
+            card.style.opacity = '0.5';
+
+        }
+
+
+        card.appendChild(name);
+
+        card.appendChild(level);
+
+        container.appendChild(card);
+
+    }
+
+}
+
+
+function readForm() {
+
+    const values = {};
+
+    for (const field of fields) {
+
+        const input = get(field.id);
+
+        const raw = input.value.trim();
+
+
+        if (input.validity.badInput) {
+
+            throw new Error(
+
+                'Invalid value for ' + field.label + '.'
+
+            );
+
+        }
+
+
+        if (raw === '') {
+
+            values[field.key] = null;
+
+            continue;
+
+        }
+
+
+        const value = Number(raw);
+
+
+        if (!Number.isFinite(value)) {
+
+            throw new Error(
+
+                'Invalid value for ' + field.label + '.'
+
+            );
+
+        }
+
+
+        if (
+
+            field.integer
+
+            && (
+
+                !Number.isInteger(value)
+
+                || value < 1
+
+                || value > 2147483647
+
+            )
+
+        ) {
+
+            throw new Error(
+
+                field.label +
+
+                ' must be a positive whole number.'
+
+            );
+
+        }
+
+
+        if (
+
+            field.percent
+
+            && (
+
+                value < 0.01
+
+                || value > 100
+
+                || Math.abs(
+
+                    value * 100 - Math.round(value * 100)
+
+                ) > 0.000001
+
+            )
+
+        ) {
+
+            throw new Error(
+
+                field.label +
+
+                ' must be between 0.01% and 100%, '
+
+                + 'with no more than two decimal places.'
+
+            );
+
+        }
+
+
+        values[field.key] = value;
+
+    }
+
+    return values;
+
+}
+
+
+function hasChanges() {
+
+    if (!currentSettings) return false;
+
+    try {
+
+        const values = readForm();
+
+        return fields.some(
+
+            field =>
+
+                values[field.key] !==
+
+                normalizeValue(currentSettings[field.key])
+
+        );
+
+    } catch {
+
+        return true;
+
+    }
+
+}
+
+
+function createHistoryLine(text) {
+
+    const line = document.createElement('div');
+
+    line.className = 'history-detail';
+
+    line.textContent = text;
+
+    return line;
+
+}
+
+
+async function loadHistory(reset = true) {
+
+    if (historyBusy) return;
+
+    historyBusy = true;
+
+    const container = get('settings-history');
+
+    const moreButton = get('load-more-history');
+
+
+    if (reset) {
+
+        historyOffset = 0;
+
+        container.replaceChildren();
+
+        moreButton.hidden = true;
+
+    }
+
+
+    moreButton.disabled = true;
+
+
+    try {
+
+        const result = await supabase
+
+            .from('classification_settings_history')
+
+            .select(`
+
+                id,
+
+                previous_settings,
+
+                new_settings,
+
+                reason,
+
+                changed_by,
+
+                created_at
+
+            `)
+
+            .eq('series_id', selectedSeriesId)
+
+            .order('created_at', { ascending: false })
+
+            .order('id', { ascending: false })
+
+            .range(
+
+                historyOffset,
+
+                historyOffset + historyPageSize - 1
+
+            );
+
+
+        if (result.error) throw result.error;
+
+
+        const history = result.data || [];
+
+
+        if (history.length === 0 && reset) {
+
+            const empty = document.createElement('p');
+
+            empty.className = 'muted';
+
+            empty.textContent =
+
+                'No classification settings changes recorded.';
+
+            container.appendChild(empty);
+
+        }
+
+
+        const administratorIds = [
+
+            ...new Set(
+
+                history.map(record => record.changed_by)
+
+                    .filter(Boolean)
+
+            )
+
+        ];
+
+
+        const administrators = new Map();
+
+
+        if (administratorIds.length > 0) {
+
+            const profileResult = await supabase
+
+                .from('profiles')
+
+                .select('id, username')
+
+                .in('id', administratorIds);
+
+
+            if (!profileResult.error) {
+
+                for (const profile of profileResult.data || []) {
+
+                    administrators.set(
+
+                        profile.id,
+
+                        profile.username
+
+                    );
+
+                }
+
+            }
+
+        }
+
+
+        for (const record of history) {
+
+            const entry = document.createElement('div');
+
+            entry.className = 'history-entry';
+
+
+            const title = document.createElement('div');
+
+            title.className = 'history-title';
+
+            title.textContent = 'Classification Settings Updated';
+
+            entry.appendChild(title);
+
+
+            const previous = record.previous_settings || {};
+
+            const updated = record.new_settings || {};
+
+            let changes = 0;
+
+
+            for (const field of fields) {
+
+                const oldValue = normalizeValue(
+
+                    previous[field.key]
+
+                );
+
+                const newValue = normalizeValue(
+
+                    updated[field.key]
+
+                );
+
+
+                if (oldValue === newValue) continue;
+
+                changes++;
+
+
+                entry.appendChild(
+
+                    createHistoryLine(
+
+                        field.label + ': '
+
+                        + formatValue(oldValue, field.percent)
+
+                        + ' → '
+
+                        + formatValue(newValue, field.percent)
+
+                    )
+
+                );
+
+            }
+
+
+            if (changes === 0) {
+
+                entry.appendChild(
+
+                    createHistoryLine(
+
+                        'No tracked threshold differences.'
+
+                    )
+
+                );
+
+            }
+
+
+            entry.appendChild(
+
+                createHistoryLine(
+
+                    'Reason: ' + record.reason
+
+                )
+
+            );
+
+
+            entry.appendChild(
+
+                createHistoryLine(
+
+                    'Changed by: '
+
+                    + (
+
+                        administrators.get(record.changed_by)
+
+                        || 'Unknown administrator'
+
+                    )
+
+                )
+
+            );
+
+
+            const date = document.createElement('div');
+
+            date.className = 'history-date';
+
+            date.textContent = formatDate(record.created_at);
+
+            entry.appendChild(date);
+
+
+            container.appendChild(entry);
+
+        }
+
+
+        historyOffset += history.length;
+
+        moreButton.hidden = history.length < historyPageSize;
+
+
+    } catch (error) {
+
+        container.appendChild(
+
+            createHistoryLine(
+
+                'Unable to load settings history: '
+
+                + error.message
+
+            )
+
+        );
+
+
+    } finally {
+
+        historyBusy = false;
+
+        moreButton.disabled = busy;
+
+    }
+
+}
+
+
+async function loadSeriesSettings(seriesId) {
+
+    if (busy || historyBusy) return;
+
+    setBusy(true);
+
+    clearMessages();
+
+    selectedSeriesId = seriesId;
+
+    currentSettings = null;
+
+    get('settings-content').hidden = true;
+
+    get('loading-message').hidden = false;
+
+
+    try {
+
+        const results = await Promise.all([
+
+            supabase
+
+                .from('series_classification_settings')
+
+                .select('*')
+
+                .eq('series_id', seriesId)
+
+                .maybeSingle(),
+
+            supabase
+
+                .from('series_classifications')
+
+                .select('id, name, skill_level, active')
+
+                .eq('series_id', seriesId)
+
+                .order('skill_level')
+
+        ]);
+
+
+        for (const result of results) {
+
+            if (result.error) throw result.error;
+
+        }
+
+
+        if (!results[0].data) {
+
+            throw new Error(
+
+                'Classification settings have not been '
+
+                + 'initialized for this series.'
+
+            );
+
+        }
+
+
+        currentSettings = results[0].data;
+
+        renderSettings();
+
+        renderClassifications(results[1].data || []);
+
+
+        get('back-button').href =
+
+            'admin-racers.html?series='
+
+            + encodeURIComponent(seriesId);
+
+
+        const url = new URL(window.location.href);
+
+        url.searchParams.set('series', seriesId);
+
+        window.history.replaceState({}, '', url.toString());
+
+
+        await loadHistory(true);
+
+
+        get('settings-content').hidden = false;
+
+
+    } catch (error) {
+
+        currentSettings = null;
+
+        showError(
+
+            error.message
+
+            || 'Unable to load classification settings.'
+
+        );
+
+
+    } finally {
+
+        get('loading-message').hidden = true;
+
+        setBusy(false);
+
+    }
+
+}
+
+
+async function initialize() {
+
+    if (busy || historyBusy) return;
+
+    setBusy(true);
+
+    clearMessages();
+
+    get('settings-content').hidden = true;
+
+    get('loading-message').hidden = false;
+
+    let defaultSeriesId = null;
+
+
+    try {
+
+        const {
+
+            data: { user },
+
+            error: authError
+
+        } = await supabase.auth.getUser();
+
+
+        if (!user) {
+
+            window.location.replace('login.html');
+
+            return;
+
+        }
+
+
+        if (authError) throw authError;
+
+
+        const seriesResult = await supabase
+
+            .from('series')
+
+            .select('id, name, status')
+
+            .eq('status', 'approved')
+
+            .order('name');
+
+
+        if (seriesResult.error) throw seriesResult.error;
+
+
+        const permissionResults = await Promise.all(
+
+            (seriesResult.data || []).map(async series => {
+
+                const result = await supabase.rpc(
+
+                    'is_series_admin',
+
+                    {
+
+                        p_series_id: series.id
+
+                    }
+
+                );
+
+
+                if (result.error) throw result.error;
+
+
+                return result.data === true
+
+                    ? series
+
+                    : null;
+
+            })
+
+        );
+
+
+        authorizedSeries = permissionResults.filter(Boolean);
+
+
+        if (authorizedSeries.length === 0) {
+
+            throw new Error(
+
+                'You do not have permission to manage '
+
+                + 'classification settings.'
+
+            );
+
+        }
+
+
+        const select = get('series-select');
+
+        select.replaceChildren();
+
+
+        for (const series of authorizedSeries) {
+
+            const option = document.createElement('option');
+
+            option.value = series.id;
+
+            option.textContent = series.name;
+
+            select.appendChild(option);
+
+        }
+
+
+        const defaultSeries =
+
+            authorizedSeries.find(
+
+                series => series.id === requestedSeries
+
+            )
+
+            || authorizedSeries.find(
+
+                series => series.name === 'Official VSHRA'
+
+            )
+
+            || authorizedSeries[0];
+
+
+        defaultSeriesId = defaultSeries.id;
+
+        select.value = defaultSeriesId;
+
+
+    } catch (error) {
+
+        showError(
+
+            error.message
+
+            || 'Unable to initialize classification settings.'
+
+        );
+
+
+    } finally {
+
+        setBusy(false);
+
+        get('loading-message').hidden = true;
+
+    }
+
+
+    if (defaultSeriesId) {
+
+        await loadSeriesSettings(defaultSeriesId);
+
+    }
+
+}
+
+
+get('settings-form').addEventListener(
+
+    'submit',
+
+    async event => {
+
+        event.preventDefault();
+
+        if (busy || historyBusy || !currentSettings) return;
+
+        clearMessages();
+
+
+        let values;
+
+
+        try {
+
+            values = readForm();
+
+        } catch (error) {
+
+            showError(error.message);
+
+            return;
+
+        }
+
+
+        const reason = get('change-reason').value.trim();
+
+
+        if (reason.length < 3) {
+
+            showError('A reason is required.');
+
+            return;
+
+        }
+
+
+        const changedFields = fields.filter(
+
+            field =>
+
+                values[field.key] !==
+
+                normalizeValue(currentSettings[field.key])
+
+        );
+
+
+        if (changedFields.length === 0) {
+
+            showError('No classification settings have changed.');
+
+            return;
+
+        }
+
+
+        const changeSummary = changedFields.map(
+
+            field =>
+
+                field.label + ': '
+
+                + formatValue(
+
+                    currentSettings[field.key],
+
+                    field.percent
+
+                )
+
+                + ' → '
+
+                + formatValue(
+
+                    values[field.key],
+
+                    field.percent
+
+                )
+
+        ).join('\n');
+
+
+        const confirmed = window.confirm(
+
+            'Save the following classification changes?\n\n'
+
+            + changeSummary
+
+            + '\n\nThese changes will be recorded in history.'
+
+        );
+
+
+        if (!confirmed) return;
+
+
+        setBusy(true);
+
+        let saved = false;
+
+
+        try {
+
+            const result = await supabase.rpc(
+
+                'save_classification_settings',
+
+                {
+
+                    p_series_id: selectedSeriesId,
+
+                    p_consecutive_championships:
+
+                        values.consecutive_championships,
+
+                    p_dominant_win_margin_percent:
+
+                        values.dominant_win_margin_percent,
+
+                    p_consecutive_dominant_wins:
+
+                        values.consecutive_dominant_wins,
+
+                    p_demotion_bottom_positions:
+
+                        values.demotion_bottom_positions,
+
+                    p_demotion_event_percent:
+
+                        values.demotion_event_percent,
+
+                    p_minimum_participation_percent:
+
+                        values.minimum_participation_percent,
+
+                    p_reason: reason
+
+                }
+
+            );
+
+
+            if (result.error) throw result.error;
+
+            saved = true;
+
+
+            const refreshed = await supabase
+
+                .from('series_classification_settings')
+
+                .select('*')
+
+                .eq('series_id', selectedSeriesId)
+
+                .single();
+
+
+            if (refreshed.error) throw refreshed.error;
+
+
+            currentSettings = refreshed.data;
+
+            renderSettings();
+
+            await loadHistory(true);
+
+
+            showSuccess(
+
+                'Classification settings successfully saved.'
+
+            );
+
+
+        } catch (error) {
+
+            if (saved) {
+
+                currentSettings = null;
+
+                showError(
+
+                    'Settings were saved, but the page '
+
+                    + 'could not refresh. Reload settings '
+
+                    + 'before making another change. '
+
+                    + error.message
+
+                );
+
+            } else {
+
+                showError(
+
+                    error.message
+
+                    || 'Unable to save classification settings.'
+
+                );
+
+            }
+
+
+        } finally {
+
+            setBusy(false);
+
+        }
+
+    }
+
+);
+
+
+get('series-select').addEventListener(
+
+    'change',
+
+    async () => {
+
+        const newSeries = get('series-select').value;
+
+
+        if (busy || historyBusy) {
+
+            get('series-select').value = selectedSeriesId;
+
+            return;
+
+        }
+
+
+        if (
+
+            hasChanges()
+
+            && !window.confirm(
+
+                'Discard unsaved changes and switch series?'
+
+            )
+
+        ) {
+
+            get('series-select').value = selectedSeriesId;
+
+            return;
+
+        }
+
+
+        await loadSeriesSettings(newSeries);
+
+    }
+
+);
+
+
+get('defaults-button').addEventListener(
+
+    'click',
+
+    () => {
+
+        if (busy || !currentSettings) return;
+
+
+        if (!window.confirm(
+
+            'Load the original VSHRA threshold defaults? '
+
+            + 'Nothing will be saved until you click Save Settings.'
+
+        )) return;
+
+
+        populateForm(originalDefaults);
+
+        clearMessages();
+
+    }
+
+);
+
+
+get('reload-button').addEventListener(
+
+    'click',
+
+    async () => {
+
+        if (busy || historyBusy || !selectedSeriesId) return;
+
+
+        if (
+
+            hasChanges()
+
+            && !window.confirm('Discard unsaved changes?')
+
+        ) return;
+
+
+        await loadSeriesSettings(selectedSeriesId);
+
+    }
+
+);
+
+
+get('retry-button').addEventListener(
+
+    'click',
+
+    async () => {
+
+        if (busy || historyBusy) return;
+
+
+        if (selectedSeriesId) {
+
+            await loadSeriesSettings(selectedSeriesId);
+
+        } else {
+
+            await initialize();
+
+        }
+
+    }
+
+);
+
+
+get('load-more-history').addEventListener(
+
+    'click',
+
+    async () => {
+
+        if (busy || historyBusy) return;
+
+        get('series-select').disabled = true;
+
+
+        try {
+
+            await loadHistory(false);
+
+        } finally {
+
+            get('series-select').disabled = busy;
+
+        }
+
+    }
+
+);
+
+
+initialize();
+
+</script>
+
+</body>
+</html>
