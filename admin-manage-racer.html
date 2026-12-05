@@ -866,7 +866,76 @@
             </section>
 
         </div>
+<section class="panel">
 
+    <h2>Reset Classification</h2>
+
+    <div class="overview-grid">
+
+        <div class="overview-card">
+            <span class="overview-label">
+                Current Classification
+            </span>
+            <span id="reset-current-class"
+                  class="overview-value">—</span>
+        </div>
+
+        <div class="overview-card">
+            <span class="overview-label">
+                RCE Status
+            </span>
+            <span id="reset-current-rce"
+                  class="overview-value">—</span>
+        </div>
+
+    </div>
+
+    <div class="warning">
+
+        Resetting this racer removes their assigned
+        classification and RCE completion.
+
+        Previous classification history, race numbers,
+        registration status and career statistics
+        will remain preserved.
+
+    </div>
+
+    <form id="reset-form">
+
+        <div class="form-field">
+
+            <label for="reset-reason">
+                Reason for Classification Reset
+            </label>
+
+            <textarea id="reset-reason"
+                      minlength="3"
+                      required
+                      placeholder="Enter reason for reset..."></textarea>
+
+        </div>
+
+        <button id="reset-submit"
+                class="admin-button"
+                style="background:#A32929;color:white;border-color:#D44444;"
+                type="submit"
+                disabled>
+
+            Reset Classification
+
+        </button>
+
+        <p id="reset-availability" class="note"></p>
+
+        <div id="reset-message"
+             class="form-message"
+             role="status">
+        </div>
+
+    </form>
+
+</section>
         <!-- Classification history -->
 
         <section class="panel">
@@ -1053,6 +1122,8 @@ function clearMessages() {
 
     setText('classification-message', '');
 
+setText('reset-message', '');
+
 }
 
 
@@ -1113,6 +1184,67 @@ function showEmptyHistory(container, message) {
 function updateFormPermissions() {
 
     if (!currentRacer) return;
+
+    const resetAllowed =
+
+        currentRacer.registration_status === 'approved'
+
+        && (
+
+            currentRacer.classification_id !== null
+
+            || currentRacer.rce_completed
+
+        )
+
+        && !busy;
+
+
+    for (const element of get('reset-form').elements) {
+
+        element.disabled = !resetAllowed;
+
+    }
+
+
+    setText(
+
+        'reset-current-class',
+
+        currentRacer.classification_name || 'Unclassified'
+
+    );
+
+
+    setText(
+
+        'reset-current-rce',
+
+        currentRacer.rce_completed
+
+            ? 'Completed'
+
+            : 'Required'
+
+    );
+
+
+    setText(
+
+        'reset-availability',
+
+        currentRacer.registration_status !== 'approved'
+
+            ? 'Only approved memberships can be reset.'
+
+            : !currentRacer.classification_id
+              && !currentRacer.rce_completed
+
+                ? 'This racer is already unclassified.'
+
+                : 'Active championship registrations must be resolved before resetting.'
+
+    );
 
     const founder = currentRacer.is_founder;
 
@@ -1374,7 +1506,9 @@ function renderRacer() {
 
     get('registration-reason').value = '';
 
-    get('classification-reason').value = '';
+ get('classification-reason').value = '';
+
+get('reset-reason').value = '';
 
 
     updateFormPermissions();
@@ -2215,7 +2349,122 @@ get('classification-form').addEventListener(
 );
 
 
-async function initialize() {
+get('reset-form').addEventListener(
+
+    'submit',
+
+    async event => {
+
+        event.preventDefault();
+
+        if (busy || !currentRacer) return;
+
+
+        if (
+
+            currentRacer.registration_status !== 'approved'
+
+        ) {
+
+            showFormMessage(
+
+                'reset-message',
+
+                'Only approved racers can be reset.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (
+
+            !currentRacer.classification_id
+
+            && !currentRacer.rce_completed
+
+        ) {
+
+            showFormMessage(
+
+                'reset-message',
+
+                'This racer is already unclassified.'
+
+            );
+
+            return;
+
+        }
+
+
+        const reason =
+
+            get('reset-reason').value.trim();
+
+
+        if (reason.length < 3) {
+
+            showFormMessage(
+
+                'reset-message',
+
+                'A reason is required.'
+
+            );
+
+            return;
+
+        }
+
+
+        const confirmationText =
+
+            'Reset the classification for '
+
+            + currentRacer.username
+
+            + ' (#' + currentRacer.race_number + ')?'
+
+            + '\n\nCurrent Classification: '
+
+            + (currentRacer.classification_name || 'Unclassified')
+
+            + '\n\nNew Classification: Unclassified'
+
+            + '\nRCE Status: Required'
+
+            + '\n\nPrevious classification history will be preserved.'
+
+            + '\n\nAre you sure you want to continue?';
+
+
+        if (!window.confirm(confirmationText)) return;
+
+
+        await performChange(
+
+            'reset_racer_classification',
+
+            {
+
+                p_membership_id: membershipId,
+
+                p_reason: reason
+
+            },
+
+            'reset-message',
+
+            'Classification and RCE status successfully reset.'
+
+        );
+
+    }
+
+);
 
     if (busy) return;
 
