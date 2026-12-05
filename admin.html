@@ -13,6 +13,10 @@
 
     <style>
 
+        [hidden] {
+            display: none !important;
+        }
+
         .admin-container {
             max-width: 1200px;
             margin: 25px auto;
@@ -63,7 +67,7 @@
 
         .admin-stats {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
             margin-bottom: 30px;
         }
@@ -102,7 +106,7 @@
 
         .admin-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
         }
 
@@ -118,16 +122,24 @@
             border-radius: 5px;
             padding: 20px 10px;
             min-height: 150px;
+            min-width: 0;
             text-align: center;
             font-family: inherit;
+            text-decoration: none;
             cursor: pointer;
             transition: 0.2s;
+            box-sizing: border-box;
         }
 
         .admin-tile:hover {
             background: #292929;
             border-color: #D4FF00;
             transform: translateY(-2px);
+        }
+
+        .admin-tile:focus-visible {
+            outline: 2px solid #D4FF00;
+            outline-offset: 3px;
         }
 
         .admin-icon {
@@ -139,6 +151,7 @@
             font-size: 15px;
             font-weight: bold;
             text-transform: uppercase;
+            overflow-wrap: anywhere;
         }
 
         .admin-tile-description {
@@ -153,6 +166,14 @@
             color: #888888;
             letter-spacing: 1px;
             margin-top: 12px;
+        }
+
+        .admin-available {
+            font-size: 10px;
+            color: #D4FF00;
+            letter-spacing: 1px;
+            margin-top: 12px;
+            font-weight: bold;
         }
 
         .admin-security {
@@ -189,6 +210,17 @@
             padding: 25px;
         }
 
+        .admin-warning {
+            background: #191919;
+            border: 1px solid #806A25;
+            color: #FFD166;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
         @media (max-width: 600px) {
 
             .admin-container {
@@ -222,7 +254,8 @@
                 display: none;
             }
 
-            .admin-coming-soon {
+            .admin-coming-soon,
+            .admin-available {
                 font-size: 8px;
             }
 
@@ -247,9 +280,15 @@
 <body>
 
     <header>
-        <img src="banner.png"
-             alt="VSHRA"
-             style="width:100%; display:block;">
+
+        <a href="index.html">
+
+            <img src="banner.png"
+                 alt="VSHRA"
+                 style="width:100%; display:block;">
+
+        </a>
+
     </header>
 
     <main class="admin-container">
@@ -299,30 +338,44 @@
             <section class="admin-stats">
 
                 <div class="admin-stat">
+
                     <span class="admin-stat-value"
                           id="racer-count">—</span>
+
                     <span class="admin-stat-label">
                         Approved Racers
                     </span>
+
                 </div>
 
                 <div class="admin-stat">
+
                     <span class="admin-stat-value"
-                          id="pending-count">—</span>
+                          id="unclassified-count">—</span>
+
                     <span class="admin-stat-label">
-                        Pending Applications
+                        Unclassified Racers
                     </span>
+
                 </div>
 
                 <div class="admin-stat">
+
                     <span class="admin-stat-value"
                           id="series-count">—</span>
+
                     <span class="admin-stat-label">
                         Approved Series
                     </span>
+
                 </div>
 
             </section>
+
+            <div id="statistics-warning"
+                 class="admin-warning"
+                 hidden>
+            </div>
 
             <h2 class="admin-section-title">
                 Management Center
@@ -330,8 +383,10 @@
 
             <section class="admin-grid">
 
-                <button class="admin-tile"
-                        data-feature="Manage Racers">
+                <!-- Manage Racers -->
+
+                <a class="admin-tile"
+                   href="admin-racers.html">
 
                     <span class="admin-icon">👥</span>
 
@@ -340,38 +395,42 @@
                     </span>
 
                     <span class="admin-tile-description">
-                        View racer accounts, numbers
-                        and classifications.
+                        Manage racer accounts, race numbers,
+                        classifications and classification settings.
                     </span>
 
-                    <span class="admin-coming-soon">
-                        COMING SOON
+                    <span class="admin-available">
+                        AVAILABLE
                     </span>
 
-                </button>
+                </a>
 
-                <button class="admin-tile"
-                        data-feature="Registration Approvals">
+                <!-- Manage Registrations -->
+
+                <a class="admin-tile"
+                   href="admin-racers.html">
 
                     <span class="admin-icon">📋</span>
 
                     <span class="admin-tile-title">
-                        Registration Approvals
+                        Manage Registrations
                     </span>
 
                     <span class="admin-tile-description">
-                        Review, approve or reject
-                        racer applications.
+                        View series registrations and
+                        manage racer registration status.
                     </span>
 
-                    <span class="admin-coming-soon">
-                        COMING SOON
+                    <span class="admin-available">
+                        AVAILABLE
                     </span>
 
-                </button>
+                </a>
 
-                <button class="admin-tile"
-                        data-feature="Manage Events">
+                <!-- Manage Events -->
+
+                <a class="admin-tile"
+                   href="admin-events.html">
 
                     <span class="admin-icon">📅</span>
 
@@ -380,17 +439,20 @@
                     </span>
 
                     <span class="admin-tile-description">
-                        Create races and manage
-                        event schedules.
+                        Create races, manage schedules,
+                        registrations and event officials.
                     </span>
 
-                    <span class="admin-coming-soon">
-                        COMING SOON
+                    <span class="admin-available">
+                        AVAILABLE
                     </span>
 
-                </button>
+                </a>
+
+                <!-- Championships -->
 
                 <button class="admin-tile"
+                        type="button"
                         data-feature="Championships">
 
                     <span class="admin-icon">🏆</span>
@@ -410,7 +472,10 @@
 
                 </button>
 
+                <!-- Race Control -->
+
                 <button class="admin-tile"
+                        type="button"
                         data-feature="Race Control">
 
                     <span class="admin-icon">⏱️</span>
@@ -430,7 +495,10 @@
 
                 </button>
 
+                <!-- Manage Officials -->
+
                 <button class="admin-tile"
+                        type="button"
                         data-feature="Manage Officials">
 
                     <span class="admin-icon">🛡️</span>
@@ -450,7 +518,10 @@
 
                 </button>
 
+                <!-- Manage Series -->
+
                 <button class="admin-tile"
+                        type="button"
                         data-feature="Manage Series">
 
                     <span class="admin-icon">🏁</span>
@@ -470,7 +541,10 @@
 
                 </button>
 
+                <!-- Manage News -->
+
                 <button class="admin-tile"
+                        type="button"
                         data-feature="Manage News">
 
                     <span class="admin-icon">📰</span>
@@ -490,7 +564,10 @@
 
                 </button>
 
+                <!-- Site Settings -->
+
                 <button class="admin-tile"
+                        type="button"
                         data-feature="Site Settings">
 
                     <span class="admin-icon">⚙️</span>
@@ -548,170 +625,412 @@
 
         import { supabase } from './supabase.js';
 
+
+        const get = id => document.getElementById(id);
+
+
         function setText(id, value) {
 
-            document.getElementById(id)
-                .textContent = value;
+            get(id).textContent = value;
 
         }
+
+
+        function showStatisticsWarning(message) {
+
+            const warning = get('statistics-warning');
+
+            if (warning.hidden) {
+
+                warning.textContent = message;
+
+            } else {
+
+                warning.textContent += ' ' + message;
+
+            }
+
+            warning.hidden = false;
+
+        }
+
+
+        async function loadRacerStatistics() {
+
+            const pageSize = 500;
+
+            let offset = 0;
+
+            const approvedRacers = new Set();
+
+            const unclassifiedRacers = new Set();
+
+
+            while (true) {
+
+                const result = await supabase
+
+                    .from('series_memberships')
+
+                    .select(`
+
+                        id,
+
+                        racer_id,
+
+                        classification_id,
+
+                        series!inner(status)
+
+                    `)
+
+                    .eq('status', 'approved')
+
+                    .eq('series.status', 'approved')
+
+                    .order('id', { ascending: true })
+
+                    .range(
+
+                        offset,
+
+                        offset + pageSize - 1
+
+                    );
+
+
+                if (result.error) {
+
+                    throw result.error;
+
+                }
+
+
+                const memberships = result.data || [];
+
+
+                for (const membership of memberships) {
+
+                    approvedRacers.add(
+
+                        membership.racer_id
+
+                    );
+
+
+                    if (!membership.classification_id) {
+
+                        unclassifiedRacers.add(
+
+                            membership.racer_id
+
+                        );
+
+                    }
+
+                }
+
+
+                if (memberships.length < pageSize) {
+
+                    break;
+
+                }
+
+
+                offset += memberships.length;
+
+            }
+
+
+            return {
+
+                approved: approvedRacers.size,
+
+                unclassified: unclassifiedRacers.size
+
+            };
+
+        }
+
+
+        async function loadStatistics() {
+
+            const results = await Promise.allSettled([
+
+                loadRacerStatistics(),
+
+                supabase
+
+                    .from('series')
+
+                    .select('id', {
+
+                        count: 'exact',
+
+                        head: true
+
+                    })
+
+                    .eq('status', 'approved')
+
+            ]);
+
+
+            const racerResult = results[0];
+
+            const seriesResult = results[1];
+
+
+            if (racerResult.status === 'fulfilled') {
+
+                setText(
+
+                    'racer-count',
+
+                    racerResult.value.approved
+
+                );
+
+
+                setText(
+
+                    'unclassified-count',
+
+                    racerResult.value.unclassified
+
+                );
+
+            } else {
+
+                setText('racer-count', '—');
+
+                setText('unclassified-count', '—');
+
+                showStatisticsWarning(
+
+                    'Unable to load racer statistics. '
+
+                    + (
+
+                        racerResult.reason?.message
+
+                        || ''
+
+                    )
+
+                );
+
+            }
+
+
+            if (
+
+                seriesResult.status === 'fulfilled'
+
+                && !seriesResult.value.error
+
+            ) {
+
+                setText(
+
+                    'series-count',
+
+                    seriesResult.value.count ?? '—'
+
+                );
+
+            } else {
+
+                setText('series-count', '—');
+
+                showStatisticsWarning(
+
+                    'Unable to load the approved series count.'
+
+                );
+
+            }
+
+        }
+
 
         async function loadAdmin() {
 
             const {
+
                 data: { user },
+
                 error: authError
+
             } = await supabase.auth.getUser();
+
 
             if (authError || !user) {
 
-                window.location.href = 'login.html';
-                return;
-
-            }
-
-            const adminResult =
-                await supabase.rpc('is_admin');
-
-            if (
-                adminResult.error ||
-                adminResult.data !== true
-            ) {
-
-                document
-                    .getElementById('loading-message')
-                    .hidden = true;
-
-                document
-                    .getElementById('access-denied')
-                    .hidden = false;
+                window.location.replace('login.html');
 
                 return;
 
             }
+
+
+            const adminResult = await supabase.rpc(
+
+                'is_admin'
+
+            );
+
+
+            if (adminResult.error) {
+
+                throw adminResult.error;
+
+            }
+
+
+            if (adminResult.data !== true) {
+
+                get('loading-message').hidden = true;
+
+                get('access-denied').hidden = false;
+
+                return;
+
+            }
+
 
             const [
+
                 founderResult,
-                profileResult,
-                racerResult,
-                seriesResult
+
+                profileResult
+
             ] = await Promise.all([
 
                 supabase.rpc('is_founder'),
 
                 supabase
+
                     .from('profiles')
+
                     .select('display_name')
+
                     .eq('id', user.id)
-                    .maybeSingle(),
 
-                supabase
-                    .from('series_memberships')
-                    .select('racer_id')
-                    .eq('status', 'approved'),
-
-                supabase
-                    .from('series')
-                    .select('id', {
-                        count: 'exact',
-                        head: true
-                    })
-                    .eq('status', 'approved')
+                    .maybeSingle()
 
             ]);
 
+
             const isFounder =
-                !founderResult.error &&
-                founderResult.data === true;
+
+                !founderResult.error
+
+                && founderResult.data === true;
+
 
             const name =
-                profileResult.data?.display_name ||
-                'Administrator';
+
+                profileResult.data?.display_name
+
+                || 'Administrator';
+
 
             setText(
+
                 'admin-welcome',
+
                 'Welcome, ' + name
+
             );
+
 
             if (isFounder) {
 
-                document
-                    .getElementById('admin-header')
+                get('admin-header')
+
                     .classList.add('founder');
 
-                document
-                    .getElementById('admin-security')
+
+                get('admin-security')
+
                     .classList.add('founder');
+
 
                 setText(
+
                     'admin-title',
+
                     '♛ VSHRA ADMINISTRATION'
+
                 );
 
+
                 setText(
+
                     'admin-subtitle',
+
                     'Owner & Creator Control Panel'
+
                 );
 
+
                 setText(
+
                     'admin-security',
+
                     '♛ Authorized Founder Access'
+
                 );
 
             }
 
-            const uniqueRacers = new Set(
-                (racerResult.data || [])
-                    .map(racer => racer.racer_id)
-            );
 
-            setText(
-                'racer-count',
-                racerResult.error
-                    ? '—'
-                    : uniqueRacers.size
-            );
+            get('loading-message').hidden = true;
 
-            setText(
-                'series-count',
-                seriesResult.error
-                    ? '—'
-                    : seriesResult.count ?? '—'
-            );
+            get('admin-content').hidden = false;
 
-            setText('pending-count', '—');
 
-            document
-                .getElementById('loading-message')
-                .hidden = true;
-
-            document
-                .getElementById('admin-content')
-                .hidden = false;
+            await loadStatistics();
 
         }
 
+
         document
-            .querySelectorAll('.admin-tile')
+
+            .querySelectorAll('.admin-tile[data-feature]')
+
             .forEach(tile => {
 
                 tile.addEventListener('click', () => {
 
                     alert(
-                        tile.dataset.feature +
-                        ' is currently under development.'
+
+                        tile.dataset.feature
+
+                        + ' is currently under development.'
+
                     );
 
                 });
 
             });
 
+
         loadAdmin().catch(error => {
 
             setText(
+
                 'loading-message',
-                'Unable to load administration: ' +
-                error.message
+
+                'Unable to load administration: '
+
+                + error.message
+
             );
+
+            get('loading-message').hidden = false;
 
         });
 
