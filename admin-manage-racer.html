@@ -1,0 +1,2431 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Individual Racer Management | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+    [hidden] {
+        display: none !important;
+    }
+
+    .admin-container {
+        max-width: 1200px;
+        margin: 25px auto;
+        padding: 15px;
+        color: white;
+    }
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    h1 {
+        color: #D4FF00;
+        font-size: 28px;
+        text-transform: uppercase;
+    }
+
+    .subtitle {
+        color: #AAAAAA;
+    }
+
+    .panel {
+        background: #191919;
+        border: 1px solid #333333;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .panel h2 {
+        color: #D4FF00;
+        font-size: 19px;
+        text-transform: uppercase;
+        margin-top: 0;
+    }
+
+    .admin-button {
+        display: inline-block;
+        background: #D4FF00;
+        color: #111111;
+        border: 1px solid #D4FF00;
+        border-radius: 5px;
+        padding: 12px 18px;
+        font-weight: bold;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .admin-button:hover {
+        background: #B8DF00;
+    }
+
+    .secondary-button {
+        background: #222222;
+        color: white;
+        border-color: #444444;
+    }
+
+    .secondary-button:hover {
+        background: #333333;
+    }
+
+    .admin-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .racer-banner {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        padding: 25px;
+        background: linear-gradient(
+            120deg,
+            #111111,
+            #292929
+        );
+        border: 2px solid #D4FF00;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .racer-banner.founder {
+        border-color: #D6B568;
+        background: linear-gradient(
+            120deg,
+            #111111,
+            #302719
+        );
+    }
+
+    .race-number {
+        color: #D4FF00;
+        font-size: 65px;
+        font-weight: 900;
+        font-style: italic;
+    }
+
+    .founder .race-number {
+        color: #D6B568;
+    }
+
+    .racer-name {
+        font-size: 30px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+    }
+
+    .founder-title {
+        color: #D6B568;
+        font-size: 13px;
+        font-weight: bold;
+        margin-top: 6px;
+    }
+
+    .racer-series {
+        color: #AAAAAA;
+        margin-top: 8px;
+    }
+
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .overview-card {
+        background: #191919;
+        border: 1px solid #333333;
+        border-radius: 5px;
+        padding: 18px;
+        min-width: 0;
+    }
+
+    .overview-label {
+        display: block;
+        color: #AAAAAA;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .overview-value {
+        font-size: 18px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+    }
+
+    .management-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .management-grid .panel {
+        min-width: 0;
+    }
+
+    .form-field {
+        margin-bottom: 16px;
+    }
+
+    .form-field label {
+        display: block;
+        font-size: 13px;
+        color: #CCCCCC;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        background: #111111;
+        color: white;
+        border: 1px solid #444444;
+        border-radius: 5px;
+        font-size: 15px;
+    }
+
+    .form-field textarea {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+        outline: none;
+        border-color: #D4FF00;
+    }
+
+    .checkbox-field {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 15px 0;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .checkbox-field input {
+        accent-color: #D4FF00;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .note {
+        color: #AAAAAA;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .warning {
+        background: #332A14;
+        border: 1px solid #806A25;
+        color: #FFD166;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .success-message {
+        background: #173A24;
+        border: 1px solid #397A50;
+        color: #75E895;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    .error-message {
+        background: #401D1D;
+        border: 1px solid #A33A3A;
+        color: #FFAAAA;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    .form-message {
+        margin-top: 15px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .loading {
+        text-align: center;
+        color: #D4FF00;
+        padding: 35px;
+    }
+
+    .status-approved {
+        color: #75E895;
+    }
+
+    .status-pending {
+        color: #FFD166;
+    }
+
+    .status-rejected {
+        color: #FF7777;
+    }
+
+    .history-entry {
+        background: #111111;
+        border: 1px solid #333333;
+        border-left: 3px solid #D4FF00;
+        border-radius: 4px;
+        padding: 15px;
+        margin-bottom: 10px;
+    }
+
+    .history-title {
+        color: #D4FF00;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .history-details {
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .history-date {
+        color: #999999;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .history-empty {
+        color: #999999;
+        padding: 15px 0;
+    }
+
+    @media (max-width: 700px) {
+
+        .admin-container {
+            padding: 10px;
+        }
+
+        .management-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .overview-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .overview-card {
+            padding: 12px;
+        }
+
+        .overview-value {
+            font-size: 15px;
+        }
+
+        .racer-banner {
+            padding: 18px;
+            gap: 15px;
+        }
+
+        .race-number {
+            font-size: 45px;
+        }
+
+        .racer-name {
+            font-size: 23px;
+        }
+
+        .panel {
+            padding: 15px;
+        }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            font-size: 16px;
+        }
+
+        form .admin-button {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html">
+        <img src="banner.png"
+             alt="VSHRA"
+             style="width:100%;display:block;">
+    </a>
+
+</header>
+
+<main class="admin-container">
+
+    <div class="page-heading">
+
+        <div>
+
+            <h1>Individual Racer Management</h1>
+
+            <p class="subtitle">
+                VSHRA Series Administration
+            </p>
+
+        </div>
+
+        <a id="back-button"
+           href="admin-racers.html"
+           class="admin-button secondary-button">
+
+            Back to Manage Racers
+
+        </a>
+
+    </div>
+
+    <div id="loading-message" class="loading">
+        Loading racer information...
+    </div>
+
+    <div id="page-error"
+         class="error-message"
+         hidden>
+
+        <p id="page-error-text"></p>
+
+        <button id="retry-button"
+                class="admin-button secondary-button">
+            Try Again
+        </button>
+
+    </div>
+
+    <div id="success-message"
+         class="success-message"
+         role="status"
+         hidden>
+    </div>
+
+    <div id="racer-content" hidden>
+
+        <!-- Racer identity -->
+
+        <section id="racer-banner"
+                 class="racer-banner">
+
+            <div id="banner-number"
+                 class="race-number">
+                #—
+            </div>
+
+            <div>
+
+                <div id="banner-name"
+                     class="racer-name">
+                    Racer
+                </div>
+
+                <div id="founder-title"
+                     class="founder-title"
+                     hidden>
+
+                    ♛ OWNER &amp; CREATOR
+
+                </div>
+
+                <div id="banner-series"
+                     class="racer-series">
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Racer overview -->
+
+        <div class="overview-grid">
+
+            <div class="overview-card">
+
+                <span class="overview-label">
+                    Registration
+                </span>
+
+                <span id="overview-status"
+                      class="overview-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="overview-card">
+
+                <span class="overview-label">
+                    Classification
+                </span>
+
+                <span id="overview-class"
+                      class="overview-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="overview-card">
+
+                <span class="overview-label">
+                    RCE Status
+                </span>
+
+                <span id="overview-rce"
+                      class="overview-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="overview-card">
+
+                <span class="overview-label">
+                    Manufacturer
+                </span>
+
+                <span id="overview-manufacturer"
+                      class="overview-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="overview-card">
+
+                <span class="overview-label">
+                    Racing Team
+                </span>
+
+                <span id="overview-team"
+                      class="overview-value">
+                    —
+                </span>
+
+            </div>
+
+            <div class="overview-card">
+
+                <span class="overview-label">
+                    Series Member Since
+                </span>
+
+                <span id="overview-date"
+                      class="overview-value">
+                    —
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="management-grid">
+
+            <!-- Race number management -->
+
+            <section class="panel">
+
+                <h2>Race Number Management</h2>
+
+                <div id="number-warning"
+                     class="warning"
+                     hidden>
+                </div>
+
+                <form id="number-form">
+
+                    <div class="form-field">
+
+                        <label for="new-number">
+                            New Race Number
+                        </label>
+
+                        <input id="new-number"
+                               type="number"
+                               min="2"
+                               max="999"
+                               step="1"
+                               required>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="number-reason">
+                            Reason for Number Change
+                        </label>
+
+                        <textarea id="number-reason"
+                                  minlength="3"
+                                  required
+                                  placeholder="Enter reason..."></textarea>
+
+                    </div>
+
+                    <button id="number-submit"
+                            class="admin-button"
+                            type="submit">
+
+                        Save Race Number
+
+                    </button>
+
+                    <p class="note">
+
+                        Race numbers must be unique within
+                        the selected series. Number #1 is
+                        reserved for the VSHRA Founder.
+
+                    </p>
+
+                    <div id="number-message"
+                         class="form-message"
+                         role="status">
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- Registration management -->
+
+            <section class="panel">
+
+                <h2>Registration Management</h2>
+
+                <div id="registration-warning"
+                     class="warning"
+                     hidden>
+                </div>
+
+                <form id="registration-form">
+
+                    <div class="form-field">
+
+                        <label for="new-status">
+                            Registration Status
+                        </label>
+
+                        <select id="new-status" required>
+
+                            <option value="approved">
+                                Approved
+                            </option>
+
+                            <option value="pending">
+                                Pending
+                            </option>
+
+                            <option value="rejected">
+                                Rejected
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="registration-reason">
+                            Reason for Status Change
+                        </label>
+
+                        <textarea id="registration-reason"
+                                  minlength="3"
+                                  required
+                                  placeholder="Enter reason..."></textarea>
+
+                    </div>
+
+                    <button id="registration-submit"
+                            class="admin-button"
+                            type="submit">
+
+                        Update Registration
+
+                    </button>
+
+                    <p class="note">
+
+                        Rejecting a membership removes its
+                        eligibility and releases its race
+                        number. Historical records remain
+                        preserved.
+
+                    </p>
+
+                    <div id="registration-message"
+                         class="form-message"
+                         role="status">
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- Classification management -->
+
+            <section class="panel">
+
+                <h2>Classification Management</h2>
+
+                <div id="classification-warning"
+                     class="warning"
+                     hidden>
+                </div>
+
+                <form id="classification-form">
+
+                    <div class="form-field">
+
+                        <label for="new-classification">
+                            Assigned Classification
+                        </label>
+
+                        <select id="new-classification"
+                                required>
+                        </select>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="change-method">
+                            Classification Change Method
+                        </label>
+
+                        <select id="change-method"
+                                required>
+
+                            <option value="">
+                                Select change method
+                            </option>
+
+                            <option value="performance">
+                                Performance Based
+                            </option>
+
+                            <option value="administrative_exception">
+                                Administrative Exception
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div id="rce-confirmation"
+                         class="checkbox-field">
+
+                        <input type="checkbox"
+                               id="rce-completed">
+
+                        <label for="rce-completed">
+
+                            I confirm this racer has completed
+                            the required Rider Classification
+                            Event.
+
+                        </label>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="classification-reason">
+                            Reason for Classification Change
+                        </label>
+
+                        <textarea id="classification-reason"
+                                  minlength="3"
+                                  required
+                                  placeholder="Describe the performance results or administrative justification..."></textarea>
+
+                    </div>
+
+                    <button id="classification-submit"
+                            class="admin-button"
+                            type="submit">
+
+                        Save Classification
+
+                    </button>
+
+                    <p class="note">
+
+                        Performance-based changes cannot skip
+                        classifications after the initial
+                        assignment. Administrative exceptions
+                        require authorized Series Administration.
+
+                    </p>
+
+                    <div id="classification-message"
+                         class="form-message"
+                         role="status">
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- RCE information -->
+
+            <section class="panel">
+
+                <h2>Rider Classification Event</h2>
+
+                <div class="overview-card">
+
+                    <span class="overview-label">
+                        RCE Completion Status
+                    </span>
+
+                    <span id="rce-detail-status"
+                          class="overview-value">
+                        —
+                    </span>
+
+                </div>
+
+                <p class="note">
+
+                    Participation in a Rider Classification
+                    Event is mandatory before a racer becomes
+                    eligible for Official VSHRA championship
+                    events.
+
+                </p>
+
+                <div class="warning">
+
+                    Until the RCE results system is built,
+                    completion must be manually certified
+                    by Series Administration when assigning
+                    a classification.
+
+                </div>
+
+                <p class="note">
+
+                    Completing an RCE does not automatically
+                    authorize a racer to compete outside
+                    their assigned classification.
+
+                </p>
+
+                <p class="note">
+
+                    Automatic promotions and demotions will
+                    be connected to official race results
+                    in a later development stage.
+
+                </p>
+
+            </section>
+
+        </div>
+
+        <!-- Classification history -->
+
+        <section class="panel">
+
+            <h2>Classification History</h2>
+
+            <div id="classification-history"></div>
+
+        </section>
+
+        <!-- Administrative history -->
+
+        <section class="panel">
+
+            <h2>Administrative History</h2>
+
+            <div id="management-history"></div>
+
+            <button id="load-more-history"
+                    class="admin-button secondary-button"
+                    hidden>
+
+                Load More History
+
+            </button>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+
+    <p>
+        VSHRA | Virtual Snowmobile Hillclimb
+        Racing Association
+    </p>
+
+    <p>
+        Independent virtual racing organization.
+    </p>
+
+</footer>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const params = new URLSearchParams(window.location.search);
+
+const membershipId = params.get('id');
+
+const requestedSeriesId = params.get('series');
+
+let currentRacer = null;
+
+let currentSeries = null;
+
+let classifications = [];
+
+let busy = false;
+
+let historyOffset = 0;
+
+const historyPageSize = 50;
+
+
+function setText(id, value) {
+
+    get(id).textContent = value;
+
+}
+
+
+function formatDate(value, dateOnly = false) {
+
+    if (!value) return 'Unknown';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Unknown';
+    }
+
+    if (dateOnly) {
+
+        return date.toLocaleDateString(
+            undefined,
+            {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            }
+        );
+
+    }
+
+    return date.toLocaleString(
+        undefined,
+        {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZoneName: 'short'
+        }
+    );
+
+}
+
+
+function formatLabel(value) {
+
+    return String(value || 'Unknown')
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+
+}
+
+
+function createOption(value, label) {
+
+    const option = document.createElement('option');
+
+    option.value = value;
+
+    option.textContent = label;
+
+    return option;
+
+}
+
+
+function showPageError(message) {
+
+    setText('page-error-text', message);
+
+    get('page-error').hidden = false;
+
+}
+
+
+function showFormMessage(id, message, success = false) {
+
+    const element = get(id);
+
+    element.textContent = message;
+
+    element.style.color = success
+
+        ? '#75E895'
+
+        : '#FFAAAA';
+
+}
+
+
+function showSuccess(message) {
+
+    setText('success-message', message);
+
+    get('success-message').hidden = false;
+
+}
+
+
+function clearMessages() {
+
+    get('page-error').hidden = true;
+
+    get('success-message').hidden = true;
+
+    setText('number-message', '');
+
+    setText('registration-message', '');
+
+    setText('classification-message', '');
+
+}
+
+
+function createHistoryEntry(title, details, date) {
+
+    const entry = document.createElement('div');
+
+    entry.className = 'history-entry';
+
+    const heading = document.createElement('div');
+
+    heading.className = 'history-title';
+
+    heading.textContent = title;
+
+    entry.appendChild(heading);
+
+
+    for (const detail of details) {
+
+        const line = document.createElement('div');
+
+        line.className = 'history-details';
+
+        line.textContent = detail;
+
+        entry.appendChild(line);
+
+    }
+
+
+    const dateElement = document.createElement('div');
+
+    dateElement.className = 'history-date';
+
+    dateElement.textContent = formatDate(date);
+
+    entry.appendChild(dateElement);
+
+    return entry;
+
+}
+
+
+function showEmptyHistory(container, message) {
+
+    const element = document.createElement('p');
+
+    element.className = 'history-empty';
+
+    element.textContent = message;
+
+    container.appendChild(element);
+
+}
+
+
+function updateFormPermissions() {
+
+    if (!currentRacer) return;
+
+    const founder = currentRacer.is_founder;
+
+    const approved =
+
+        currentRacer.registration_status === 'approved';
+
+
+    const numberAllowed =
+
+        approved && !founder && !busy;
+
+
+    const registrationAllowed =
+
+        !founder && !busy;
+
+
+    const classificationAllowed =
+
+        approved && !busy;
+
+
+    for (const element of get('number-form').elements) {
+
+        element.disabled = !numberAllowed;
+
+    }
+
+
+    for (const element of get('registration-form').elements) {
+
+        element.disabled = !registrationAllowed;
+
+    }
+
+
+    for (const element of get('classification-form').elements) {
+
+        element.disabled = !classificationAllowed;
+
+    }
+
+
+    get('rce-completed').disabled =
+
+        !classificationAllowed
+
+        || currentRacer.rce_completed;
+
+
+    get('number-warning').hidden =
+
+        !founder && approved;
+
+
+    if (founder) {
+
+        setText(
+
+            'number-warning',
+
+            'Founder race number #1 is permanently protected.'
+
+        );
+
+    } else if (!approved) {
+
+        setText(
+
+            'number-warning',
+
+            'Only approved memberships can change race numbers.'
+
+        );
+
+    }
+
+
+    get('registration-warning').hidden = !founder;
+
+    setText(
+
+        'registration-warning',
+
+        'Founder registration is permanently protected.'
+
+    );
+
+
+    get('classification-warning').hidden = approved;
+
+    setText(
+
+        'classification-warning',
+
+        'Only approved memberships can receive a classification.'
+
+    );
+
+}
+
+
+function renderRacer() {
+
+    const racer = currentRacer;
+
+    setText('banner-number', '#' + racer.race_number);
+
+    setText('banner-name', racer.username);
+
+    setText('banner-series', currentSeries.name);
+
+
+    get('racer-banner').classList.toggle(
+
+        'founder',
+
+        racer.is_founder === true
+
+    );
+
+
+    get('founder-title').hidden = !racer.is_founder;
+
+
+    setText(
+
+        'overview-status',
+
+        formatLabel(racer.registration_status)
+
+    );
+
+
+    get('overview-status').className =
+
+        'overview-value status-' + racer.registration_status;
+
+
+    setText(
+
+        'overview-class',
+
+        racer.classification_name || 'Unclassified'
+
+    );
+
+
+    const rceText = racer.rce_completed
+
+        ? 'Completed'
+
+        : 'Required';
+
+
+    setText('overview-rce', rceText);
+
+    setText('rce-detail-status', rceText);
+
+
+    get('overview-rce').style.color =
+
+        racer.rce_completed
+
+            ? '#75E895'
+
+            : '#FFD166';
+
+
+    get('rce-detail-status').style.color =
+
+        racer.rce_completed
+
+            ? '#75E895'
+
+            : '#FFD166';
+
+
+    setText(
+
+        'overview-manufacturer',
+
+        racer.manufacturer || 'Not selected'
+
+    );
+
+
+    setText(
+
+        'overview-team',
+
+        racer.team_name || 'Independent'
+
+    );
+
+
+    setText(
+
+        'overview-date',
+
+        formatDate(racer.registered_at, true)
+
+    );
+
+
+    get('new-number').value = racer.race_number;
+
+    get('new-status').value = racer.registration_status;
+
+
+    const classSelect = get('new-classification');
+
+    classSelect.replaceChildren();
+
+
+    classSelect.appendChild(
+
+        createOption('', 'Select classification')
+
+    );
+
+
+    for (const classification of classifications) {
+
+        if (!classification.active) continue;
+
+        classSelect.appendChild(
+
+            createOption(
+
+                classification.id,
+
+                classification.name
+
+            )
+
+        );
+
+    }
+
+
+    classSelect.value = racer.classification_id || '';
+
+
+    get('rce-completed').checked =
+
+        racer.rce_completed;
+
+
+    get('rce-confirmation').hidden =
+
+        racer.rce_completed;
+
+
+    get('change-method').value = '';
+
+    get('number-reason').value = '';
+
+    get('registration-reason').value = '';
+
+    get('classification-reason').value = '';
+
+
+    updateFormPermissions();
+
+}
+
+
+async function loadRacer() {
+
+    const result = await supabase
+
+        .rpc(
+
+            'get_series_racers',
+
+            {
+                p_series_id: currentSeries.id
+            }
+
+        )
+
+        .eq('membership_id', membershipId)
+
+        .maybeSingle();
+
+
+    if (result.error) {
+
+        throw result.error;
+
+    }
+
+
+    if (!result.data) {
+
+        throw new Error(
+
+            'Racer membership not found in this series.'
+
+        );
+
+    }
+
+
+    currentRacer = result.data;
+
+    renderRacer();
+
+}
+
+
+async function loadClassificationHistory() {
+
+    const container = get('classification-history');
+
+    container.replaceChildren();
+
+
+    try {
+
+        let history = [];
+
+        let offset = 0;
+
+        const pageSize = 500;
+
+
+        while (true) {
+
+            const result = await supabase
+
+                .rpc(
+
+                    'get_racer_classification_history',
+
+                    {
+                        p_membership_id: membershipId
+                    }
+
+                )
+
+                .order('changed_at', { ascending: false })
+
+                .order('history_id', { ascending: false })
+
+                .range(offset, offset + pageSize - 1);
+
+
+            if (result.error) throw result.error;
+
+
+            const page = result.data || [];
+
+            history.push(...page);
+
+
+            if (page.length < pageSize) break;
+
+            offset += pageSize;
+
+        }
+
+
+        if (history.length === 0) {
+
+            showEmptyHistory(
+
+                container,
+
+                'No classification changes recorded.'
+
+            );
+
+            return;
+
+        }
+
+
+        for (const record of history) {
+
+            const entry = createHistoryEntry(
+
+                formatLabel(record.change_type),
+
+                [
+
+                    (record.previous_classification
+
+                        || 'Unclassified')
+
+                        + ' → '
+
+                        + (record.new_classification
+
+                            || 'Unclassified'),
+
+                    'Method: '
+
+                        + formatLabel(record.change_method),
+
+                    'Reason: ' + record.reason,
+
+                    'Recorded by: '
+
+                        + (record.approved_by_username
+
+                            || 'Unknown')
+
+                ],
+
+                record.changed_at
+
+            );
+
+            container.appendChild(entry);
+
+        }
+
+
+    } catch (error) {
+
+        showEmptyHistory(
+
+            container,
+
+            'Unable to load classification history: '
+
+                + error.message
+
+        );
+
+    }
+
+}
+
+
+async function loadManagementHistory(reset = true) {
+
+    const container = get('management-history');
+
+    const moreButton = get('load-more-history');
+
+
+    if (reset) {
+
+        historyOffset = 0;
+
+        container.replaceChildren();
+
+    }
+
+
+    moreButton.disabled = true;
+
+
+    try {
+
+        const result = await supabase
+
+            .from('racer_management_history')
+
+            .select(`
+
+                id,
+
+                action,
+
+                previous_value,
+
+                new_value,
+
+                reason,
+
+                performed_by,
+
+                created_at
+
+            `)
+
+            .eq('series_id', currentSeries.id)
+
+            .eq('membership_id', membershipId)
+
+            .order('created_at', { ascending: false })
+
+            .order('id', { ascending: false })
+
+            .range(
+
+                historyOffset,
+
+                historyOffset + historyPageSize - 1
+
+            );
+
+
+        if (result.error) throw result.error;
+
+
+        const history = result.data || [];
+
+
+        if (history.length === 0 && reset) {
+
+            showEmptyHistory(
+
+                container,
+
+                'No administrative changes recorded.'
+
+            );
+
+        }
+
+
+        const administratorIds = [
+
+            ...new Set(
+
+                history.map(record => record.performed_by)
+
+                    .filter(Boolean)
+
+            )
+
+        ];
+
+
+        const administrators = new Map();
+
+
+        if (administratorIds.length > 0) {
+
+            const profileResult = await supabase
+
+                .from('profiles')
+
+                .select('id, username')
+
+                .in('id', administratorIds);
+
+
+            if (!profileResult.error) {
+
+                for (const profile of profileResult.data || []) {
+
+                    administrators.set(
+
+                        profile.id,
+
+                        profile.username
+
+                    );
+
+                }
+
+            }
+
+        }
+
+
+        for (const record of history) {
+
+            const entry = createHistoryEntry(
+
+                formatLabel(record.action),
+
+                [
+
+                    formatLabel(record.previous_value)
+
+                        + ' → '
+
+                        + formatLabel(record.new_value),
+
+                    'Reason: ' + record.reason,
+
+                    'Recorded by: '
+
+                        + (administrators.get(record.performed_by)
+
+                            || 'Unknown administrator')
+
+                ],
+
+                record.created_at
+
+            );
+
+            container.appendChild(entry);
+
+        }
+
+
+        historyOffset += history.length;
+
+        moreButton.hidden = history.length < historyPageSize;
+
+
+    } catch (error) {
+
+        showEmptyHistory(
+
+            container,
+
+            'Unable to load administrative history: '
+
+                + error.message
+
+        );
+
+    } finally {
+
+        moreButton.disabled = false;
+
+    }
+
+}
+
+
+async function performChange(
+
+    functionName,
+
+    argumentsObject,
+
+    messageId,
+
+    successText
+
+) {
+
+    if (busy) return;
+
+    busy = true;
+
+    clearMessages();
+
+    updateFormPermissions();
+
+    let saved = false;
+
+
+    try {
+
+        const result = await supabase.rpc(
+
+            functionName,
+
+            argumentsObject
+
+        );
+
+
+        if (result.error) {
+
+            throw result.error;
+
+        }
+
+
+        saved = true;
+
+        showSuccess(successText);
+
+
+        await loadRacer();
+
+
+        await Promise.all([
+
+            loadClassificationHistory(),
+
+            loadManagementHistory()
+
+        ]);
+
+
+        showFormMessage(
+
+            messageId,
+
+            successText,
+
+            true
+
+        );
+
+
+    } catch (error) {
+
+        if (saved) {
+
+            showPageError(
+
+                'Change saved, but the page could not refresh. '
+
+                + 'Reload before making another change. '
+
+                + error.message
+
+            );
+
+            get('racer-content').hidden = true;
+
+        } else {
+
+            showFormMessage(
+
+                messageId,
+
+                error.message || 'Unable to save changes.'
+
+            );
+
+        }
+
+
+    } finally {
+
+        busy = false;
+
+        updateFormPermissions();
+
+    }
+
+}
+
+
+get('number-form').addEventListener(
+
+    'submit',
+
+    async event => {
+
+        event.preventDefault();
+
+        if (busy || !currentRacer) return;
+
+
+        const newNumber = Number(
+
+            get('new-number').value
+
+        );
+
+
+        const reason = get('number-reason').value.trim();
+
+
+        if (
+
+            !Number.isInteger(newNumber)
+
+            || newNumber < 2
+
+            || newNumber > 999
+
+        ) {
+
+            showFormMessage(
+
+                'number-message',
+
+                'Enter a race number between 2 and 999.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (newNumber === currentRacer.race_number) {
+
+            showFormMessage(
+
+                'number-message',
+
+                'This racer already has that number.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (reason.length < 3) {
+
+            showFormMessage(
+
+                'number-message',
+
+                'A reason is required.'
+
+            );
+
+            return;
+
+        }
+
+
+        const confirmed = window.confirm(
+
+            'Change ' + currentRacer.username
+
+            + ' from #' + currentRacer.race_number
+
+            + ' to #' + newNumber + '?'
+
+        );
+
+
+        if (!confirmed) return;
+
+
+        await performChange(
+
+            'change_racer_number',
+
+            {
+
+                p_membership_id: membershipId,
+
+                p_new_number: newNumber,
+
+                p_reason: reason
+
+            },
+
+            'number-message',
+
+            'Race number successfully updated.'
+
+        );
+
+    }
+
+);
+
+
+get('registration-form').addEventListener(
+
+    'submit',
+
+    async event => {
+
+        event.preventDefault();
+
+        if (busy || !currentRacer) return;
+
+
+        const newStatus = get('new-status').value;
+
+        const reason = get('registration-reason').value.trim();
+
+
+        if (newStatus === currentRacer.registration_status) {
+
+            showFormMessage(
+
+                'registration-message',
+
+                'Select a different registration status.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (reason.length < 3) {
+
+            showFormMessage(
+
+                'registration-message',
+
+                'A reason is required.'
+
+            );
+
+            return;
+
+        }
+
+
+        let confirmationText =
+
+            'Change ' + currentRacer.username
+
+            + ' from '
+
+            + formatLabel(currentRacer.registration_status)
+
+            + ' to '
+
+            + formatLabel(newStatus)
+
+            + '?';
+
+
+        if (newStatus === 'rejected') {
+
+            confirmationText +=
+
+                '\n\nThis releases the racer’s race number '
+
+                + 'and removes event eligibility.';
+
+        }
+
+
+        if (!window.confirm(confirmationText)) return;
+
+
+        await performChange(
+
+            'change_racer_registration_status',
+
+            {
+
+                p_membership_id: membershipId,
+
+                p_new_status: newStatus,
+
+                p_reason: reason
+
+            },
+
+            'registration-message',
+
+            'Registration status successfully updated.'
+
+        );
+
+    }
+
+);
+
+
+get('classification-form').addEventListener(
+
+    'submit',
+
+    async event => {
+
+        event.preventDefault();
+
+        if (busy || !currentRacer) return;
+
+
+        const classificationId =
+
+            get('new-classification').value;
+
+
+        const method = get('change-method').value;
+
+
+        const reason =
+
+            get('classification-reason').value.trim();
+
+
+        const rceCompleted =
+
+            currentRacer.rce_completed
+
+            || get('rce-completed').checked;
+
+
+        const selectedClass = classifications.find(
+
+            classification =>
+
+                classification.id === classificationId
+
+                && classification.active
+
+        );
+
+
+        if (!selectedClass) {
+
+            showFormMessage(
+
+                'classification-message',
+
+                'Select an active classification.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (classificationId === currentRacer.classification_id) {
+
+            showFormMessage(
+
+                'classification-message',
+
+                'This racer already has that classification.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (!method) {
+
+            showFormMessage(
+
+                'classification-message',
+
+                'Select a classification change method.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (!rceCompleted) {
+
+            showFormMessage(
+
+                'classification-message',
+
+                'RCE completion must be confirmed.'
+
+            );
+
+            return;
+
+        }
+
+
+        if (reason.length < 3) {
+
+            showFormMessage(
+
+                'classification-message',
+
+                'A reason is required.'
+
+            );
+
+            return;
+
+        }
+
+
+        const confirmationText =
+
+            'Assign ' + currentRacer.username
+
+            + ' to ' + selectedClass.name
+
+            + '?\n\nMethod: ' + formatLabel(method);
+
+
+        if (!window.confirm(confirmationText)) return;
+
+
+        await performChange(
+
+            'assign_racer_classification',
+
+            {
+
+                p_membership_id: membershipId,
+
+                p_classification_id: classificationId,
+
+                p_change_method: method,
+
+                p_reason: reason,
+
+                p_rce_completed: rceCompleted
+
+            },
+
+            'classification-message',
+
+            'Classification successfully updated.'
+
+        );
+
+    }
+
+);
+
+
+async function initialize() {
+
+    if (busy) return;
+
+    busy = true;
+
+    clearMessages();
+
+    get('loading-message').hidden = false;
+
+    get('racer-content').hidden = true;
+
+
+    try {
+
+        const uuidPattern =
+
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+
+        if (
+
+            !uuidPattern.test(membershipId || '')
+
+            || !uuidPattern.test(requestedSeriesId || '')
+
+        ) {
+
+            throw new Error(
+
+                'No valid racer membership and series were selected. '
+
+                + 'Return to Manage Racers.'
+
+            );
+
+        }
+
+
+        const {
+
+            data: { user },
+
+            error: authError
+
+        } = await supabase.auth.getUser();
+
+
+        if (!user) {
+
+            window.location.replace('login.html');
+
+            return;
+
+        }
+
+
+        if (authError) throw authError;
+
+
+        const permissionResult = await supabase.rpc(
+
+            'is_series_admin',
+
+            {
+
+                p_series_id: requestedSeriesId
+
+            }
+
+        );
+
+
+        if (permissionResult.error) {
+
+            throw permissionResult.error;
+
+        }
+
+
+        if (permissionResult.data !== true) {
+
+            throw new Error(
+
+                'You do not have permission to manage this racer.'
+
+            );
+
+        }
+
+
+        const seriesResult = await supabase
+
+            .from('series')
+
+            .select('id, name, status')
+
+            .eq('id', requestedSeriesId)
+
+            .single();
+
+
+        if (seriesResult.error) {
+
+            throw seriesResult.error;
+
+        }
+
+
+        currentSeries = seriesResult.data;
+
+
+        if (currentSeries.status !== 'approved') {
+
+            throw new Error(
+
+                'This racing series is not currently approved.'
+
+            );
+
+        }
+
+
+        get('back-button').href =
+
+            'admin-racers.html?series='
+
+            + encodeURIComponent(currentSeries.id);
+
+
+        const classResult = await supabase
+
+            .from('series_classifications')
+
+            .select('id, name, skill_level, active')
+
+            .eq('series_id', currentSeries.id)
+
+            .order('skill_level');
+
+
+        if (classResult.error) {
+
+            throw classResult.error;
+
+        }
+
+
+        classifications = classResult.data || [];
+
+
+        await loadRacer();
+
+
+        await Promise.all([
+
+            loadClassificationHistory(),
+
+            loadManagementHistory()
+
+        ]);
+
+
+        get('racer-content').hidden = false;
+
+
+    } catch (error) {
+
+        showPageError(
+
+            error.message
+
+            || 'Unable to load racer information.'
+
+        );
+
+
+    } finally {
+
+        busy = false;
+
+        get('loading-message').hidden = true;
+
+        updateFormPermissions();
+
+    }
+
+}
+
+
+get('retry-button').addEventListener(
+
+    'click',
+
+    initialize
+
+);
+
+
+get('load-more-history').addEventListener(
+
+    'click',
+
+    () => loadManagementHistory(false)
+
+);
+
+
+initialize();
+
+</script>
+
+</body>
+</html>
