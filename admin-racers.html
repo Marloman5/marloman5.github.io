@@ -1,0 +1,1741 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Racers | VSHRA</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .admin-container {
+            max-width: 1300px;
+            margin: 25px auto;
+            padding: 15px;
+            color: white;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: #D4FF00;
+            margin: 0;
+            font-size: 30px;
+            text-transform: uppercase;
+        }
+
+        .page-subtitle {
+            color: #AAAAAA;
+            margin-top: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .admin-button {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #D4FF00;
+            color: #111111;
+            border: 1px solid #D4FF00;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .admin-button:hover {
+            background: #B8DF00;
+        }
+
+        .secondary-button {
+            background: #222222;
+            color: white;
+            border-color: #444444;
+        }
+
+        .secondary-button:hover {
+            background: #333333;
+        }
+
+        .admin-button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .panel {
+            background: #191919;
+            border: 1px solid #333333;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            color: #D4FF00;
+            font-size: 20px;
+            text-transform: uppercase;
+            margin-top: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #191919;
+            border: 1px solid #333333;
+            border-top: 3px solid #D4FF00;
+            border-radius: 6px;
+            padding: 22px 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 36px;
+            font-weight: bold;
+            color: #D4FF00;
+        }
+
+        .stat-label {
+            display: block;
+            color: #BBBBBB;
+            font-size: 13px;
+            margin-top: 8px;
+            text-transform: uppercase;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .filter-field {
+            min-width: 0;
+        }
+
+        .filter-field label {
+            display: block;
+            color: #BBBBBB;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .filter-field input,
+        .filter-field select {
+            width: 100%;
+            box-sizing: border-box;
+            background: #111111;
+            color: white;
+            border: 1px solid #444444;
+            border-radius: 5px;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+        .filter-field input:focus,
+        .filter-field select:focus {
+            outline: none;
+            border-color: #D4FF00;
+        }
+
+        .filter-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .directory-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .directory-heading h2 {
+            margin: 0;
+        }
+
+        .result-count {
+            color: #AAAAAA;
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .racer-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .racer-table th {
+            background: #111111;
+            color: #D4FF00;
+            padding: 14px 10px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #D4FF00;
+        }
+
+        .racer-table td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #333333;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .racer-table tbody tr:hover {
+            background: #222222;
+        }
+
+        .racer-table .founder-row {
+            background: #D6B5680D;
+        }
+
+        .number-display {
+            color: #D4FF00;
+            font-size: 23px;
+            font-weight: 900;
+            font-style: italic;
+        }
+
+        .founder-row .number-display {
+            color: #D6B568;
+        }
+
+        .racer-identity {
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .racer-secondary {
+            display: block;
+            font-size: 12px;
+            color: #999999;
+            margin-top: 5px;
+        }
+
+        .founder-label {
+            display: block;
+            color: #D6B568;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-approved {
+            color: #75E895;
+            background: #173A24;
+        }
+
+        .status-pending {
+            color: #FFD166;
+            background: #3D3219;
+        }
+
+        .status-rejected {
+            color: #FF7777;
+            background: #401D1D;
+        }
+
+        .class-label {
+            font-weight: bold;
+        }
+
+        .class-unclassified {
+            color: #999999;
+        }
+
+        .rce-complete {
+            color: #75E895;
+        }
+
+        .rce-incomplete {
+            color: #FFD166;
+        }
+
+        .manage-button {
+            padding: 8px 14px;
+            font-size: 12px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #AAAAAA;
+            padding: 35px 10px;
+        }
+
+        .loading-message {
+            color: #D4FF00;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .error-panel {
+            background: #301515;
+            color: #FFAAAA;
+            border: 1px solid #A33A3A;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .directory-note {
+            color: #999999;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .admin-container {
+                padding: 10px;
+                margin: 15px auto;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .panel {
+                padding: 12px;
+            }
+
+            .stats-grid {
+                gap: 7px;
+            }
+
+            .stat-card {
+                padding: 18px 5px;
+            }
+
+            .stat-value {
+                font-size: 27px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .filter-grid {
+                gap: 10px;
+            }
+
+            .filter-field input,
+            .filter-field select {
+                font-size: 16px;
+                padding: 10px;
+            }
+
+            .button-group {
+                width: 100%;
+            }
+
+            .button-group .admin-button {
+                flex: 1;
+            }
+
+            .racer-table {
+                min-width: 0;
+            }
+
+            .racer-table thead {
+                display: none;
+            }
+
+            .racer-table,
+            .racer-table tbody,
+            .racer-table tr,
+            .racer-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .racer-table tr {
+                border: 1px solid #444444;
+                border-radius: 6px;
+                margin-bottom: 12px;
+                padding: 10px;
+                background: #111111;
+            }
+
+            .racer-table .founder-row {
+                border-color: #D6B568;
+            }
+
+            .racer-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                padding: 10px 5px;
+                text-align: right;
+            }
+
+            .racer-table td::before {
+                content: attr(data-label);
+                color: #999999;
+                font-size: 12px;
+                text-align: left;
+            }
+
+            .racer-table td:last-child {
+                border-bottom: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <a href="index.html">
+            <img src="banner.png"
+                 alt="VSHRA"
+                 style="width:100%; display:block;">
+        </a>
+
+    </header>
+
+    <main class="admin-container">
+
+        <div class="page-heading">
+
+            <div>
+
+                <h1>Manage Racers</h1>
+
+                <p class="page-subtitle">
+                    VSHRA Series Administration
+                </p>
+
+            </div>
+
+            <div class="button-group">
+
+                <a href="admin.html"
+                   class="admin-button secondary-button">
+                    Back to Administration
+                </a>
+
+                <button id="settings-button"
+                        class="admin-button"
+                        disabled>
+                    Classification Settings
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="loading-message"
+             class="loading-message">
+
+            Loading racer directory...
+
+        </div>
+
+        <div id="error-panel"
+             class="error-panel"
+             hidden>
+
+            <strong>Unable to load racer directory</strong>
+
+            <p id="error-message"></p>
+
+            <button id="retry-button"
+                    class="admin-button secondary-button">
+                Try Again
+            </button>
+
+        </div>
+
+        <div id="admin-content" hidden>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <span class="stat-value"
+                          id="total-racers">
+                        0
+                    </span>
+
+                    <span class="stat-label">
+                        Total Racers
+                    </span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <span class="stat-value"
+                          id="approved-racers">
+                        0
+                    </span>
+
+                    <span class="stat-label">
+                        Approved Racers
+                    </span>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <span class="stat-value"
+                          id="unclassified-racers">
+                        0
+                    </span>
+
+                    <span class="stat-label">
+                        Unclassified Racers
+                    </span>
+
+                </div>
+
+            </div>
+
+            <section class="panel">
+
+                <h2>Search &amp; Filters</h2>
+
+                <div class="filter-grid">
+
+                    <div class="filter-field">
+
+                        <label for="series-filter">
+                            Racing Series
+                        </label>
+
+                        <select id="series-filter"></select>
+
+                    </div>
+
+                    <div class="filter-field">
+
+                        <label for="search-filter">
+                            Username or Race Number
+                        </label>
+
+                        <input id="search-filter"
+                               type="search"
+                               placeholder="Search racers...">
+
+                    </div>
+
+                    <div class="filter-field">
+
+                        <label for="class-filter">
+                            Classification
+                        </label>
+
+                        <select id="class-filter">
+
+                            <option value="all">
+                                All Classifications
+                            </option>
+
+                            <option value="unclassified">
+                                Unclassified
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="filter-field">
+
+                        <label for="status-filter">
+                            Registration Status
+                        </label>
+
+                        <select id="status-filter">
+
+                            <option value="all">
+                                All Statuses
+                            </option>
+
+                            <option value="approved">
+                                Approved
+                            </option>
+
+                            <option value="pending">
+                                Pending
+                            </option>
+
+                            <option value="rejected">
+                                Rejected
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="filter-actions">
+
+                    <button id="reset-button"
+                            class="admin-button secondary-button">
+                        Reset Filters
+                    </button>
+
+                    <button id="refresh-button"
+                            class="admin-button">
+                        Refresh Racers
+                    </button>
+
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <div class="directory-heading">
+
+                    <h2>Racer Directory</h2>
+
+                    <span id="result-count"
+                          class="result-count">
+                        Showing 0 racers
+                    </span>
+
+                </div>
+
+                <div id="directory-loading"
+                     class="loading-message"
+                     hidden>
+
+                    Loading racers...
+
+                </div>
+
+                <div id="directory-table"
+                     class="table-wrapper">
+
+                    <table class="racer-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Number</th>
+                                <th>Racer</th>
+                                <th>Classification</th>
+                                <th>Registration</th>
+                                <th>RCE</th>
+                                <th>Manufacturer</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="racer-list"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="empty-message"
+                   class="empty-message"
+                   hidden>
+
+                    No racers match your filters.
+
+                </p>
+
+                <p class="directory-note">
+
+                    Race numbers and classifications are
+                    specific to the selected racing series.
+                    Race number #1 is permanently reserved
+                    for the VSHRA Founder.
+
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <p>
+            VSHRA | Virtual Snowmobile Hillclimb
+            Racing Association
+        </p>
+
+        <p>
+            Independent virtual racing organization.
+        </p>
+
+    </footer>
+
+    <script type="module" src="account.js?v=5"></script>
+
+    <script type="module">
+
+        import { supabase } from './supabase.js';
+
+        const get = id => document.getElementById(id);
+
+        let racers = [];
+
+        let classifications = [];
+
+        let authorizedSeries = [];
+
+        let selectedSeriesId = null;
+
+        let loadVersion = 0;
+
+        let initializing = false;
+
+
+        function setText(id, value) {
+
+            get(id).textContent = value;
+
+        }
+
+
+        function showError(message) {
+
+            setText('error-message', message);
+
+            get('error-panel').hidden = false;
+
+            get('loading-message').hidden = true;
+
+        }
+
+
+        function clearError() {
+
+            get('error-panel').hidden = true;
+
+        }
+
+
+        function createOption(value, label) {
+
+            const option = document.createElement('option');
+
+            option.value = value;
+
+            option.textContent = label;
+
+            return option;
+
+        }
+
+
+        function createCell(row, label) {
+
+            const cell = document.createElement('td');
+
+            cell.dataset.label = label;
+
+            row.appendChild(cell);
+
+            return cell;
+
+        }
+
+
+        function createSpan(text, className = '') {
+
+            const span = document.createElement('span');
+
+            span.textContent = text;
+
+            if (className) {
+
+                span.className = className;
+
+            }
+
+            return span;
+
+        }
+
+
+        function updateStats() {
+
+            const approved = racers.filter(
+
+                racer =>
+                    racer.registration_status === 'approved'
+
+            );
+
+            const unclassified = approved.filter(
+
+                racer => !racer.classification_id
+
+            );
+
+            setText('total-racers', racers.length);
+
+            setText('approved-racers', approved.length);
+
+            setText(
+                'unclassified-racers',
+                unclassified.length
+            );
+
+        }
+
+
+        function populateClassifications() {
+
+            const select = get('class-filter');
+
+            select.replaceChildren();
+
+            select.appendChild(
+
+                createOption(
+                    'all',
+                    'All Classifications'
+                )
+
+            );
+
+            select.appendChild(
+
+                createOption(
+                    'unclassified',
+                    'Unclassified'
+                )
+
+            );
+
+            for (const classification of classifications) {
+
+                select.appendChild(
+
+                    createOption(
+
+                        classification.id,
+
+                        classification.name +
+
+                        (classification.active
+                            ? ''
+                            : ' (Inactive)')
+
+                    )
+
+                );
+
+            }
+
+        }
+
+
+        function renderRacers() {
+
+            const search = get('search-filter')
+
+                .value
+
+                .trim()
+
+                .toLowerCase();
+
+
+            const classFilter = get('class-filter').value;
+
+            const statusFilter = get('status-filter').value;
+
+
+            const filtered = racers.filter(racer => {
+
+                const username =
+
+                    String(racer.username || '')
+
+                        .toLowerCase();
+
+
+                const displayName =
+
+                    String(racer.display_name || '')
+
+                        .toLowerCase();
+
+
+                const raceNumber =
+
+                    String(racer.race_number);
+
+
+                const matchesSearch =
+
+                    !search
+
+                    || username.includes(search)
+
+                    || displayName.includes(search)
+
+                    || raceNumber === search
+
+                    || '#' + raceNumber === search;
+
+
+                const matchesClass =
+
+                    classFilter === 'all'
+
+                    || (
+
+                        classFilter === 'unclassified'
+
+                        && !racer.classification_id
+
+                    )
+
+                    || racer.classification_id === classFilter;
+
+
+                const matchesStatus =
+
+                    statusFilter === 'all'
+
+                    || racer.registration_status === statusFilter;
+
+
+                return (
+
+                    matchesSearch
+
+                    && matchesClass
+
+                    && matchesStatus
+
+                );
+
+            });
+
+
+            const list = get('racer-list');
+
+            list.replaceChildren();
+
+
+            for (const racer of filtered) {
+
+                const row = document.createElement('tr');
+
+
+                if (racer.is_founder) {
+
+                    row.classList.add('founder-row');
+
+                }
+
+
+                // Race number
+
+                const numberCell = createCell(
+                    row,
+                    'Race Number'
+                );
+
+                numberCell.appendChild(
+
+                    createSpan(
+
+                        '#' + racer.race_number,
+
+                        'number-display'
+
+                    )
+
+                );
+
+
+                // Racer identity
+
+                const identityCell = createCell(
+                    row,
+                    'Racer'
+                );
+
+                const identity = document.createElement('div');
+
+                identity.appendChild(
+
+                    createSpan(
+
+                        racer.username || 'Unknown Racer',
+
+                        'racer-identity'
+
+                    )
+
+                );
+
+
+                if (racer.team_name) {
+
+                    identity.appendChild(
+
+                        createSpan(
+
+                            racer.team_name,
+
+                            'racer-secondary'
+
+                        )
+
+                    );
+
+                }
+
+
+                if (racer.is_founder) {
+
+                    identity.appendChild(
+
+                        createSpan(
+
+                            '♛ OWNER & CREATOR',
+
+                            'founder-label'
+
+                        )
+
+                    );
+
+                }
+
+                identityCell.appendChild(identity);
+
+
+                // Classification
+
+                const classCell = createCell(
+                    row,
+                    'Classification'
+                );
+
+                classCell.appendChild(
+
+                    createSpan(
+
+                        racer.classification_name
+
+                            || 'Unclassified',
+
+                        racer.classification_name
+
+                            ? 'class-label'
+
+                            : 'class-unclassified'
+
+                    )
+
+                );
+
+
+                // Registration status
+
+                const statusCell = createCell(
+                    row,
+                    'Registration'
+                );
+
+                const status =
+
+                    racer.registration_status || 'unknown';
+
+                const allowedStatuses = [
+
+                    'approved',
+
+                    'pending',
+
+                    'rejected'
+
+                ];
+
+                const statusClass =
+
+                    allowedStatuses.includes(status)
+
+                        ? 'status-' + status
+
+                        : '';
+
+
+                statusCell.appendChild(
+
+                    createSpan(
+
+                        status,
+
+                        'status-badge ' + statusClass
+
+                    )
+
+                );
+
+
+                // RCE status
+
+                const rceCell = createCell(
+                    row,
+                    'RCE Status'
+                );
+
+                rceCell.appendChild(
+
+                    createSpan(
+
+                        racer.rce_completed
+
+                            ? 'Completed'
+
+                            : 'Required',
+
+                        racer.rce_completed
+
+                            ? 'rce-complete'
+
+                            : 'rce-incomplete'
+
+                    )
+
+                );
+
+
+                // Manufacturer
+
+                const manufacturerCell = createCell(
+                    row,
+                    'Manufacturer'
+                );
+
+                manufacturerCell.textContent =
+
+                    racer.manufacturer || 'Not selected';
+
+
+                // Individual racer management
+
+                const actionCell = createCell(
+                    row,
+                    'Action'
+                );
+
+                const manageButton =
+
+                    document.createElement('button');
+
+                manageButton.type = 'button';
+
+                manageButton.className =
+
+                    'admin-button manage-button';
+
+                manageButton.textContent = 'Manage';
+
+                manageButton.disabled = true;
+
+                manageButton.title =
+
+                    'Individual racer management coming in Part E';
+
+
+                actionCell.appendChild(manageButton);
+
+                list.appendChild(row);
+
+            }
+
+
+            setText(
+
+                'result-count',
+
+                'Showing ' + filtered.length +
+
+                ' of ' + racers.length + ' racers'
+
+            );
+
+
+            get('empty-message').hidden =
+
+                filtered.length !== 0;
+
+
+            get('directory-table').hidden =
+
+                filtered.length === 0;
+
+        }
+
+
+        async function loadSeriesRacers(seriesId) {
+
+            const version = ++loadVersion;
+
+            selectedSeriesId = seriesId;
+
+            clearError();
+
+            get('directory-loading').hidden = false;
+
+            get('directory-table').hidden = true;
+
+            get('empty-message').hidden = true;
+
+            get('refresh-button').disabled = true;
+
+            racers = [];
+
+            classifications = [];
+
+            updateStats();
+
+            setText('result-count', 'Loading racers...');
+
+
+            try {
+
+                const classResult = await supabase
+
+                    .from('series_classifications')
+
+                    .select('id, name, skill_level, active')
+
+                    .eq('series_id', seriesId)
+
+                    .order('skill_level');
+
+
+                if (version !== loadVersion) return;
+
+                if (classResult.error) {
+
+                    throw classResult.error;
+
+                }
+
+
+                // Load racer records in batches.
+
+                const allRacers = [];
+
+                const pageSize = 500;
+
+                let offset = 0;
+
+
+                while (true) {
+
+                    const racerResult = await supabase
+
+                        .rpc(
+
+                            'get_series_racers',
+
+                            {
+
+                                p_series_id: seriesId
+
+                            }
+
+                        )
+
+                        .range(
+
+                            offset,
+
+                            offset + pageSize - 1
+
+                        );
+
+
+                    if (version !== loadVersion) return;
+
+
+                    if (racerResult.error) {
+
+                        throw racerResult.error;
+
+                    }
+
+
+                    const page = racerResult.data || [];
+
+                    allRacers.push(...page);
+
+
+                    if (page.length < pageSize) {
+
+                        break;
+
+                    }
+
+                    offset += pageSize;
+
+                }
+
+
+                classifications = classResult.data || [];
+
+                racers = allRacers;
+
+
+                populateClassifications();
+
+                updateStats();
+
+                renderRacers();
+
+
+                const url = new URL(window.location.href);
+
+                url.searchParams.set('series', seriesId);
+
+                window.history.replaceState(
+
+                    {},
+
+                    '',
+
+                    url.toString()
+
+                );
+
+
+            } catch (error) {
+
+                if (version !== loadVersion) return;
+
+                showError(
+
+                    error.message
+
+                    || 'Unable to load racers.'
+
+                );
+
+                setText('result-count', 'Unavailable');
+
+
+            } finally {
+
+                if (version === loadVersion) {
+
+                    get('directory-loading').hidden = true;
+
+                    get('refresh-button').disabled = false;
+
+                }
+
+            }
+
+        }
+
+
+        async function initialize() {
+
+            if (initializing) return;
+
+            initializing = true;
+
+            clearError();
+
+            get('loading-message').hidden = false;
+
+            get('admin-content').hidden = true;
+
+
+            try {
+
+                const {
+
+                    data: { user },
+
+                    error: authError
+
+                } = await supabase.auth.getUser();
+
+
+                if (!user) {
+
+                    window.location.replace('login.html');
+
+                    return;
+
+                }
+
+
+                if (authError) throw authError;
+
+
+                // Find approved racing series.
+
+                const seriesResult = await supabase
+
+                    .from('series')
+
+                    .select('id, name, status')
+
+                    .eq('status', 'approved')
+
+                    .order('name');
+
+
+                if (seriesResult.error) {
+
+                    throw seriesResult.error;
+
+                }
+
+
+                const availableSeries =
+
+                    seriesResult.data || [];
+
+
+                // Verify administrative permission
+                // independently for every series.
+
+                const permissionResults =
+
+                    await Promise.all(
+
+                        availableSeries.map(async series => {
+
+                            const result = await supabase.rpc(
+
+                                'is_series_admin',
+
+                                {
+
+                                    p_series_id: series.id
+
+                                }
+
+                            );
+
+
+                            if (result.error) {
+
+                                throw result.error;
+
+                            }
+
+
+                            return result.data === true
+
+                                ? series
+
+                                : null;
+
+                        })
+
+                    );
+
+
+                authorizedSeries =
+
+                    permissionResults.filter(Boolean);
+
+
+                if (authorizedSeries.length === 0) {
+
+                    throw new Error(
+
+                        'You do not have permission to manage racers in any approved series.'
+
+                    );
+
+                }
+
+
+                const seriesSelect = get('series-filter');
+
+                seriesSelect.replaceChildren();
+
+
+                for (const series of authorizedSeries) {
+
+                    seriesSelect.appendChild(
+
+                        createOption(
+
+                            series.id,
+
+                            series.name
+
+                        )
+
+                    );
+
+                }
+
+
+                const params = new URLSearchParams(
+
+                    window.location.search
+
+                );
+
+
+                const requestedSeries = params.get('series');
+
+
+                const defaultSeries =
+
+                    authorizedSeries.find(
+
+                        series => series.id === requestedSeries
+
+                    )
+
+                    || authorizedSeries.find(
+
+                        series => series.name === 'Official VSHRA'
+
+                    )
+
+                    || authorizedSeries[0];
+
+
+                seriesSelect.value = defaultSeries.id;
+
+
+                get('loading-message').hidden = true;
+
+                get('admin-content').hidden = false;
+
+
+                await loadSeriesRacers(defaultSeries.id);
+
+
+            } catch (error) {
+
+                showError(
+
+                    error.message
+
+                    || 'Unable to initialize administration.'
+
+                );
+
+
+            } finally {
+
+                initializing = false;
+
+            }
+
+        }
+
+
+        // Search and filtering.
+
+        get('search-filter').addEventListener(
+
+            'input',
+
+            renderRacers
+
+        );
+
+
+        get('class-filter').addEventListener(
+
+            'change',
+
+            renderRacers
+
+        );
+
+
+        get('status-filter').addEventListener(
+
+            'change',
+
+            renderRacers
+
+        );
+
+
+        // Change racing series.
+
+        get('series-filter').addEventListener(
+
+            'change',
+
+            async () => {
+
+                get('search-filter').value = '';
+
+                get('class-filter').value = 'all';
+
+                get('status-filter').value = 'all';
+
+
+                await loadSeriesRacers(
+
+                    get('series-filter').value
+
+                );
+
+            }
+
+        );
+
+
+        // Reset filters.
+
+        get('reset-button').addEventListener(
+
+            'click',
+
+            () => {
+
+                get('search-filter').value = '';
+
+                get('class-filter').value = 'all';
+
+                get('status-filter').value = 'all';
+
+                renderRacers();
+
+            }
+
+        );
+
+
+        // Refresh directory.
+
+        get('refresh-button').addEventListener(
+
+            'click',
+
+            async () => {
+
+                if (selectedSeriesId) {
+
+                    await loadSeriesRacers(
+
+                        selectedSeriesId
+
+                    );
+
+                }
+
+            }
+
+        );
+
+
+        // Retry after an error.
+
+        get('retry-button').addEventListener(
+
+            'click',
+
+            async () => {
+
+                if (
+
+                    selectedSeriesId
+
+                    && !get('admin-content').hidden
+
+                ) {
+
+                    await loadSeriesRacers(
+
+                        selectedSeriesId
+
+                    );
+
+                } else {
+
+                    await initialize();
+
+                }
+
+            }
+
+        );
+
+
+        // Initialize page.
+
+        initialize();
+
+    </script>
+
+</body>
+</html>
