@@ -1743,9 +1743,32 @@ manageButton.addEventListener('click', () => {
         );
 
 
-        // Initialize page.
+// Open Classification Settings.
 
-        initialize();
+get('settings-button').disabled = false;
+
+get('settings-button').addEventListener(
+
+    'click',
+
+    () => {
+
+        if (!selectedSeriesId) return;
+
+        window.location.href =
+
+            'admin-classification-settings.html?series='
+
+            + encodeURIComponent(selectedSeriesId);
+
+    }
+
+);
+
+
+// Initialize page.
+
+initialize();
 
     </script>
 
