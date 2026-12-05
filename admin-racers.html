@@ -1201,11 +1201,23 @@
 
                 manageButton.textContent = 'Manage';
 
-                manageButton.disabled = true;
+manageButton.disabled = false;
 
-                manageButton.title =
+manageButton.title = 'Manage this racer';
 
-                    'Individual racer management coming in Part E';
+manageButton.addEventListener('click', () => {
+
+    window.location.href =
+
+        'admin-manage-racer.html?id='
+
+        + encodeURIComponent(racer.membership_id)
+
+        + '&series='
+
+        + encodeURIComponent(selectedSeriesId);
+
+});
 
 
                 actionCell.appendChild(manageButton);
