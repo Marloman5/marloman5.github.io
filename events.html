@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Event Central | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --black: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.event-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.event-container {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.page-title {
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.page-subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.event-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.navigation-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: white;
+    min-height: 110px;
+    padding: 15px 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.navigation-card:hover {
+    border-color: var(--yellow);
+    background: #252525;
+}
+
+.navigation-card.active {
+    border-color: var(--yellow);
+    background: #252B13;
+    color: var(--yellow);
+}
+
+.navigation-icon {
+    font-size: 28px;
+}
+
+.navigation-title {
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.filter-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.filter-field label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #111111;
+    color: white;
+    border: 1px solid #444444;
+    border-radius: 4px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.results-heading h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 20px;
+    margin: 0;
+}
+
+.results-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.event-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.event-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.event-card:hover {
+    border-color: #666666;
+}
+
+.event-card-header {
+    background: #181818;
+    border-bottom: 1px solid var(--border);
+    padding: 18px;
+}
+
+.event-series {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.event-card-title {
+    font-size: 23px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.event-card-class {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.status-badge {
+    display: inline-block;
+    background: #303030;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-registration_open {
+    background: #252B13;
+    border-color: #788F22;
+    color: var(--yellow);
+}
+
+.status-qualifying,
+.status-finals {
+    background: #401818;
+    border-color: #AA3333;
+    color: #FF7777;
+}
+
+.status-postponed {
+    color: #FFB347;
+    border-color: #886633;
+}
+
+.status-completed {
+    color: #80D890;
+    border-color: #447744;
+}
+
+.status-cancelled {
+    color: #FF7777;
+    border-color: #AA3333;
+}
+
+.event-card-body {
+    padding: 18px;
+    flex: 1;
+}
+
+.event-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid #303030;
+    font-size: 13px;
+}
+
+.event-info-row span:first-child {
+    color: var(--muted);
+}
+
+.event-info-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.event-description {
+    color: #CCCCCC;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.registration-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.registration-box {
+    background: #111111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 15px 8px;
+    text-align: center;
+}
+
+.registration-number {
+    color: var(--yellow);
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.registration-label {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+.capacity-track {
+    height: 5px;
+    background: #333333;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.capacity-fill {
+    height: 100%;
+    background: var(--yellow);
+}
+
+.capacity-fill.full {
+    background: #FFB347;
+}
+
+.event-card-footer {
+    border-top: 1px solid var(--border);
+    padding: 15px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    box-sizing: border-box;
+    text-align: center;
+    border-radius: 4px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.primary-button {
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+    color: black;
+}
+
+.secondary-button {
+    background: #222222;
+    border: 1px solid #555555;
+    color: white;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.event-card-footer a {
+    flex: 1;
+}
+
+.entry-notice {
+    background: #252B13;
+    border: 1px solid #667733;
+    color: var(--yellow);
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.empty-state {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.empty-state h3 {
+    color: white;
+    margin-top: 0;
+}
+
+.empty-state p {
+    line-height: 1.6;
+}
+
+.loading-state {
+    color: var(--yellow);
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.error-message {
+    background: #301515;
+    border: 1px solid #A33A3A;
+    color: #FFAAAA;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.timezone-notice {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.page-footer {
+    margin-top: 30px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+
+    .event-container {
+        padding: 0 12px;
+        margin-top: 20px;
+    }
+
+    .event-navigation {
+        gap: 7px;
+    }
+
+    .navigation-card {
+        min-height: 90px;
+        padding: 10px 4px;
+    }
+
+    .navigation-icon {
+        font-size: 23px;
+    }
+
+    .navigation-title {
+        font-size: 10px;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .event-list {
+        grid-template-columns: 1fr;
+    }
+
+    .event-card-title {
+        font-size: 20px;
+    }
+
+    .page-title {
+        font-size: 25px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             class="event-banner"
+             alt="VSHRA">
+    </a>
+</header>
+
+<main class="event-container">
+
+    <h1 class="page-title">Event Central</h1>
+
+    <p class="page-subtitle">
+        Browse competitions, register for upcoming events,
+        follow live racing and view previous VSHRA events.
+    </p>
+
+    <div class="event-navigation">
+
+        <button class="navigation-card active"
+                data-tab="upcoming">
+
+            <span class="navigation-icon">📅</span>
+            <span class="navigation-title">
+                Upcoming Events
+            </span>
+
+        </button>
+
+        <button class="navigation-card"
+                data-tab="live">
+
+            <span class="navigation-icon">🔴</span>
+            <span class="navigation-title">
+                Live Events
+            </span>
+
+        </button>
+
+        <button class="navigation-card"
+                data-tab="past">
+
+            <span class="navigation-icon">🏁</span>
+            <span class="navigation-title">
+                Past Events
+            </span>
+
+        </button>
+
+        <button class="navigation-card"
+                data-tab="registration">
+
+            <span class="navigation-icon">📝</span>
+            <span class="navigation-title">
+                Open Registration
+            </span>
+
+        </button>
+
+        <button class="navigation-card"
+                data-tab="mine">
+
+            <span class="navigation-icon">👤</span>
+            <span class="navigation-title">
+                My Events
+            </span>
+
+        </button>
+
+        <button class="navigation-card"
+                data-tab="rce">
+
+            <span class="navigation-icon">📋</span>
+            <span class="navigation-title">
+                RCE Events
+            </span>
+
+        </button>
+
+    </div>
+
+    <section class="filter-panel">
+
+        <div class="filter-grid">
+
+            <div class="filter-field">
+
+                <label for="series-filter">
+                    Racing Series
+                </label>
+
+                <select id="series-filter">
+                    <option value="">All Series</option>
+                </select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="class-filter">
+                    Classification
+                </label>
+
+                <select id="class-filter">
+                    <option value="">All Classes</option>
+                </select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="search-filter">
+                    Search Events
+                </label>
+
+                <input type="search"
+                       id="search-filter"
+                       placeholder="Event, map or course...">
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="status-filter">
+                    Event Status
+                </label>
+
+                <select id="status-filter">
+
+                    <option value="">All Statuses</option>
+
+                    <option value="published">
+                        Published
+                    </option>
+
+                    <option value="registration_open">
+                        Registration Open
+                    </option>
+
+                    <option value="registration_closed">
+                        Registration Closed
+                    </option>
+
+                    <option value="qualifying">
+                        Qualifying
+                    </option>
+
+                    <option value="finals">
+                        Finals
+                    </option>
+
+                    <option value="completed">
+                        Completed
+                    </option>
+
+                    <option value="postponed">
+                        Postponed
+                    </option>
+
+                    <option value="cancelled">
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="date-from">
+                    From Date
+                </label>
+
+                <input type="date" id="date-from">
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="date-to">
+                    Through Date
+                </label>
+
+                <input type="date" id="date-to">
+
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+
+            <button class="secondary-button"
+                    id="reset-filters">
+                Reset Filters
+            </button>
+
+            <button class="secondary-button"
+                    id="refresh-events">
+                Refresh Events
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="timezone-notice"
+         id="timezone-notice">
+    </div>
+
+    <div class="error-message"
+         id="error-message"
+         role="alert"
+         hidden>
+    </div>
+
+    <div class="results-heading">
+
+        <h2 id="section-title">
+            Upcoming Events
+        </h2>
+
+        <span class="results-count"
+              id="results-count">
+        </span>
+
+    </div>
+
+    <div class="loading-state"
+         id="loading-state">
+
+        Loading events...
+
+    </div>
+
+    <div class="event-list"
+         id="event-list">
+    </div>
+
+    <section class="empty-state"
+             id="empty-state"
+             hidden>
+
+        <h3 id="empty-title">
+            No Events Found
+        </h3>
+
+        <p id="empty-description">
+            There are currently no matching events.
+        </p>
+
+        <a href="login.html"
+           class="primary-button"
+           id="empty-login"
+           hidden>
+
+            Log In
+
+        </a>
+
+    </section>
+
+    <div class="page-footer">
+
+        <a href="index.html"
+           class="secondary-button">
+
+            Back to Homepage
+
+        </a>
+
+    </div>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const tabTitles = {
+    upcoming: 'Upcoming Events',
+    live: 'Live Events',
+    past: 'Past Events',
+    registration: 'Open Registration',
+    mine: 'My Events',
+    rce: 'RCE Events'
+};
+
+const statusLabels = {
+    published: 'Published',
+    registration_open: 'Registration Open',
+    registration_closed: 'Registration Closed',
+    qualifying: 'Live Qualifying',
+    finals: 'Live Finals',
+    completed: 'Completed',
+    postponed: 'Postponed',
+    cancelled: 'Cancelled'
+};
+
+let currentTab = 'upcoming';
+
+let currentUser = null;
+
+let events = [];
+
+let series = [];
+
+let classifications = [];
+
+let entries = new Map();
+
+let registrationCounts = new Map();
+
+let loading = false;
+
+function createElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined && text !== null) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+function formatTime(value) {
+
+    if (!value) return 'To Be Announced';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'To Be Announced';
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+    }).format(date);
+}
+
+function formatStatus(status) {
+
+    return statusLabels[status]
+        || String(status || '')
+            .replaceAll('_', ' ')
+            .replace(/\b\w/g, letter =>
+                letter.toUpperCase()
+            );
+}
+
+function effectiveStatus(event) {
+
+    const status =
+        event.effective_status || event.status;
+
+    if (
+        ![
+            'published',
+            'registration_open',
+            'registration_closed'
+        ].includes(status)
+    ) {
+        return status;
+    }
+
+    if (
+        event.lineup_locked
+        || event.registration_manually_closed
+    ) {
+        return 'registration_closed';
+    }
+
+    const now = Date.now();
+
+    const checkinOpen =
+        new Date(event.scheduled_start).getTime()
+        - event.check_in_opens_minutes * 60000;
+
+    if (now >= checkinOpen) {
+        return 'registration_closed';
+    }
+
+    if (
+        event.registration_closes
+        && now >= new Date(
+            event.registration_closes
+        ).getTime()
+    ) {
+        return 'registration_closed';
+    }
+
+    if (
+        event.registration_opens
+        && now < new Date(
+            event.registration_opens
+        ).getTime()
+    ) {
+        return 'published';
+    }
+
+    return 'registration_open';
+}
+
+function localDateKey(value) {
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    const year = date.getFullYear();
+
+    const month = String(
+        date.getMonth() + 1
+    ).padStart(2, '0');
+
+    const day = String(
+        date.getDate()
+    ).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+function getSeriesName(id) {
+
+    return series.find(item => item.id === id)?.name
+        || 'Racing Series';
+}
+
+function getClassName(event) {
+
+    if (event.event_type === 'classification') {
+        return 'Rider Classification Event';
+    }
+
+    return classifications.find(
+        item => item.id === event.classification_id
+    )?.name || 'Championship';
+}
+
+function setError(message) {
+
+    get('error-message').textContent = message;
+
+    get('error-message').hidden = !message;
+}
+
+async function fetchAll(buildQuery) {
+
+    const rows = [];
+
+    let offset = 0;
+
+    while (true) {
+
+        const { data, error } =
+            await buildQuery()
+                .range(offset, offset + 499);
+
+        if (error) throw error;
+
+        rows.push(...(data || []));
+
+        if (!data || data.length < 500) {
+            break;
+        }
+
+        offset += 500;
+    }
+
+    return rows;
+}
+
+function populateSeriesFilter() {
+
+    const select = get('series-filter');
+
+    const previous = select.value;
+
+    select.replaceChildren(
+        new Option('All Series', '')
+    );
+
+    for (const item of series) {
+
+        select.add(
+            new Option(item.name, item.id)
+        );
+    }
+
+    if (series.some(item => item.id === previous)) {
+        select.value = previous;
+    }
+
+    populateClassFilter();
+}
+
+function populateClassFilter() {
+
+    const selectedSeries =
+        get('series-filter').value;
+
+    const select = get('class-filter');
+
+    const previous = select.value;
+
+    select.replaceChildren(
+        new Option('All Classes', ''),
+        new Option('RCE Events', 'rce')
+    );
+
+    const available = classifications.filter(
+        item => !selectedSeries
+            || item.series_id === selectedSeries
+    );
+
+    for (const item of available) {
+
+        const label = selectedSeries
+            ? item.name
+            : item.name + ' — '
+                + getSeriesName(item.series_id);
+
+        select.add(
+            new Option(label, item.id)
+        );
+    }
+
+    if (
+        previous === 'rce'
+        || available.some(
+            item => item.id === previous
+        )
+    ) {
+        select.value = previous;
+    }
+}
+
+function selectTab(tab) {
+
+    if (!tabTitles[tab]) {
+        tab = 'upcoming';
+    }
+
+    currentTab = tab;
+
+    document.querySelectorAll('[data-tab]')
+        .forEach(button => {
+
+            const active =
+                button.dataset.tab === tab;
+
+            button.classList.toggle(
+                'active',
+                active
+            );
+
+            button.setAttribute(
+                'aria-pressed',
+                String(active)
+            );
+        });
+
+    get('section-title').textContent =
+        tabTitles[tab];
+
+    renderEvents();
+}
+
+function matchesTab(event) {
+
+    const status = effectiveStatus(event);
+
+    switch (currentTab) {
+
+        case 'upcoming':
+
+            return [
+                'published',
+                'registration_open',
+                'registration_closed',
+                'postponed'
+            ].includes(status);
+
+        case 'live':
+
+            return [
+                'qualifying',
+                'finals'
+            ].includes(status);
+
+        case 'past':
+
+            return [
+                'completed',
+                'cancelled'
+            ].includes(status);
+
+        case 'registration':
+
+            return status === 'registration_open';
+
+        case 'mine':
+
+            return entries.has(event.id);
+
+        case 'rce':
+
+            return event.event_type === 'classification'
+                && ![
+                    'completed',
+                    'cancelled'
+                ].includes(status);
+
+        default:
+
+            return false;
+    }
+}
+
+function matchesFilters(event) {
+
+    const selectedSeries =
+        get('series-filter').value;
+
+    const selectedClass =
+        get('class-filter').value;
+
+    const selectedStatus =
+        get('status-filter').value;
+
+    const search =
+        get('search-filter').value
+            .trim()
+            .toLowerCase();
+
+    const fromDate =
+        get('date-from').value;
+
+    const toDate =
+        get('date-to').value;
+
+    if (
+        selectedSeries
+        && event.series_id !== selectedSeries
+    ) {
+        return false;
+    }
+
+    if (selectedClass === 'rce') {
+
+        if (
+            event.event_type !== 'classification'
+        ) {
+            return false;
+        }
+
+    } else if (
+        selectedClass
+        && event.classification_id !== selectedClass
+    ) {
+        return false;
+    }
+
+    if (
+        selectedStatus
+        && effectiveStatus(event) !== selectedStatus
+    ) {
+        return false;
+    }
+
+    const date = localDateKey(
+        event.scheduled_start
+    );
+
+    if (fromDate && date < fromDate) {
+        return false;
+    }
+
+    if (toDate && date > toDate) {
+        return false;
+    }
+
+    if (search) {
+
+        const searchable = [
+            event.name,
+            event.map_name,
+            event.course_name,
+            event.description,
+            getSeriesName(event.series_id),
+            getClassName(event)
+        ].filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+
+        if (!searchable.includes(search)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function createInfoRow(label, value) {
+
+    const row = createElement(
+        'div',
+        'event-info-row'
+    );
+
+    row.append(
+        createElement('span', '', label),
+        createElement('span', '', value || '—')
+    );
+
+    return row;
+}
+
+function createCapacityBox(label, count, limit) {
+
+    const box = createElement(
+        'div',
+        'registration-box'
+    );
+
+    box.append(
+
+        createElement(
+            'div',
+            'registration-number',
+            `${count} / ${limit}`
+        ),
+
+        createElement(
+            'div',
+            'registration-label',
+            label
+        )
+    );
+
+    const track = createElement(
+        'div',
+        'capacity-track'
+    );
+
+    const fill = createElement(
+        'div',
+        'capacity-fill'
+    );
+
+    const percent = limit > 0
+        ? Math.min(100, count / limit * 100)
+        : 0;
+
+    fill.style.width = percent + '%';
+
+    if (percent >= 100) {
+        fill.classList.add('full');
+    }
+
+    track.appendChild(fill);
+
+    box.appendChild(track);
+
+    return box;
+}
+
+function createEventCard(event) {
+
+    const status = effectiveStatus(event);
+
+    const count =
+        registrationCounts.get(event.id)
+        || {
+            confirmed: 0,
+            reserve: 0
+        };
+
+    const entry = entries.get(event.id);
+
+    const activeEntry = entry
+        && [
+            'registered',
+            'checked_in'
+        ].includes(entry.status);
+
+    const card = createElement(
+        'article',
+        'event-card'
+    );
+
+    const header = createElement(
+        'div',
+        'event-card-header'
+    );
+
+    header.append(
+
+        createElement(
+            'div',
+            'event-series',
+            getSeriesName(event.series_id)
+        ),
+
+        createElement(
+            'span',
+            'status-badge status-' + status,
+            formatStatus(status)
+        ),
+
+        createElement(
+            'h3',
+            'event-card-title',
+            event.name
+        ),
+
+        createElement(
+            'div',
+            'event-card-class',
+            getClassName(event)
+                + ' · Season '
+                + event.season
+        )
+    );
+
+    card.appendChild(header);
+
+    const body = createElement(
+        'div',
+        'event-card-body'
+    );
+
+    let scheduledDate =
+        formatTime(event.scheduled_start);
+
+    if (status === 'postponed') {
+
+        scheduledDate =
+            'Awaiting New Schedule';
+    }
+
+    if (status === 'cancelled') {
+
+        scheduledDate =
+            'Cancelled — '
+            + scheduledDate;
+    }
+
+    body.append(
+
+        createInfoRow(
+            'Event Start',
+            scheduledDate
+        ),
+
+        createInfoRow(
+            'Map',
+            event.map_name || 'To Be Announced'
+        ),
+
+        createInfoRow(
+            'Course',
+            event.course_name || 'To Be Announced'
+        )
+    );
+
+    if (status === 'published') {
+
+        body.appendChild(
+            createInfoRow(
+                'Registration Opens',
+                formatTime(event.registration_opens)
+            )
+        );
+    }
+
+    if (status === 'registration_open') {
+
+        const checkinOpen =
+            new Date(event.scheduled_start).getTime()
+            - event.check_in_opens_minutes * 60000;
+
+        const closes = event.registration_closes
+            ? Math.min(
+                checkinOpen,
+                new Date(
+                    event.registration_closes
+                ).getTime()
+            )
+            : checkinOpen;
+
+        body.appendChild(
+            createInfoRow(
+                'Registration Closes',
+                formatTime(new Date(closes))
+            )
+        );
+    }
+
+    if (event.description) {
+
+        const description =
+            event.description.length > 200
+                ? event.description.slice(0, 200)
+                    + '...'
+                : event.description;
+
+        body.appendChild(
+            createElement(
+                'div',
+                'event-description',
+                description
+            )
+        );
+    }
+
+    const capacityGrid = createElement(
+        'div',
+        'registration-grid'
+    );
+
+    capacityGrid.append(
+
+        createCapacityBox(
+            'Confirmed Racers',
+            count.confirmed,
+            event.registration_limit
+        ),
+
+        createCapacityBox(
+            'Reserve Riders',
+            count.reserve,
+            event.reserve_limit
+        )
+    );
+
+    body.appendChild(capacityGrid);
+
+    if (entry) {
+
+        const entryLabel = activeEntry
+            ? entry.registration_type === 'reserve'
+                ? 'You are registered as a reserve rider.'
+                : 'You have a confirmed entry.'
+            : 'Your entry status: '
+                + formatStatus(entry.status);
+
+        const notice = entry.status === 'checked_in'
+            ? 'You are checked in for this event.'
+            : entryLabel;
+
+        body.appendChild(
+            createElement(
+                'div',
+                'entry-notice',
+                notice
+            )
+        );
+    }
+
+    card.appendChild(body);
+
+    const footer = createElement(
+        'div',
+        'event-card-footer'
+    );
+
+    const viewButton = createElement(
+        'a',
+        'secondary-button',
+        'View Event'
+    );
+
+    viewButton.href =
+        'event.html?id='
+        + encodeURIComponent(event.id);
+
+    footer.appendChild(viewButton);
+
+    if (activeEntry) {
+
+        const manageButton = createElement(
+            'a',
+            'primary-button',
+            'Manage Entry'
+        );
+
+        manageButton.href = viewButton.href;
+
+        footer.appendChild(manageButton);
+
+    } else if (
+        status === 'registration_open'
+        && !entry
+    ) {
+
+        const confirmedFull =
+            count.confirmed >= event.registration_limit;
+
+        const reserveRequired =
+            confirmedFull || count.reserve > 0;
+
+        const reserveFull =
+            count.reserve >= event.reserve_limit;
+
+        const full =
+            reserveRequired && reserveFull;
+
+        if (full) {
+
+            const fullButton = createElement(
+                'button',
+                'secondary-button',
+                'Registration Full'
+            );
+
+            fullButton.disabled = true;
+
+            footer.appendChild(fullButton);
+
+        } else {
+
+            const registerButton = createElement(
+                'a',
+                'primary-button',
+                reserveRequired
+                    ? 'Join Reserves'
+                    : 'Register'
+            );
+
+            registerButton.href =
+                viewButton.href + '&action=register';
+
+            footer.appendChild(registerButton);
+        }
+    }
+
+    if (
+        status === 'qualifying'
+        || status === 'finals'
+    ) {
+
+        const liveButton = createElement(
+            'a',
+            'primary-button',
+            'Live Event'
+        );
+
+        liveButton.href = viewButton.href;
+
+        footer.appendChild(liveButton);
+    }
+
+    card.appendChild(footer);
+
+    return card;
+}
+
+function renderEvents() {
+
+    if (loading) return;
+
+    const list = get('event-list');
+
+    list.replaceChildren();
+
+    get('empty-state').hidden = true;
+
+    get('empty-login').hidden = true;
+
+    if (currentTab === 'mine' && !currentUser) {
+
+        get('results-count').textContent = '';
+
+        get('empty-title').textContent =
+            'Log In to View Your Events';
+
+        get('empty-description').textContent =
+            'Sign in to view your registrations, '
+            + 'reserve entries and competition history.';
+
+        get('empty-login').hidden = false;
+
+        get('empty-state').hidden = false;
+
+        return;
+    }
+
+    const filtered = events.filter(
+        event => matchesTab(event)
+            && matchesFilters(event)
+    );
+
+    filtered.sort((a, b) => {
+
+        const difference =
+            new Date(a.scheduled_start)
+            - new Date(b.scheduled_start);
+
+        return currentTab === 'past'
+            ? -difference
+            : difference;
+    });
+
+    get('results-count').textContent =
+        filtered.length
+        + (filtered.length === 1
+            ? ' Event'
+            : ' Events');
+
+    if (filtered.length === 0) {
+
+        const emptyMessages = {
+
+            upcoming:
+                'There are no upcoming events '
+                + 'matching your filters.',
+
+            live:
+                'There are currently no live events '
+                + 'matching your filters.',
+
+            past:
+                'There are no completed or cancelled '
+                + 'events matching your filters.',
+
+            registration:
+                'No matching events currently '
+                + 'have open registration.',
+
+            mine:
+                'You have no event entries '
+                + 'matching your filters.',
+
+            rce:
+                'There are currently no matching '
+                + 'Rider Classification Events.'
+        };
+
+        get('empty-title').textContent =
+            'No Events Found';
+
+        get('empty-description').textContent =
+            emptyMessages[currentTab];
+
+        get('empty-state').hidden = false;
+
+        return;
+    }
+
+    for (const event of filtered) {
+
+        list.appendChild(
+            createEventCard(event)
+        );
+    }
+}
+
+async function loadRegistrationCounts(eventIds) {
+
+    const counts = new Map();
+
+    if (!eventIds.length) return counts;
+
+    for (let i = 0; i < eventIds.length; i += 50) {
+
+        const batch = eventIds.slice(i, i + 50);
+
+        const rows = await fetchAll(() =>
+
+            supabase
+                .from('event_registrations')
+                .select(
+                    'id,event_id,registration_type,status'
+                )
+                .in('event_id', batch)
+                .in('status', [
+                    'registered',
+                    'checked_in'
+                ])
+                .order('id')
+        );
+
+        for (const row of rows) {
+
+            if (!counts.has(row.event_id)) {
+
+                counts.set(row.event_id, {
+                    confirmed: 0,
+                    reserve: 0
+                });
+            }
+
+            const count = counts.get(row.event_id);
+
+            if (
+                row.registration_type === 'confirmed'
+            ) {
+
+                count.confirmed++;
+
+            } else if (
+                row.registration_type === 'reserve'
+                && row.status === 'registered'
+            ) {
+
+                count.reserve++;
+            }
+        }
+    }
+
+    return counts;
+}
+
+async function loadEvents() {
+
+    if (loading) return;
+
+    loading = true;
+
+    get('loading-state').hidden = false;
+
+    get('empty-state').hidden = true;
+
+    get('event-list').replaceChildren();
+
+    get('refresh-events').disabled = true;
+
+    setError('');
+
+    try {
+
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        currentUser = session?.user || null;
+
+        const [
+            seriesRows,
+            classRows,
+            eventRows
+        ] = await Promise.all([
+
+            fetchAll(() =>
+
+                supabase
+                    .from('series')
+                    .select('id,name')
+                    .eq('status', 'approved')
+                    .order('name')
+                    .order('id')
+            ),
+
+            fetchAll(() =>
+
+                supabase
+                    .from('series_classifications')
+                    .select(
+                        'id,series_id,name,skill_level,active'
+                    )
+                    .order('skill_level')
+                    .order('id')
+            ),
+
+            fetchAll(() =>
+
+                supabase
+                    .from('event_directory')
+                    .select('*')
+                    .order('scheduled_start')
+                    .order('id')
+            )
+        ]);
+
+        series = seriesRows;
+
+        const approvedSeriesIds = new Set(
+            series.map(item => item.id)
+        );
+
+        classifications = classRows.filter(
+            item => approvedSeriesIds.has(
+                item.series_id
+            )
+        );
+
+        events = eventRows.filter(
+            event => event.status !== 'draft'
+                && approvedSeriesIds.has(
+                    event.series_id
+                )
+        );
+
+        entries = new Map();
+
+        if (currentUser) {
+
+            const entryRows = await fetchAll(() =>
+
+                supabase
+                    .from('event_registrations')
+                    .select(
+                        'id,event_id,registration_type,status'
+                    )
+                    .eq('racer_id', currentUser.id)
+                    .order('id')
+            );
+
+            entries = new Map(
+                entryRows.map(
+                    entry => [entry.event_id, entry]
+                )
+            );
+        }
+
+        registrationCounts =
+            await loadRegistrationCounts(
+                events.map(event => event.id)
+            );
+
+        populateSeriesFilter();
+
+    } catch (error) {
+
+        events = [];
+
+        entries = new Map();
+
+        registrationCounts = new Map();
+
+        setError(
+            'Unable to load events: '
+            + error.message
+        );
+
+    } finally {
+
+        loading = false;
+
+        get('loading-state').hidden = true;
+
+        get('refresh-events').disabled = false;
+
+        renderEvents();
+    }
+}
+
+document.querySelectorAll('[data-tab]')
+    .forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            selectTab(button.dataset.tab);
+        });
+    });
+
+get('series-filter').addEventListener(
+    'change',
+    () => {
+
+        populateClassFilter();
+
+        renderEvents();
+    }
+);
+
+[
+    'class-filter',
+    'status-filter',
+    'date-from',
+    'date-to'
+].forEach(id => {
+
+    get(id).addEventListener(
+        'change',
+        renderEvents
+    );
+});
+
+get('search-filter').addEventListener(
+    'input',
+    renderEvents
+);
+
+get('reset-filters').addEventListener(
+    'click',
+    () => {
+
+        get('series-filter').value = '';
+
+        populateClassFilter();
+
+        get('class-filter').value = '';
+
+        get('status-filter').value = '';
+
+        get('search-filter').value = '';
+
+        get('date-from').value = '';
+
+        get('date-to').value = '';
+
+        renderEvents();
+    }
+);
+
+get('refresh-events').addEventListener(
+    'click',
+    loadEvents
+);
+
+supabase.auth.onAuthStateChange(
+    (event, session) => {
+
+        if (
+            event === 'SIGNED_IN'
+            || event === 'SIGNED_OUT'
+        ) {
+
+            const nextUserId =
+                session?.user?.id || null;
+
+            if (
+                nextUserId !==
+                (currentUser?.id || null)
+            ) {
+
+                setTimeout(loadEvents, 0);
+            }
+        }
+    }
+);
+
+const timezone =
+    Intl.DateTimeFormat()
+        .resolvedOptions().timeZone;
+
+get('timezone-notice').textContent =
+    'All event times are displayed in your local '
+    + 'timezone: ' + timezone;
+
+const requestedTab =
+    new URLSearchParams(
+        window.location.search
+    ).get('tab');
+
+selectTab(requestedTab || 'upcoming');
+
+loadEvents();
+
+// Update scheduled registration status displays.
+
+setInterval(() => {
+
+    if (!loading && !document.hidden) {
+
+        renderEvents();
+    }
+
+}, 30000);
+
+</script>
+
+</body>
+</html>
