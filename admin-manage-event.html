@@ -1,14 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Manage Event | VSHRA</title>
 
 <link rel="stylesheet" href="style.css">
 
 <style>
+
 :root {
     --yellow: #D4FF00;
     --black: #111111;
@@ -227,7 +228,8 @@ body {
 }
 
 .primary-button,
-.secondary-button {
+.secondary-button,
+.danger-button {
     display: inline-block;
     padding: 12px 20px;
     border-radius: 4px;
@@ -250,7 +252,15 @@ body {
     border: 1px solid #444444;
 }
 
-.secondary-button:disabled {
+.danger-button {
+    background: #401818;
+    color: #FF7777;
+    border: 1px solid #FF5555;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.danger-button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -261,25 +271,26 @@ body {
     padding: 80px 20px;
 }
 
-#message {
+#message,
+#status-form-message {
     padding: 15px;
     border-radius: 4px;
     margin-bottom: 20px;
 }
 
-#message.error {
+.error {
     background: #301515;
     color: #FFAAAA;
     border: 1px solid #A33A3A;
 }
 
-#message.success {
+.success {
     background: #17250D;
     color: var(--yellow);
     border: 1px solid #669933;
 }
 
-#message.info {
+.info {
     background: #222222;
     color: #DDDDDD;
     border: 1px solid #555555;
@@ -307,12 +318,154 @@ body {
     padding: 12px;
     border-bottom: 1px solid var(--border);
     font-size: 14px;
+    overflow-wrap: anywhere;
 }
 
 .empty-message {
     color: var(--muted);
     padding: 25px;
     text-align: center;
+}
+
+.form-field {
+    margin-bottom: 20px;
+}
+
+.form-field label {
+    display: block;
+    color: #DDDDDD;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.form-field input,
+.form-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #111111;
+    border: 1px solid #555555;
+    color: white;
+    padding: 12px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.form-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-help {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+.warning-box {
+    background: #302411;
+    border: 1px solid #80602A;
+    color: #FFCF80;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.danger-box {
+    background: #301515;
+    border: 1px solid #A33A3A;
+    color: #FFAAAA;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.confirmation-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+    line-height: 1.5;
+}
+
+.confirmation-row input {
+    accent-color: var(--yellow);
+    margin-top: 4px;
+}
+
+.history-card {
+    background: #111111;
+    border: 1px solid #383838;
+    border-left: 3px solid var(--yellow);
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.history-card.cancelled {
+    border-left-color: #FF5555;
+}
+
+.history-card.postponed {
+    border-left-color: #FFB347;
+}
+
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.history-transition {
+    color: var(--yellow);
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.history-date {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.history-reason {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #DDDDDD;
+    line-height: 1.5;
+    margin: 10px 0;
+}
+
+.history-actor {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.history-schedule {
+    background: #1C1C1C;
+    padding: 10px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.8;
 }
 
 @media (max-width: 600px) {
@@ -356,7 +509,8 @@ body {
         font-size: 10px;
     }
 
-    .details-grid {
+    .details-grid,
+    .form-grid {
         grid-template-columns: 1fr;
         gap: 0;
     }
@@ -365,6 +519,7 @@ body {
         padding: 15px;
     }
 }
+
 </style>
 </head>
 
@@ -386,6 +541,7 @@ body {
 
     <div class="event-heading">
         <h1 id="event-name">Event</h1>
+
         <span class="status-badge" id="event-status">
             Loading
         </span>
@@ -448,9 +604,11 @@ body {
 
         <button class="manage-card" data-action="registration">
             <span class="card-icon">🔒</span>
+
             <span class="card-title" id="registration-action-title">
-                Close Registration
+                Manage Registration
             </span>
+
             <span class="card-description">
                 Manage registration availability
             </span>
@@ -458,9 +616,11 @@ body {
 
         <button class="manage-card" data-action="schedule">
             <span class="card-icon">📅</span>
+
             <span class="card-title" id="schedule-action-title">
                 Postpone Event
             </span>
+
             <span class="card-description">
                 Manage event scheduling
             </span>
@@ -469,12 +629,166 @@ body {
         <button class="manage-card" data-action="cancel">
             <span class="card-icon">❌</span>
             <span class="card-title">Cancel Event</span>
+
             <span class="card-description">
                 Cancel scheduled competition
             </span>
         </button>
 
     </div>
+
+    <!-- Event status management form -->
+
+    <section class="panel" id="status-form-panel" hidden>
+
+        <h2 id="status-form-title">
+            Event Status Management
+        </h2>
+
+        <div id="status-form-message"
+             role="alert"
+             hidden>
+        </div>
+
+        <div id="status-warning"
+             class="warning-box">
+        </div>
+
+        <form id="status-form">
+
+            <div id="reschedule-fields" hidden>
+
+                <div class="form-field">
+
+                    <label for="new-start">
+                        New Event Date and Start Time
+                    </label>
+
+                    <input type="datetime-local"
+                           id="new-start">
+
+                    <div class="form-help"
+                         id="local-timezone">
+                    </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-field">
+
+                        <label for="new-registration-opens">
+                            Registration Opens
+                        </label>
+
+                        <input type="datetime-local"
+                               id="new-registration-opens">
+
+                        <div class="form-help">
+                            Leave blank to open registration
+                            immediately when eligible.
+                        </div>
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <label for="new-registration-closes">
+                            Registration Closes
+                        </label>
+
+                        <input type="datetime-local"
+                               id="new-registration-closes">
+
+                        <div class="form-help">
+                            Leave blank to close registration
+                            when confirmed check-in opens.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <h2>New Check-In Schedule</h2>
+
+                    <div class="detail-row">
+                        <span>Confirmed Check-In Opens</span>
+                        <span id="preview-checkin-opens">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Confirmed Check-In Closes</span>
+                        <span id="preview-checkin-closes">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Reserve Claims Open</span>
+                        <span id="preview-reserve-opens">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Reserve Claims Close</span>
+                        <span id="preview-reserve-closes">—</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="form-field">
+
+                <label for="status-reason">
+                    Reason for Change
+                </label>
+
+                <textarea id="status-reason"
+                          minlength="3"
+                          maxlength="2000"
+                          required
+                          placeholder="Enter the reason for this change..."></textarea>
+
+                <div class="form-help">
+                    This reason will be saved in the
+                    Event Status History.
+                </div>
+
+            </div>
+
+            <label class="confirmation-row">
+
+                <input type="checkbox"
+                       id="status-confirmation"
+                       required>
+
+                <span id="confirmation-text">
+                    I confirm this event status change.
+                </span>
+
+            </label>
+
+            <div class="button-row">
+
+                <button type="submit"
+                        class="primary-button"
+                        id="status-submit">
+                    Confirm Change
+                </button>
+
+                <button type="button"
+                        class="secondary-button"
+                        id="status-dismiss">
+                    Close
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Event statistics -->
 
     <div class="statistics-grid">
 
@@ -498,6 +812,7 @@ body {
     <div class="details-grid">
 
         <section class="panel" id="officials-panel">
+
             <h2>Race Officials</h2>
 
             <div class="detail-row">
@@ -514,9 +829,11 @@ body {
                 <span>Lineup Status</span>
                 <span id="lineup-status">Unlocked</span>
             </div>
+
         </section>
 
         <section class="panel">
+
             <h2>Course Information</h2>
 
             <div class="detail-row">
@@ -533,9 +850,11 @@ body {
                 <span>Event Type</span>
                 <span id="event-type">—</span>
             </div>
+
         </section>
 
         <section class="panel">
+
             <h2>Competition Settings</h2>
 
             <div class="detail-row">
@@ -582,9 +901,11 @@ body {
                 <span>Finals Snow Reset Between Riders</span>
                 <span id="finals-reset">—</span>
             </div>
+
         </section>
 
         <section class="panel">
+
             <h2>Event Schedule</h2>
 
             <div class="detail-row">
@@ -621,16 +942,19 @@ body {
                 <span>Event Start</span>
                 <span id="scheduled-start">—</span>
             </div>
+
         </section>
 
     </div>
 
     <section class="panel">
+
         <h2>Event Description</h2>
 
         <div class="event-description" id="description">
             No description provided.
         </div>
+
     </section>
 
     <section class="panel" id="racer-panel" hidden>
@@ -638,7 +962,9 @@ body {
         <h2 id="racer-list-title">Registered Racers</h2>
 
         <div class="table-wrapper">
+
             <table class="racer-table">
+
                 <thead>
                     <tr>
                         <th>Number</th>
@@ -649,11 +975,53 @@ body {
                 </thead>
 
                 <tbody id="racer-list"></tbody>
+
             </table>
+
         </div>
 
         <div class="empty-message" id="racer-empty" hidden>
             No riders found.
+        </div>
+
+    </section>
+
+    <!-- Event status history -->
+
+    <section class="panel" id="history-panel" hidden>
+
+        <h2>Event Status History</h2>
+
+        <p class="form-help">
+            Official record of event status changes,
+            postponements, rescheduling and cancellations.
+        </p>
+
+        <div id="history-error"
+             class="error"
+             style="padding:15px; margin-bottom:15px;"
+             hidden>
+        </div>
+
+        <div id="history-list"></div>
+
+        <div class="empty-message" id="history-empty" hidden>
+            No event status changes recorded.
+        </div>
+
+        <div class="button-row">
+
+            <button class="secondary-button"
+                    id="history-refresh">
+                Refresh History
+            </button>
+
+            <button class="secondary-button"
+                    id="history-more"
+                    hidden>
+                Load More History
+            </button>
+
         </div>
 
     </section>
@@ -666,7 +1034,8 @@ body {
             Back to Event Administration
         </a>
 
-        <button class="secondary-button" id="refresh-button">
+        <button class="secondary-button"
+                id="refresh-button">
             Refresh Event
         </button>
 
@@ -696,13 +1065,29 @@ let isEventOfficial = false;
 let isHost = false;
 
 let loading = false;
+let savingStatus = false;
 let activeRacerList = null;
+let activeStatusAction = null;
 
+let historyLoading = false;
+let historyOffset = 0;
+
+const HISTORY_PAGE_SIZE = 25;
+
+const publishedStatuses = [
+    'published',
+    'registration_open',
+    'registration_closed'
+];
 
 function setText(id, value) {
-    get(id).textContent = value ?? '—';
-}
 
+    const element = get(id);
+
+    if (element) {
+        element.textContent = value ?? '—';
+    }
+}
 
 function showMessage(message, type = 'info') {
 
@@ -716,6 +1101,12 @@ function showMessage(message, type = 'info') {
     });
 }
 
+function showFormMessage(message, type = 'error') {
+
+    get('status-form-message').textContent = message;
+    get('status-form-message').className = type;
+    get('status-form-message').hidden = false;
+}
 
 function formatTime(value) {
 
@@ -737,8 +1128,9 @@ function formatTime(value) {
     }).format(date);
 }
 
-
 function formatStatus(status) {
+
+    if (!status) return '—';
 
     return String(status)
         .replaceAll('_', ' ')
@@ -747,6 +1139,41 @@ function formatStatus(status) {
         );
 }
 
+function toLocalInput(value) {
+
+    if (!value) return '';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    const localDate = new Date(
+        date.getTime()
+        - date.getTimezoneOffset() * 60000
+    );
+
+    return localDate.toISOString().slice(0, 16);
+}
+
+function inputToISO(value) {
+
+    if (!value) return null;
+
+    const date = new Date(value);
+
+    if (
+        Number.isNaN(date.getTime())
+        || toLocalInput(date) !== value
+    ) {
+        throw new Error(
+            'Please enter a valid local date and time.'
+        );
+    }
+
+    return date.toISOString();
+}
 
 function getAction(action) {
 
@@ -755,11 +1182,11 @@ function getAction(action) {
     );
 }
 
-
 function enableAction(action, enabled) {
-    getAction(action).disabled = !enabled;
-}
 
+    getAction(action).disabled =
+        !enabled || savingStatus;
+}
 
 function profileName(userId) {
 
@@ -768,8 +1195,55 @@ function profileName(userId) {
         || 'Unknown Racer';
 }
 
+function hasCheckInHistory() {
+
+    return registrations.some(
+        rider => rider.checked_in_at
+            || rider.status === 'no_show'
+    );
+}
+
+function canPostpone() {
+
+    return Boolean(
+        currentEvent
+        && isSeriesAdmin
+        && !currentEvent.lineup_locked
+        && publishedStatuses.includes(
+            currentEvent.status
+        )
+        && !hasCheckInHistory()
+    );
+}
+
+function canReschedule() {
+
+    return Boolean(
+        currentEvent
+        && isSeriesAdmin
+        && !currentEvent.lineup_locked
+        && currentEvent.status === 'postponed'
+    );
+}
+
+function canCancel() {
+
+    return Boolean(
+        currentEvent
+        && isSeriesAdmin
+        && !currentEvent.lineup_locked
+        && (
+            publishedStatuses.includes(
+                currentEvent.status
+            )
+            || currentEvent.status === 'postponed'
+        )
+    );
+}
 
 function updateActions() {
+
+    if (!currentEvent) return;
 
     const event = currentEvent;
     const status = event.status;
@@ -781,23 +1255,11 @@ function updateActions() {
         'registration_closed',
         'postponed'
     ].includes(status);
- 
-    const published = [
-'draft',
-'published',
-'registration_open',
-'registration_closed'
-    ].includes(status);
 
     const unlocked = !event.lineup_locked;
 
     const hasHost = officials.some(
         official => official.official_role === 'host'
-    );
-
-    const hasCheckInHistory = registrations.some(
-        rider => rider.checked_in_at
-            || rider.status === 'no_show'
     );
 
     enableAction(
@@ -822,13 +1284,18 @@ function updateActions() {
     enableAction('racers', true);
     enableAction('reserves', true);
 
-    // Race Control has not been installed yet.
+    // Race Control will be connected in a later step.
 
     enableAction('race-control', false);
 
     enableAction(
         'registration',
-        isSeriesAdmin && published && unlocked
+        isSeriesAdmin
+            && unlocked
+            && (
+                status === 'draft'
+                || publishedStatuses.includes(status)
+            )
     );
 
     setText(
@@ -840,12 +1307,7 @@ function updateActions() {
 
     enableAction(
         'schedule',
-        isSeriesAdmin
-            && unlocked
-            && (
-                status === 'postponed'
-                || (published && !hasCheckInHistory)
-            )
+        canPostpone() || canReschedule()
     );
 
     setText(
@@ -855,14 +1317,8 @@ function updateActions() {
             : 'Postpone Event'
     );
 
-    enableAction(
-        'cancel',
-        isSeriesAdmin
-            && unlocked
-            && (published || status === 'postponed')
-    );
+    enableAction('cancel', canCancel());
 }
-
 
 function renderEvent(seriesName, className) {
 
@@ -903,7 +1359,8 @@ function renderEvent(seriesName, className) {
         event.course_name || 'Not Specified'
     );
 
-    const isRCE = event.event_type === 'classification';
+    const isRCE =
+        event.event_type === 'classification';
 
     setText(
         'event-type',
@@ -927,7 +1384,10 @@ function renderEvent(seriesName, className) {
         event.registration_limit
     );
 
-    setText('reserve-limit', event.reserve_limit);
+    setText(
+        'reserve-limit',
+        event.reserve_limit
+    );
 
     setText(
         'qualifying-attempts',
@@ -941,12 +1401,16 @@ function renderEvent(seriesName, className) {
 
     setText(
         'finals-capacity',
-        isRCE ? 'Not Applicable' : event.finals_capacity
+        isRCE
+            ? 'Not Applicable'
+            : event.finals_capacity
     );
 
     setText(
         'finals-attempts',
-        isRCE ? 'Not Applicable' : event.finals_attempts
+        isRCE
+            ? 'Not Applicable'
+            : event.finals_attempts
     );
 
     const orderLabels = {
@@ -1025,6 +1489,23 @@ function renderEvent(seriesName, className) {
     setText('reserve-closes', formatTime(reserveClose));
     setText('scheduled-start', formatTime(start));
 
+    if (event.status === 'postponed') {
+
+        setText(
+            'event-date',
+            'Postponed — Awaiting New Schedule'
+        );
+    }
+
+    if (event.status === 'cancelled') {
+
+        setText(
+            'event-date',
+            'Cancelled · Originally Scheduled: '
+            + formatTime(event.scheduled_start)
+        );
+    }
+
     const host = officials.find(
         item => item.official_role === 'host'
     );
@@ -1035,7 +1516,9 @@ function renderEvent(seriesName, className) {
 
     setText(
         'race-host',
-        host ? profileName(host.user_id) : 'Not Assigned'
+        host
+            ? profileName(host.user_id)
+            : 'Not Assigned'
     );
 
     setText(
@@ -1076,8 +1559,6 @@ function renderEvent(seriesName, className) {
         checkedIn + ' / ' + event.registration_limit
     );
 
-    // Return to the same series and relevant event category.
-
     const filters = {
         draft: 'draft',
         published: 'upcoming',
@@ -1101,10 +1582,10 @@ function renderEvent(seriesName, className) {
     updateActions();
 
     if (activeRacerList) {
+
         renderRacerList(activeRacerList, false);
     }
 }
-
 
 function renderRacerList(type, scroll = true) {
 
@@ -1129,7 +1610,8 @@ function renderRacerList(type, scroll = true) {
                 .includes(rider.status)
     );
 
-    get('racer-empty').hidden = riders.length > 0;
+    get('racer-empty').hidden =
+        riders.length > 0;
 
     for (const rider of riders) {
 
@@ -1162,10 +1644,804 @@ function renderRacerList(type, scroll = true) {
     }
 }
 
+// Load racer and administrator profile names.
+
+async function loadProfiles(userIds) {
+
+    const ids = [...new Set(
+        userIds.filter(Boolean)
+    )].filter(
+        id => !profiles.has(id)
+    );
+
+    for (let i = 0; i < ids.length; i += 100) {
+
+        const { data, error } = await supabase
+            .from('profiles')
+            .select('id, username, display_name')
+            .in('id', ids.slice(i, i + 100));
+
+        if (error) throw error;
+
+        for (const profile of data || []) {
+
+            profiles.set(profile.id, profile);
+        }
+    }
+}
+
+// Event status management.
+
+function closeStatusForm() {
+
+    if (savingStatus) return;
+
+    activeStatusAction = null;
+
+    get('status-form').reset();
+
+    get('status-form-panel').hidden = true;
+
+    get('status-form-message').hidden = true;
+
+    get('new-start').required = false;
+}
+
+function openStatusForm(action) {
+
+    if (
+        loading
+        || savingStatus
+        || !isSeriesAdmin
+        || !currentEvent
+    ) {
+        return;
+    }
+
+    const allowed = {
+        postpone: canPostpone(),
+        reschedule: canReschedule(),
+        cancel: canCancel()
+    };
+
+    if (!allowed[action]) {
+
+        showMessage(
+            'This action is not available for the current event.',
+            'error'
+        );
+
+        return;
+    }
+
+    activeStatusAction = action;
+
+    get('status-form').reset();
+
+    get('status-form-message').hidden = true;
+
+    get('reschedule-fields').hidden =
+        action !== 'reschedule';
+
+    get('new-start').required =
+        action === 'reschedule';
+
+    get('status-warning').className =
+        action === 'cancel'
+            ? 'danger-box'
+            : 'warning-box';
+
+    get('status-submit').className =
+        action === 'cancel'
+            ? 'danger-button'
+            : 'primary-button';
+
+    if (action === 'postpone') {
+
+        setText(
+            'status-form-title',
+            'Postpone Event'
+        );
+
+        setText(
+            'status-warning',
+            'Postponing this event will suspend registration '
+            + 'and check-in until a new schedule is established. '
+            + 'Existing registrations will be preserved.'
+        );
+
+        setText(
+            'confirmation-text',
+            'I confirm that this event should be postponed.'
+        );
+
+        setText(
+            'status-submit',
+            'Confirm Postponement'
+        );
+    }
+
+    if (action === 'reschedule') {
+
+        setText(
+            'status-form-title',
+            'Reschedule Event'
+        );
+
+        setText(
+            'status-warning',
+            'Choose a new event date and registration window. '
+            + 'Existing registrations will be preserved. '
+            + 'Check-in times will automatically follow '
+            + 'the new scheduled start.'
+        );
+
+        setText(
+            'confirmation-text',
+            'I confirm the new event schedule.'
+        );
+
+        setText(
+            'status-submit',
+            'Confirm New Schedule'
+        );
+
+        get('new-start').value = '';
+
+        get('new-start').min = toLocalInput(
+            new Date(
+                Date.now()
+                + (
+                    currentEvent.check_in_opens_minutes + 1
+                ) * 60000
+            )
+        );
+
+        get('new-registration-opens').value = '';
+
+        get('new-registration-closes').value = '';
+
+        const timezone =
+            Intl.DateTimeFormat()
+                .resolvedOptions().timeZone;
+
+        setText(
+            'local-timezone',
+            'All times are entered in your local timezone: '
+            + timezone
+        );
+
+        updateSchedulePreview();
+    }
+
+    if (action === 'cancel') {
+
+        setText(
+            'status-form-title',
+            'Cancel Event'
+        );
+
+        setText(
+            'status-warning',
+            'Cancellation will permanently cancel this '
+            + 'competition through the current event '
+            + 'management system. Registration and check-in '
+            + 'will no longer be available. Existing '
+            + 'registration records and event history '
+            + 'will be preserved.'
+        );
+
+        setText(
+            'confirmation-text',
+            'I understand that this event cannot be '
+            + 'reopened through the current cancellation system.'
+        );
+
+        setText(
+            'status-submit',
+            'Confirm Cancellation'
+        );
+    }
+
+    get('status-form-panel').hidden = false;
+
+    get('status-form-panel').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+function updateSchedulePreview() {
+
+    const value = get('new-start').value;
+
+    const ids = [
+        'preview-checkin-opens',
+        'preview-checkin-closes',
+        'preview-reserve-opens',
+        'preview-reserve-closes'
+    ];
+
+    if (!value || !currentEvent) {
+
+        ids.forEach(id => setText(id, '—'));
+
+        return;
+    }
+
+    const start = new Date(value);
+
+    if (Number.isNaN(start.getTime())) {
+
+        ids.forEach(id => setText(id, '—'));
+
+        return;
+    }
+
+    const checkinOpen = new Date(
+        start.getTime()
+        - currentEvent.check_in_opens_minutes * 60000
+    );
+
+    const checkinClose = new Date(
+        start.getTime()
+        - currentEvent.check_in_closes_minutes * 60000
+    );
+
+    const reserveClose = new Date(
+        start.getTime()
+        - currentEvent.reserve_check_in_closes_minutes * 60000
+    );
+
+    setText(
+        'preview-checkin-opens',
+        formatTime(checkinOpen)
+    );
+
+    setText(
+        'preview-checkin-closes',
+        formatTime(checkinClose)
+    );
+
+    setText(
+        'preview-reserve-opens',
+        formatTime(checkinClose)
+    );
+
+    setText(
+        'preview-reserve-closes',
+        formatTime(reserveClose)
+    );
+
+    get('new-registration-opens').max =
+        toLocalInput(checkinOpen);
+
+    get('new-registration-closes').max =
+        toLocalInput(checkinOpen);
+}
+
+function getRescheduleParameters(reason) {
+
+    const start = inputToISO(
+        get('new-start').value
+    );
+
+    const opens = inputToISO(
+        get('new-registration-opens').value
+    );
+
+    const closes = inputToISO(
+        get('new-registration-closes').value
+    );
+
+    if (!start) {
+
+        throw new Error(
+            'A new event start date and time is required.'
+        );
+    }
+
+    const checkinOpen =
+        new Date(start).getTime()
+        - currentEvent.check_in_opens_minutes * 60000;
+
+    if (checkinOpen <= Date.now()) {
+
+        throw new Error(
+            'The new confirmed check-in window '
+            + 'must begin in the future.'
+        );
+    }
+
+    if (
+        opens
+        && new Date(opens).getTime() >= checkinOpen
+    ) {
+
+        throw new Error(
+            'Registration must open before confirmed check-in.'
+        );
+    }
+
+    if (
+        closes
+        && new Date(closes).getTime() > checkinOpen
+    ) {
+
+        throw new Error(
+            'Registration cannot close after '
+            + 'confirmed check-in opens.'
+        );
+    }
+
+    if (
+        opens
+        && closes
+        && new Date(closes).getTime()
+            <= new Date(opens).getTime()
+    ) {
+
+        throw new Error(
+            'Registration must close after it opens.'
+        );
+    }
+
+    return {
+        p_event_id: eventId,
+        p_scheduled_start: start,
+        p_registration_opens: opens,
+        p_registration_closes: closes,
+        p_reason: reason
+    };
+}
+
+function setStatusSaving(saving) {
+
+    savingStatus = saving;
+
+    get('status-submit').disabled = saving;
+
+    get('status-dismiss').disabled = saving;
+
+    get('refresh-button').disabled =
+        saving || loading;
+
+    get('status-form')
+        .querySelectorAll('input, textarea')
+        .forEach(element => {
+
+            element.disabled = saving;
+        });
+
+    updateActions();
+}
+
+get('status-form').addEventListener(
+    'submit',
+    async event => {
+
+        event.preventDefault();
+
+        if (
+            savingStatus
+            || loading
+            || !isSeriesAdmin
+            || !currentEvent
+        ) {
+            return;
+        }
+
+        get('status-form-message').hidden = true;
+
+        const action = activeStatusAction;
+
+        const reason =
+            get('status-reason').value.trim();
+
+        if (reason.length < 3) {
+
+            showFormMessage(
+                'Please enter a reason of at least 3 characters.'
+            );
+
+            return;
+        }
+
+        if (!get('status-confirmation').checked) {
+
+            showFormMessage(
+                'Please confirm the requested change.'
+            );
+
+            return;
+        }
+
+        let functionName;
+        let parameters;
+        let successMessage;
+
+        try {
+
+            if (action === 'postpone') {
+
+                if (!canPostpone()) {
+
+                    throw new Error(
+                        'This event can no longer be postponed.'
+                    );
+                }
+
+                functionName = 'postpone_race_event';
+
+                parameters = {
+                    p_event_id: eventId,
+                    p_reason: reason
+                };
+
+                successMessage =
+                    'Event successfully postponed.';
+            }
+
+            else if (action === 'reschedule') {
+
+                if (!canReschedule()) {
+
+                    throw new Error(
+                        'This event is not eligible for rescheduling.'
+                    );
+                }
+
+                functionName = 'reschedule_race_event';
+
+                parameters =
+                    getRescheduleParameters(reason);
+
+                successMessage =
+                    'Event successfully rescheduled.';
+            }
+
+            else if (action === 'cancel') {
+
+                if (!canCancel()) {
+
+                    throw new Error(
+                        'This event can no longer be cancelled.'
+                    );
+                }
+
+                functionName = 'cancel_race_event';
+
+                parameters = {
+                    p_event_id: eventId,
+                    p_reason: reason
+                };
+
+                successMessage =
+                    'Event successfully cancelled.';
+            }
+
+            else {
+
+                throw new Error(
+                    'No valid status action was selected.'
+                );
+            }
+
+        } catch (error) {
+
+            showFormMessage(error.message);
+
+            return;
+        }
+
+        const confirmation = window.confirm(
+            'Confirm '
+            + action
+            + ' for "' + currentEvent.name + '"?'
+        );
+
+        if (!confirmation) return;
+
+        const originalLabel =
+            get('status-submit').textContent;
+
+        setStatusSaving(true);
+
+        setText('status-submit', 'Saving...');
+
+        let changeSaved = false;
+
+        try {
+
+            const { error } = await supabase.rpc(
+                functionName,
+                parameters
+            );
+
+            if (error) throw error;
+
+            changeSaved = true;
+
+        } catch (error) {
+
+            showFormMessage(
+                error.message
+                || 'Unable to change the event status.'
+            );
+
+        } finally {
+
+            setStatusSaving(false);
+
+            setText(
+                'status-submit',
+                originalLabel
+            );
+        }
+
+        if (changeSaved) {
+
+            closeStatusForm();
+
+            const refreshed = await loadEvent();
+
+            if (refreshed) {
+
+                showMessage(
+                    successMessage,
+                    'success'
+                );
+
+            } else {
+
+                showMessage(
+                    successMessage
+                    + ' The page could not refresh. '
+                    + 'Please reload before making another change.',
+                    'info'
+                );
+            }
+        }
+    }
+);
+
+get('status-dismiss').addEventListener(
+    'click',
+    closeStatusForm
+);
+
+get('new-start').addEventListener(
+    'input',
+    updateSchedulePreview
+);
+
+// Event status history.
+
+function renderHistoryRecord(record) {
+
+    const card = document.createElement('article');
+
+    card.className =
+        'history-card ' + record.new_status;
+
+    const heading = document.createElement('div');
+
+    heading.className = 'history-heading';
+
+    const transition = document.createElement('span');
+
+    transition.className = 'history-transition';
+
+    transition.textContent =
+        formatStatus(record.previous_status)
+        + ' → '
+        + formatStatus(record.new_status);
+
+    const date = document.createElement('span');
+
+    date.className = 'history-date';
+
+    date.textContent =
+        formatTime(record.created_at);
+
+    heading.appendChild(transition);
+
+    heading.appendChild(date);
+
+    card.appendChild(heading);
+
+    const reason = document.createElement('div');
+
+    reason.className = 'history-reason';
+
+    reason.textContent =
+        record.reason || 'No reason recorded.';
+
+    card.appendChild(reason);
+
+    const previousTime =
+        record.previous_scheduled_start
+            ? new Date(
+                record.previous_scheduled_start
+            ).getTime()
+            : null;
+
+    const newTime =
+        record.new_scheduled_start
+            ? new Date(
+                record.new_scheduled_start
+            ).getTime()
+            : null;
+
+    if (previousTime !== newTime) {
+
+        const schedule =
+            document.createElement('div');
+
+        schedule.className = 'history-schedule';
+
+        const oldDate =
+            document.createElement('div');
+
+        oldDate.textContent =
+            'Previous Schedule: '
+            + formatTime(
+                record.previous_scheduled_start
+            );
+
+        const newDate =
+            document.createElement('div');
+
+        newDate.textContent =
+            'New Schedule: '
+            + formatTime(
+                record.new_scheduled_start
+            );
+
+        schedule.appendChild(oldDate);
+
+        schedule.appendChild(newDate);
+
+        card.appendChild(schedule);
+    }
+
+    const actor = document.createElement('div');
+
+    actor.className = 'history-actor';
+
+    actor.textContent =
+        'Changed by: '
+        + (
+            record.changed_by
+                ? profileName(record.changed_by)
+                : 'System'
+        );
+
+    card.appendChild(actor);
+
+    get('history-list').appendChild(card);
+}
+
+async function loadHistory(reset = true) {
+
+    if (historyLoading) return;
+
+    get('history-panel').hidden =
+        !isSeriesAdmin;
+
+    if (!isSeriesAdmin) {
+
+        get('history-list').replaceChildren();
+
+        return;
+    }
+
+    historyLoading = true;
+
+    get('history-refresh').disabled = true;
+
+    get('history-more').disabled = true;
+
+    get('history-error').hidden = true;
+
+    get('history-empty').hidden = true;
+
+    if (reset) {
+
+        historyOffset = 0;
+
+        get('history-list').replaceChildren();
+
+        get('history-more').hidden = true;
+    }
+
+    try {
+
+        const { data, error } = await supabase
+            .from('event_status_history')
+            .select(`
+                id,
+                previous_status,
+                new_status,
+                reason,
+                changed_by,
+                previous_scheduled_start,
+                new_scheduled_start,
+                created_at
+            `)
+            .eq('event_id', eventId)
+            .order('created_at', {
+                ascending: false
+            })
+            .order('id', {
+                ascending: false
+            })
+            .range(
+                historyOffset,
+                historyOffset + HISTORY_PAGE_SIZE
+            );
+
+        if (error) throw error;
+
+        const rows = data || [];
+
+        const page = rows.slice(
+            0,
+            HISTORY_PAGE_SIZE
+        );
+
+        await loadProfiles(
+            page.map(record => record.changed_by)
+        );
+
+        for (const record of page) {
+
+            renderHistoryRecord(record);
+        }
+
+        historyOffset += page.length;
+
+        get('history-empty').hidden =
+            historyOffset > 0;
+
+        get('history-more').hidden =
+            rows.length <= HISTORY_PAGE_SIZE;
+
+    } catch (error) {
+
+        setText(
+            'history-error',
+            error.message
+            || 'Unable to load event status history.'
+        );
+
+        get('history-error').hidden = false;
+
+    } finally {
+
+        historyLoading = false;
+
+        get('history-refresh').disabled = false;
+
+        get('history-more').disabled = false;
+    }
+}
+
+get('history-refresh').addEventListener(
+    'click',
+    () => loadHistory(true)
+);
+
+get('history-more').addEventListener(
+    'click',
+    () => loadHistory(false)
+);
+
+// Load event administration.
 
 async function loadEvent() {
 
-    if (loading) return;
+    if (loading || savingStatus) return false;
 
     loading = true;
 
@@ -1174,7 +2450,10 @@ async function loadEvent() {
     try {
 
         if (!eventId) {
-            throw new Error('No event was selected.');
+
+            throw new Error(
+                'No event was selected.'
+            );
         }
 
         const {
@@ -1186,7 +2465,7 @@ async function loadEvent() {
 
             window.location.href = 'login.html';
 
-            return;
+            return false;
         }
 
         const {
@@ -1219,32 +2498,64 @@ async function loadEvent() {
             })
         ]);
 
-        if (adminResult.error) throw adminResult.error;
-        if (officialResult.error) throw officialResult.error;
-        if (hostResult.error) throw hostResult.error;
+        if (adminResult.error) {
+            throw adminResult.error;
+        }
 
-        isSeriesAdmin = Boolean(adminResult.data);
-        isEventOfficial = Boolean(officialResult.data);
-        isHost = Boolean(hostResult.data);
+        if (officialResult.error) {
+            throw officialResult.error;
+        }
+
+        if (hostResult.error) {
+            throw hostResult.error;
+        }
+
+        isSeriesAdmin =
+            Boolean(adminResult.data);
+
+        isEventOfficial =
+            Boolean(officialResult.data);
+
+        isHost =
+            Boolean(hostResult.data);
 
         if (!isSeriesAdmin && !isEventOfficial) {
 
             throw new Error(
-                'Access denied. Event administration permissions required.'
+                'Access denied. Event administration '
+                + 'permissions required.'
             );
         }
 
+        // Draft events do not require a status refresh.
+
+        if (publishedStatuses.includes(event.status)) {
+
+            const { error: refreshError } =
+                await supabase.rpc(
+                    'refresh_event_status',
+                    {
+                        p_event_id: eventId
+                    }
+                );
+
+            if (refreshError) throw refreshError;
+        }
+
+        // Reload the event after refreshing its status.
+
         const {
-            data: refreshedStatus,
-            error: refreshError
-        } = await supabase.rpc(
-            'refresh_event_status',
-            { p_event_id: eventId }
-        );
+            data: refreshedEvent,
+            error: refreshedEventError
+        } = await supabase
+            .from('race_events')
+            .select('*')
+            .eq('id', eventId)
+            .single();
 
-        if (refreshError) throw refreshError;
-
-        event.status = refreshedStatus;
+        if (refreshedEventError) {
+            throw refreshedEventError;
+        }
 
         const [
             seriesResult,
@@ -1255,15 +2566,18 @@ async function loadEvent() {
             supabase
                 .from('series')
                 .select('name')
-                .eq('id', event.series_id)
+                .eq('id', refreshedEvent.series_id)
                 .single(),
 
-            event.classification_id
+            refreshedEvent.classification_id
 
                 ? supabase
                     .from('series_classifications')
                     .select('name')
-                    .eq('id', event.classification_id)
+                    .eq(
+                        'id',
+                        refreshedEvent.classification_id
+                    )
                     .single()
 
                 : Promise.resolve({
@@ -1277,9 +2591,17 @@ async function loadEvent() {
                 .eq('event_id', eventId)
         ]);
 
-        if (seriesResult.error) throw seriesResult.error;
-        if (classResult.error) throw classResult.error;
-        if (officialsResult.error) throw officialsResult.error;
+        if (seriesResult.error) {
+            throw seriesResult.error;
+        }
+
+        if (classResult.error) {
+            throw classResult.error;
+        }
+
+        if (officialsResult.error) {
+            throw officialsResult.error;
+        }
 
         const registrationRows = [];
 
@@ -1304,7 +2626,9 @@ async function loadEvent() {
             offset += 500;
         }
 
-        const userIds = [...new Set([
+        profiles = new Map();
+
+        await loadProfiles([
 
             ...officialsResult.data.map(
                 item => item.user_id
@@ -1313,31 +2637,15 @@ async function loadEvent() {
             ...registrationRows.map(
                 item => item.racer_id
             )
-        ])];
+        ]);
 
-        const profileRows = [];
-
-        for (let i = 0; i < userIds.length; i += 100) {
-
-            const { data, error } = await supabase
-                .from('profiles')
-                .select('id, username, display_name')
-                .in('id', userIds.slice(i, i + 100));
-
-            if (error) throw error;
-
-            profileRows.push(...data);
-        }
-
-        profiles = new Map(
-            profileRows.map(item => [item.id, item])
-        );
-
-        currentEvent = event;
+        currentEvent = refreshedEvent;
 
         officials = officialsResult.data;
 
         registrations = registrationRows;
+
+        closeStatusForm();
 
         get('loading-screen').hidden = true;
 
@@ -1348,9 +2656,17 @@ async function loadEvent() {
             classResult.data.name
         );
 
+        await loadHistory(true);
+
+        return true;
+
     } catch (error) {
 
-        console.error(error);
+        currentEvent = null;
+
+        closeStatusForm();
+
+        get('history-panel').hidden = true;
 
         if (get('main-content').hidden) {
 
@@ -1359,13 +2675,20 @@ async function loadEvent() {
 
         } else {
 
-            showMessage(error.message, 'error');
+            showMessage(
+                error.message,
+                'error'
+            );
 
-            document.querySelectorAll('[data-action]')
+            document
+                .querySelectorAll('[data-action]')
                 .forEach(button => {
+
                     button.disabled = true;
                 });
         }
+
+        return false;
 
     } finally {
 
@@ -1375,13 +2698,21 @@ async function loadEvent() {
     }
 }
 
+// Dashboard navigation.
 
 document.querySelectorAll('[data-action]')
     .forEach(button => {
 
         button.addEventListener('click', () => {
 
-            if (loading || !currentEvent) return;
+            if (
+                loading
+                || savingStatus
+                || !currentEvent
+                || button.disabled
+            ) {
+                return;
+            }
 
             const action = button.dataset.action;
 
@@ -1393,7 +2724,9 @@ document.querySelectorAll('[data-action]')
 
                     window.location.href =
                         'admin-create-event.html?id='
-                        + encodeURIComponent(currentEvent.id);
+                        + encodeURIComponent(
+                            currentEvent.id
+                        );
 
                     break;
 
@@ -1409,63 +2742,81 @@ document.querySelectorAll('[data-action]')
 
                     break;
 
-case 'officials':
+                case 'officials':
 
-    if (!isSeriesAdmin && !isHost) return;
+                    if (!isSeriesAdmin && !isHost) {
+                        return;
+                    }
 
-    window.location.href =
-        'admin-event-officials.html?id='
-        + encodeURIComponent(currentEvent.id);
+                    window.location.href =
+                        'admin-event-officials.html?id='
+                        + encodeURIComponent(
+                            currentEvent.id
+                        );
 
-    break;
+                    break;
 
-case 'publish':
+                case 'publish':
 
-    if (!isSeriesAdmin) return;
+                    if (!isSeriesAdmin) return;
 
-    window.location.href =
-        'admin-publish-event.html?id='
-        + encodeURIComponent(currentEvent.id);
+                    window.location.href =
+                        'admin-publish-event.html?id='
+                        + encodeURIComponent(
+                            currentEvent.id
+                        );
 
-    break;
+                    break;
 
-case 'registration':
+                case 'registration':
 
-    if (!isSeriesAdmin) return;
+                    if (!isSeriesAdmin) return;
 
-    window.location.href =
-        'admin-event-registration.html?id='
-        + encodeURIComponent(currentEvent.id);
+                    window.location.href =
+                        'admin-event-registration.html?id='
+                        + encodeURIComponent(
+                            currentEvent.id
+                        );
 
-    break;
+                    break;
 
                 case 'schedule':
 
-                    showMessage(
-                        'Postponement and rescheduling controls will be connected soon.'
-                    );
+                    if (
+                        currentEvent.status === 'postponed'
+                    ) {
+
+                        openStatusForm('reschedule');
+
+                    } else {
+
+                        openStatusForm('postpone');
+                    }
 
                     break;
 
                 case 'cancel':
 
-                    showMessage(
-                        'Event cancellation controls will be connected soon.'
-                    );
+                    openStatusForm('cancel');
 
                     break;
             }
         });
     });
 
+get('refresh-button').addEventListener(
+    'click',
+    () => {
 
-get('refresh-button').addEventListener('click', () => {
+        if (savingStatus) return;
 
-    get('message').hidden = true;
+        get('message').hidden = true;
 
-    loadEvent();
-});
+        loadEvent();
+    }
+);
 
+// Initialize event administration.
 
 loadEvent();
 
