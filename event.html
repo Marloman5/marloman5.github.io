@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Event Details | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+body {
+    margin: 0;
+    background: #111111;
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.event-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.event-container {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.series-label {
+    color: var(--yellow);
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 13px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    background: #303030;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-registration_open {
+    color: var(--yellow);
+    background: #252B13;
+    border-color: #788F22;
+}
+
+.status-cancelled,
+.status-qualifying,
+.status-finals {
+    color: #FF8888;
+    border-color: #AA3333;
+    background: #401818;
+}
+
+.status-postponed {
+    color: #FFB347;
+    border-color: #886633;
+}
+
+.status-completed {
+    color: #80D890;
+    border-color: #447744;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: #111111;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 20px 8px;
+    text-align: center;
+}
+
+.stat-value {
+    color: var(--yellow);
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    margin-top: 8px;
+}
+
+.event-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-card {
+    min-height: 100px;
+    background: var(--panel);
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 12px 5px;
+    font-family: inherit;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.nav-card span {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.nav-card.active,
+.nav-card:hover {
+    color: var(--yellow);
+    border-color: var(--yellow);
+}
+
+.nav-card:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 13px 0;
+    border-bottom: 1px solid #333333;
+    font-size: 14px;
+}
+
+.info-row span:first-child {
+    color: var(--muted);
+}
+
+.info-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    color: #CCCCCC;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    display: inline-block;
+    box-sizing: border-box;
+    border-radius: 4px;
+    padding: 13px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+    color: #111111;
+}
+
+.secondary-button {
+    background: #252525;
+    border: 1px solid #555555;
+    color: white;
+}
+
+.danger-button {
+    background: #401818;
+    border: 1px solid #AA3333;
+    color: #FFAAAA;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.notice {
+    background: #252B13;
+    border: 1px solid #667733;
+    color: var(--yellow);
+    padding: 15px;
+    border-radius: 5px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.warning {
+    background: #302719;
+    border: 1px solid #886633;
+    color: #FFCC88;
+    padding: 15px;
+    border-radius: 5px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.error {
+    background: #301515;
+    border: 1px solid #AA3333;
+    color: #FFAAAA;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.success {
+    background: #172B19;
+    border: 1px solid #447744;
+    color: #AAEEAA;
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.form-field {
+    margin: 20px 0;
+}
+
+.form-field label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.form-field select {
+    width: 100%;
+    max-width: 450px;
+    background: #111111;
+    color: white;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    padding: 13px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.6;
+    font-size: 14px;
+    margin: 20px 0;
+}
+
+.checkbox-row input {
+    accent-color: var(--yellow);
+    margin-top: 4px;
+}
+
+.racer-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #151515;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.racer-card.founder {
+    border-color: #D6B568;
+}
+
+.racer-number {
+    min-width: 55px;
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--yellow);
+    text-align: center;
+}
+
+.founder .racer-number {
+    color: #D6B568;
+}
+
+.racer-name {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.racer-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.racer-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.racer-status {
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+}
+
+.racer-status.checked_in {
+    color: #80D890;
+}
+
+.countdown {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--yellow);
+    margin-top: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--yellow);
+}
+
+@media (max-width: 700px) {
+
+    .event-container {
+        padding: 0 12px;
+        margin-top: 20px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .event-navigation,
+    .stats-grid {
+        gap: 7px;
+    }
+
+    .nav-card {
+        font-size: 10px;
+        min-height: 85px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .stat-label {
+        font-size: 9px;
+    }
+
+    .racer-card {
+        gap: 10px;
+        padding: 12px 8px;
+    }
+
+    .racer-number {
+        font-size: 20px;
+        min-width: 40px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             class="event-banner"
+             alt="VSHRA">
+    </a>
+</header>
+
+<main class="event-container">
+
+    <div class="action-row"
+         style="margin-bottom:20px">
+
+        <a href="events.html"
+           class="secondary-button">
+            Back to Event Central
+        </a>
+
+        <button id="refresh-button"
+                class="secondary-button">
+            Refresh Event
+        </button>
+
+    </div>
+
+    <div id="error-message"
+         class="error"
+         role="alert"
+         hidden>
+    </div>
+
+    <div id="success-message"
+         class="success"
+         role="status"
+         hidden>
+    </div>
+
+    <div id="loading"
+         class="loading">
+        Loading event...
+    </div>
+
+    <div id="event-content" hidden>
+
+        <section class="panel">
+
+            <div id="series-name"
+                 class="series-label">
+            </div>
+
+            <h1 id="event-name"></h1>
+
+            <p id="event-class"
+               class="muted">
+            </p>
+
+            <span id="event-status"
+                  class="status-badge">
+            </span>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div id="confirmed-count"
+                         class="stat-value">
+                        —
+                    </div>
+                    <div class="stat-label">
+                        Confirmed Racers
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div id="reserve-count"
+                         class="stat-value">
+                        —
+                    </div>
+                    <div class="stat-label">
+                        Reserve Riders
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div id="checked-in-count"
+                         class="stat-value">
+                        —
+                    </div>
+                    <div class="stat-label">
+                        Checked In
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="countdown-panel">
+
+                <div id="countdown-label"
+                     class="muted">
+                    Event Starts In
+                </div>
+
+                <div id="countdown"
+                     class="countdown">
+                    —
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel"
+                 id="registration-panel">
+
+            <h2>Event Registration</h2>
+
+            <div id="registration-message"></div>
+
+            <div id="membership-details"></div>
+
+            <form id="registration-form" hidden>
+
+                <div class="form-field">
+
+                    <label for="manufacturer">
+                        Select Manufacturer
+                    </label>
+
+                    <select id="manufacturer" required>
+
+                        <option value="">
+                            Select Manufacturer
+                        </option>
+
+                        <option value="Ski-Doo">
+                            Ski-Doo
+                        </option>
+
+                        <option value="Polaris">
+                            Polaris
+                        </option>
+
+                        <option value="Arctic Cat">
+                            Arctic Cat
+                        </option>
+
+                        <option value="Lynx">
+                            Lynx
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <label class="checkbox-row">
+
+                    <input type="checkbox"
+                           id="registration-agreement"
+                           required>
+
+                    <span>
+                        I confirm that my registration
+                        information is correct and that
+                        I agree to follow all applicable
+                        VSHRA competition rules.
+                    </span>
+
+                </label>
+
+                <button type="submit"
+                        id="register-button"
+                        class="primary-button">
+                    Register for Event
+                </button>
+
+            </form>
+
+            <div id="entry-actions"
+                 class="action-row">
+
+                <button id="checkin-button"
+                        class="primary-button"
+                        hidden>
+                    Check In
+                </button>
+
+                <button id="withdraw-button"
+                        class="danger-button"
+                        hidden>
+                    Withdraw Entry
+                </button>
+
+                <a id="login-button"
+                   href="login.html"
+                   class="primary-button"
+                   hidden>
+                    Log In
+                </a>
+
+                <a id="profile-button"
+                   href="profile-setup.html"
+                   class="primary-button"
+                   hidden>
+                    Create Racer Profile
+                </a>
+
+                <a id="series-button"
+                   href="registration.html"
+                   class="primary-button"
+                   hidden>
+                    Register for Series
+                </a>
+
+                <a id="rce-button"
+                   href="events.html?tab=rce"
+                   class="primary-button"
+                   hidden>
+                    Browse RCE Events
+                </a>
+
+            </div>
+
+        </section>
+
+        <nav class="event-navigation">
+
+            <button class="nav-card active"
+                    data-section="information">
+                <span>📋</span>
+                Event Information
+            </button>
+
+            <button class="nav-card"
+                    data-section="racers">
+                <span>🏁</span>
+                Registered Racers
+            </button>
+
+            <button class="nav-card"
+                    data-section="reserves">
+                <span>👥</span>
+                Reserve Riders
+            </button>
+
+            <button class="nav-card"
+                    data-section="officials">
+                <span>🎙️</span>
+                Race Officials
+            </button>
+
+            <button class="nav-card" disabled>
+                <span>⏱️</span>
+                Live Timing
+            </button>
+
+            <button class="nav-card" disabled>
+                <span>🏆</span>
+                Results
+            </button>
+
+        </nav>
+
+        <section class="panel"
+                 id="section-information">
+
+            <h2>Event Information</h2>
+
+            <div id="event-information"></div>
+
+            <h2 style="margin-top:30px">
+                Event Description
+            </h2>
+
+            <div id="event-description"
+                 class="description">
+            </div>
+
+            <h2 style="margin-top:30px">
+                Registration and Check-In Schedule
+            </h2>
+
+            <div id="event-schedule"></div>
+
+            <h2 style="margin-top:30px">
+                Competition Format
+            </h2>
+
+            <div id="competition-format"></div>
+
+            <p class="muted"
+               id="timezone-notice">
+            </p>
+
+        </section>
+
+        <section class="panel"
+                 id="section-racers"
+                 hidden>
+
+            <h2>Registered Racers</h2>
+
+            <div id="confirmed-list"></div>
+
+        </section>
+
+        <section class="panel"
+                 id="section-reserves"
+                 hidden>
+
+            <h2>Reserve Riders</h2>
+
+            <p class="muted">
+                Available positions are claimed on a
+                first-come, first-served basis during
+                the reserve check-in window.
+                Reserve riders have no priority order.
+            </p>
+
+            <div id="reserve-list"></div>
+
+        </section>
+
+        <section class="panel"
+                 id="section-officials"
+                 hidden>
+
+            <h2>Race Officials</h2>
+
+            <div id="officials-list"></div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+const eventId = params.get('id');
+
+let eventData = null;
+
+let currentUser = null;
+
+let profile = null;
+
+let membership = null;
+
+let classification = null;
+
+let classificationSettings = null;
+
+let eventClassification = null;
+
+let currentSeries = null;
+
+let myEntry = null;
+
+let registrations = [];
+
+let officials = [];
+
+let profiles = new Map();
+
+let founderId = null;
+
+let loading = false;
+
+let processing = false;
+
+const statusLabels = {
+    published: 'Published',
+    registration_open: 'Registration Open',
+    registration_closed: 'Registration Closed',
+    qualifying: 'Live Qualifying',
+    finals: 'Live Finals',
+    completed: 'Completed',
+    postponed: 'Postponed',
+    cancelled: 'Cancelled',
+    registered: 'Registered',
+    checked_in: 'Checked In',
+    no_show: 'No Show',
+    withdrawn: 'Withdrawn',
+    removed: 'Removed',
+    unused_reserve: 'Unused Reserve'
+};
+
+function formatStatus(status) {
+
+    return statusLabels[status]
+        || String(status || '')
+            .replaceAll('_', ' ');
+}
+
+function formatTime(value) {
+
+    if (!value) return 'Not Scheduled';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Not Scheduled';
+    }
+
+    return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+    }).format(date);
+}
+
+function createElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined && text !== null) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+function showError(message) {
+
+    get('error-message').textContent = message;
+
+    get('error-message').hidden = !message;
+}
+
+function showSuccess(message) {
+
+    get('success-message').textContent = message;
+
+    get('success-message').hidden = !message;
+}
+
+function requireResult(result) {
+
+    if (result.error) {
+        throw result.error;
+    }
+
+    return result.data;
+}
+
+async function fetchAll(buildQuery) {
+
+    const rows = [];
+
+    let offset = 0;
+
+    while (true) {
+
+        const data = requireResult(
+            await buildQuery()
+                .range(offset, offset + 499)
+        ) || [];
+
+        rows.push(...data);
+
+        if (data.length < 500) break;
+
+        offset += 500;
+    }
+
+    return rows;
+}
+
+function getWindows() {
+
+    const start =
+        new Date(eventData.scheduled_start)
+            .getTime();
+
+    const confirmedOpen =
+        start
+        - eventData.check_in_opens_minutes
+        * 60000;
+
+    const confirmedClose =
+        start
+        - eventData.check_in_closes_minutes
+        * 60000;
+
+    const reserveClose =
+        start
+        - eventData.reserve_check_in_closes_minutes
+        * 60000;
+
+    const registrationClose =
+        eventData.registration_closes
+            ? Math.min(
+                confirmedOpen,
+                new Date(
+                    eventData.registration_closes
+                ).getTime()
+            )
+            : confirmedOpen;
+
+    return {
+        start,
+        confirmedOpen,
+        confirmedClose,
+        reserveOpen: confirmedClose,
+        reserveClose,
+        registrationClose
+    };
+}
+
+function effectiveStatus() {
+
+    const status =
+        eventData.effective_status
+        || eventData.status;
+
+    if (![
+        'published',
+        'registration_open',
+        'registration_closed'
+    ].includes(status)) {
+
+        return status;
+    }
+
+    if (
+        eventData.lineup_locked
+        || eventData.registration_manually_closed
+    ) {
+        return 'registration_closed';
+    }
+
+    const now = Date.now();
+
+    if (
+        now >= getWindows().registrationClose
+    ) {
+        return 'registration_closed';
+    }
+
+    if (
+        eventData.registration_opens
+        && now < new Date(
+            eventData.registration_opens
+        ).getTime()
+    ) {
+        return 'published';
+    }
+
+    return 'registration_open';
+}
+
+function activeRegistrations() {
+
+    return registrations.filter(
+        entry => [
+            'registered',
+            'checked_in'
+        ].includes(entry.status)
+    );
+}
+
+function getCounts() {
+
+    const active = activeRegistrations();
+
+    return {
+
+        confirmed: active.filter(
+            entry =>
+                entry.registration_type
+                === 'confirmed'
+        ).length,
+
+        reserve: active.filter(
+            entry =>
+                entry.registration_type
+                === 'reserve'
+                && entry.status === 'registered'
+        ).length,
+
+        checkedIn: active.filter(
+            entry =>
+                entry.registration_type
+                === 'confirmed'
+                && entry.status === 'checked_in'
+        ).length
+    };
+}
+
+function addInfo(container, label, value) {
+
+    const row = createElement(
+        'div',
+        'info-row'
+    );
+
+    row.append(
+
+        createElement('span', '', label),
+
+        createElement(
+            'span',
+            '',
+            value === null
+                || value === undefined
+                || value === ''
+                ? '—'
+                : String(value)
+        )
+    );
+
+    container.appendChild(row);
+}
+
+function getEventClassName() {
+
+    if (
+        eventData.event_type === 'classification'
+    ) {
+        return 'Rider Classification Event';
+    }
+
+    return eventClassification?.name
+        || 'Championship';
+}
+
+function renderOverview() {
+
+    const status = effectiveStatus();
+
+    const counts = getCounts();
+
+    get('series-name').textContent =
+        currentSeries?.name || 'Racing Series';
+
+    get('event-name').textContent =
+        eventData.name;
+
+    document.title =
+        eventData.name + ' | VSHRA';
+
+    get('event-class').textContent =
+        getEventClassName()
+        + ' · Season '
+        + eventData.season;
+
+    get('event-status').textContent =
+        formatStatus(status);
+
+    get('event-status').className =
+        'status-badge status-' + status;
+
+    get('confirmed-count').textContent =
+        counts.confirmed
+        + ' / '
+        + eventData.registration_limit;
+
+    get('reserve-count').textContent =
+        counts.reserve
+        + ' / '
+        + eventData.reserve_limit;
+
+    get('checked-in-count').textContent =
+        counts.checkedIn
+        + ' / '
+        + eventData.registration_limit;
+
+    renderCountdown();
+}
+
+function renderCountdown() {
+
+    if (!eventData) return;
+
+    const status = effectiveStatus();
+
+    const panel = get('countdown-panel');
+
+    if ([
+        'cancelled',
+        'postponed',
+        'completed',
+        'qualifying',
+        'finals'
+    ].includes(status)) {
+
+        panel.hidden = true;
+
+        return;
+    }
+
+    panel.hidden = false;
+
+    const remaining =
+        getWindows().start - Date.now();
+
+    if (remaining <= 0) {
+
+        get('countdown-label').textContent =
+            'Scheduled Start';
+
+        get('countdown').textContent =
+            'Awaiting Race Officials';
+
+        return;
+    }
+
+    get('countdown-label').textContent =
+        'Event Starts In';
+
+    const seconds =
+        Math.floor(remaining / 1000);
+
+    const days =
+        Math.floor(seconds / 86400);
+
+    const hours =
+        Math.floor(seconds % 86400 / 3600);
+
+    const minutes =
+        Math.floor(seconds % 3600 / 60);
+
+    const remainder = seconds % 60;
+
+    get('countdown').textContent =
+        `${days}d ${hours}h ${minutes}m ${remainder}s`;
+}
+
+function renderInformation() {
+
+    const status = effectiveStatus();
+
+    const windows = getWindows();
+
+    const info = get('event-information');
+
+    info.replaceChildren();
+
+    addInfo(
+        info,
+        'Racing Series',
+        currentSeries?.name
+    );
+
+    addInfo(
+        info,
+        'Classification',
+        getEventClassName()
+    );
+
+    addInfo(
+        info,
+        'Season',
+        eventData.season
+    );
+
+    addInfo(
+        info,
+        'Map',
+        eventData.map_name || 'To Be Announced'
+    );
+
+    addInfo(
+        info,
+        'Course',
+        eventData.course_name
+            || 'To Be Announced'
+    );
+
+    addInfo(
+        info,
+        'Event Start',
+        status === 'postponed'
+            ? 'Awaiting New Schedule'
+            : formatTime(eventData.scheduled_start)
+    );
+
+    get('event-description').textContent =
+        eventData.description
+        || 'No event description provided.';
+
+    const schedule = get('event-schedule');
+
+    schedule.replaceChildren();
+
+    if ([
+        'postponed',
+        'cancelled'
+    ].includes(status)) {
+
+        schedule.appendChild(
+            createElement(
+                'div',
+                'warning',
+                'Registration and check-in are '
+                + 'unavailable while this event is '
+                + formatStatus(status).toLowerCase()
+                + '.'
+            )
+        );
+
+    } else {
+
+        addInfo(
+            schedule,
+            'Registration Opens',
+            eventData.registration_opens
+                ? formatTime(
+                    eventData.registration_opens
+                )
+                : 'Upon Publication'
+        );
+
+        addInfo(
+            schedule,
+            'Registration Closes',
+            formatTime(windows.registrationClose)
+        );
+
+        addInfo(
+            schedule,
+            'Confirmed Check-In Opens',
+            formatTime(windows.confirmedOpen)
+        );
+
+        addInfo(
+            schedule,
+            'Confirmed Check-In Closes',
+            formatTime(windows.confirmedClose)
+        );
+
+        addInfo(
+            schedule,
+            'Reserve Claims Open',
+            formatTime(windows.reserveOpen)
+        );
+
+        addInfo(
+            schedule,
+            'Reserve Claims Close',
+            formatTime(windows.reserveClose)
+        );
+    }
+
+    const format = get('competition-format');
+
+    format.replaceChildren();
+
+    addInfo(
+        format,
+        'Confirmed Capacity',
+        eventData.registration_limit
+    );
+
+    addInfo(
+        format,
+        'Reserve Capacity',
+        eventData.reserve_limit
+    );
+
+    addInfo(
+        format,
+        'Qualifying Attempts',
+        eventData.qualifying_attempts
+    );
+
+    addInfo(
+        format,
+        'Maximum Qualifying Attempts',
+        eventData.maximum_qualifying_attempts
+    );
+
+    addInfo(
+        format,
+        'Qualifying Snow Reset',
+        eventData.qualifying_snow_reset
+            ? 'Yes'
+            : 'No'
+    );
+
+    if (
+        eventData.event_type === 'championship'
+    ) {
+
+        addInfo(
+            format,
+            'Finals Capacity',
+            eventData.finals_capacity
+        );
+
+        addInfo(
+            format,
+            'Finals Attempts',
+            eventData.finals_attempts
+        );
+
+        addInfo(
+            format,
+            'Finals Snow Reset Between Riders',
+            eventData.finals_snow_reset
+                ? 'Yes'
+                : 'No'
+        );
+
+        const orderLabels = {
+            qualifier_choice: 'Qualifier Choice',
+            fastest_first: 'Fastest First',
+            fastest_last: 'Fastest Last',
+            random: 'Random'
+        };
+
+        addInfo(
+            format,
+            'Finals Starting Order',
+            orderLabels[
+                eventData.finals_order_method
+            ] || eventData.finals_order_method
+        );
+    }
+
+    get('timezone-notice').textContent =
+        'All times displayed in your local timezone: '
+        + Intl.DateTimeFormat()
+            .resolvedOptions().timeZone;
+}
+
+function registrationNotice(message, warning = false) {
+
+    const container =
+        get('registration-message');
+
+    container.replaceChildren(
+
+        createElement(
+            'div',
+            warning ? 'warning' : 'notice',
+            message
+        )
+    );
+}
+
+function resetRegistrationControls() {
+
+    [
+        'registration-form',
+        'checkin-button',
+        'withdraw-button',
+        'login-button',
+        'profile-button',
+        'series-button',
+        'rce-button'
+    ].forEach(id => {
+
+        get(id).hidden = true;
+    });
+
+    get('membership-details')
+        .replaceChildren();
+
+    get('registration-message')
+        .replaceChildren();
+}
+
+function renderMembership() {
+
+    if (!membership) return;
+
+    const details =
+        get('membership-details');
+
+    addInfo(
+        details,
+        'Race Number',
+        '#' + membership.race_number
+    );
+
+    addInfo(
+        details,
+        'Your Classification',
+        classification?.name
+            || 'Unclassified'
+    );
+
+    addInfo(
+        details,
+        'RCE Status',
+        membership.rce_completed
+            ? 'Completed'
+            : 'Not Completed'
+    );
+}
+
+function renderExistingEntry() {
+
+    const status = effectiveStatus();
+
+    const windows = getWindows();
+
+    const now = Date.now();
+
+    const counts = getCounts();
+
+    const details =
+        get('membership-details');
+
+    addInfo(
+        details,
+        'Entry Type',
+        myEntry.registration_type === 'reserve'
+            ? 'Reserve Rider'
+            : 'Confirmed Racer'
+    );
+
+    addInfo(
+        details,
+        'Entry Status',
+        formatStatus(myEntry.status)
+    );
+
+    addInfo(
+        details,
+        'Registered Manufacturer',
+        myEntry.manufacturer
+    );
+
+    if ([
+        'cancelled',
+        'postponed'
+    ].includes(status)) {
+
+        registrationNotice(
+            'Your entry has been retained, but '
+            + 'registration actions are unavailable '
+            + 'because the event is '
+            + formatStatus(status).toLowerCase()
+            + '.',
+            true
+        );
+
+        return;
+    }
+
+    if (![
+        'registered',
+        'checked_in'
+    ].includes(myEntry.status)) {
+
+        registrationNotice(
+            'Your entry status is '
+            + formatStatus(myEntry.status)
+            + '.',
+            true
+        );
+
+        return;
+    }
+
+    const preRace = [
+        'published',
+        'registration_open',
+        'registration_closed'
+    ].includes(status);
+
+    if (
+        preRace
+        && !eventData.lineup_locked
+        && now < windows.start
+    ) {
+
+        get('withdraw-button').hidden = false;
+    }
+
+    if (myEntry.status === 'checked_in') {
+
+        registrationNotice(
+            'You are checked in for this event.'
+        );
+
+        return;
+    }
+
+    if (
+        !preRace
+        || eventData.lineup_locked
+    ) {
+
+        registrationNotice(
+            'The check-in process is closed.',
+            true
+        );
+
+        return;
+    }
+
+    if (
+        myEntry.registration_type
+        === 'confirmed'
+    ) {
+
+        if (now < windows.confirmedOpen) {
+
+            registrationNotice(
+                'You have a confirmed entry. '
+                + 'Check-in opens '
+                + formatTime(windows.confirmedOpen)
+                + '.'
+            );
+
+        } else if (
+            now < windows.confirmedClose
+        ) {
+
+            registrationNotice(
+                'Confirmed check-in is open. '
+                + 'You must check in before '
+                + formatTime(windows.confirmedClose)
+                + '.'
+            );
+
+            get('checkin-button').textContent =
+                'Check In';
+
+            get('checkin-button').hidden = false;
+
+        } else {
+
+            registrationNotice(
+                'Your confirmed check-in deadline '
+                + 'has passed. Your position is '
+                + 'subject to forfeiture.',
+                true
+            );
+        }
+
+    } else {
+
+        if (now < windows.reserveOpen) {
+
+            registrationNotice(
+                'You are registered as a reserve. '
+                + 'Reserve claims open '
+                + formatTime(windows.reserveOpen)
+                + '.'
+            );
+
+        } else if (
+            now < windows.reserveClose
+        ) {
+
+            const vacancies = Math.max(
+                0,
+                eventData.registration_limit
+                - counts.checkedIn
+            );
+
+            if (vacancies > 0) {
+
+                registrationNotice(
+                    vacancies
+                    + ' position(s) currently available. '
+                    + 'Claims are first-come, '
+                    + 'first-served.'
+                );
+
+                get('checkin-button').textContent =
+                    'Claim Available Position';
+
+                get('checkin-button').hidden = false;
+
+            } else {
+
+                registrationNotice(
+                    'All confirmed positions '
+                    + 'are currently filled.',
+                    true
+                );
+            }
+
+        } else {
+
+            registrationNotice(
+                'The reserve claim window has closed.',
+                true
+            );
+        }
+    }
+}
+
+function renderRegistration() {
+
+    if (!eventData || processing) return;
+
+    resetRegistrationControls();
+
+    const status = effectiveStatus();
+
+    const counts = getCounts();
+
+    if (myEntry) {
+
+        renderMembership();
+
+        renderExistingEntry();
+
+        return;
+    }
+
+    if (status !== 'registration_open') {
+
+        registrationNotice(
+            'Registration is not currently open '
+            + 'for this event.',
+            true
+        );
+
+        return;
+    }
+
+    if (!currentUser) {
+
+        registrationNotice(
+            'Log in to your VSHRA account '
+            + 'to register for this event.'
+        );
+
+        get('login-button').hidden = false;
+
+        return;
+    }
+
+    if (!currentUser.email_confirmed_at) {
+
+        registrationNotice(
+            'You must verify your email address '
+            + 'before registering.',
+            true
+        );
+
+        return;
+    }
+
+    if (!profile) {
+
+        registrationNotice(
+            'Create your racer profile before '
+            + 'registering for events.'
+        );
+
+        get('profile-button').hidden = false;
+
+        return;
+    }
+
+    if (!membership) {
+
+        registrationNotice(
+            'You must register for this racing '
+            + 'series before entering its events.'
+        );
+
+        get('series-button').hidden = false;
+
+        return;
+    }
+
+    renderMembership();
+
+    if (membership.status !== 'approved') {
+
+        registrationNotice(
+            'Your series registration is not active.',
+            true
+        );
+
+        return;
+    }
+
+    if (
+        eventData.event_type === 'championship'
+    ) {
+
+        const rceRequired =
+            classificationSettings?.rce_required
+            ?? true;
+
+        const classLock =
+            classificationSettings?.class_lock_enabled
+            ?? true;
+
+        if (
+            rceRequired
+            && !membership.rce_completed
+        ) {
+
+            registrationNotice(
+                'You must complete a Rider '
+                + 'Classification Event before '
+                + 'entering championship events.',
+                true
+            );
+
+            get('rce-button').hidden = false;
+
+            return;
+        }
+
+        if (
+            !classification
+            || !classification.active
+        ) {
+
+            registrationNotice(
+                'You do not have an active '
+                + 'racer classification.',
+                true
+            );
+
+            get('rce-button').hidden = false;
+
+            return;
+        }
+
+        if (
+            !eventClassification
+            || !eventClassification.active
+        ) {
+
+            registrationNotice(
+                'This event classification '
+                + 'is not active.',
+                true
+            );
+
+            return;
+        }
+
+        if (
+            classLock
+            && membership.classification_id
+                !== eventData.classification_id
+        ) {
+
+            registrationNotice(
+                'This event is restricted to '
+                + getEventClassName()
+                + ' racers. Your current '
+                + 'classification is '
+                + classification.name
+                + '.',
+                true
+            );
+
+            return;
+        }
+    }
+
+    const reserveRequired =
+        counts.confirmed
+            >= eventData.registration_limit
+        || counts.reserve > 0;
+
+    if (
+        reserveRequired
+        && counts.reserve
+            >= eventData.reserve_limit
+    ) {
+
+        registrationNotice(
+            'All confirmed and reserve '
+            + 'positions are currently filled.',
+            true
+        );
+
+        return;
+    }
+
+    registrationNotice(
+
+        reserveRequired
+
+            ? 'Confirmed registration is unavailable. '
+                + 'You may register as a reserve rider.'
+
+            : 'You are eligible to register '
+                + 'for this event.'
+    );
+
+    get('register-button').textContent =
+        reserveRequired
+            ? 'Join Reserve Riders'
+            : 'Register for Event';
+
+    get('registration-form').hidden = false;
+}
+
+function createRacerCard(entry) {
+
+    const racer =
+        profiles.get(entry.racer_id);
+
+    const isFounder =
+        entry.racer_id === founderId;
+
+    const card = createElement(
+        'div',
+        'racer-card'
+        + (isFounder ? ' founder' : '')
+    );
+
+    const number = createElement(
+        'div',
+        'racer-number',
+        '#' + entry.race_number
+    );
+
+    const details = createElement(
+        'div',
+        'racer-details'
+    );
+
+    details.append(
+
+        createElement(
+            'div',
+            'racer-name',
+            (isFounder ? '♛ ' : '')
+            + (
+                racer?.username
+                || 'VSHRA Racer'
+            )
+        ),
+
+        createElement(
+            'div',
+            'racer-subtitle',
+            [
+                entry.manufacturer,
+                racer?.team_name
+            ].filter(Boolean).join(' · ')
+        )
+    );
+
+    const status = createElement(
+        'div',
+        'racer-status ' + entry.status,
+        formatStatus(entry.status)
+    );
+
+    card.append(
+        number,
+        details,
+        status
+    );
+
+    return card;
+}
+
+function renderRacerLists() {
+
+    const confirmed =
+        activeRegistrations()
+            .filter(
+                entry =>
+                    entry.registration_type
+                    === 'confirmed'
+            )
+            .sort(
+                (a, b) =>
+                    a.race_number - b.race_number
+            );
+
+    const reserves =
+        activeRegistrations()
+            .filter(
+                entry =>
+                    entry.registration_type
+                    === 'reserve'
+            )
+            .sort(
+                (a, b) =>
+                    a.race_number - b.race_number
+            );
+
+    const confirmedList =
+        get('confirmed-list');
+
+    const reserveList =
+        get('reserve-list');
+
+    confirmedList.replaceChildren();
+
+    reserveList.replaceChildren();
+
+    if (!confirmed.length) {
+
+        confirmedList.appendChild(
+            createElement(
+                'p',
+                'muted',
+                'No confirmed racers.'
+            )
+        );
+    }
+
+    if (!reserves.length) {
+
+        reserveList.appendChild(
+            createElement(
+                'p',
+                'muted',
+                'No reserve riders.'
+            )
+        );
+    }
+
+    confirmed.forEach(entry => {
+
+        confirmedList.appendChild(
+            createRacerCard(entry)
+        );
+    });
+
+    reserves.forEach(entry => {
+
+        reserveList.appendChild(
+            createRacerCard(entry)
+        );
+    });
+}
+
+function renderOfficials() {
+
+    const container =
+        get('officials-list');
+
+    container.replaceChildren();
+
+    for (const role of ['host', 'co_host']) {
+
+        const official = officials.find(
+            item => item.official_role === role
+        );
+
+        const officialProfile = official
+            ? profiles.get(official.user_id)
+            : null;
+
+        addInfo(
+
+            container,
+
+            role === 'host'
+                ? 'Race Host'
+                : 'Race Co-Host',
+
+            officialProfile?.username
+                || (
+                    official
+                        ? 'Assigned Official'
+                        : 'Not Assigned'
+                )
+        );
+    }
+}
+
+function selectSection(section) {
+
+    const sections = [
+        'information',
+        'racers',
+        'reserves',
+        'officials'
+    ];
+
+    if (!sections.includes(section)) {
+        section = 'information';
+    }
+
+    sections.forEach(name => {
+
+        get('section-' + name).hidden =
+            name !== section;
+    });
+
+    document.querySelectorAll('[data-section]')
+        .forEach(button => {
+
+            const active =
+                button.dataset.section === section;
+
+            button.classList.toggle(
+                'active',
+                active
+            );
+
+            button.setAttribute(
+                'aria-pressed',
+                String(active)
+            );
+        });
+}
+
+async function loadProfiles() {
+
+    const ids = [...new Set([
+
+        ...registrations.map(
+            entry => entry.racer_id
+        ),
+
+        ...officials.map(
+            official => official.user_id
+        )
+
+    ])];
+
+    profiles = new Map();
+
+    for (let i = 0; i < ids.length; i += 100) {
+
+        const batch = ids.slice(i, i + 100);
+
+        const rows = requireResult(
+
+            await supabase
+                .from('profiles')
+                .select('id,username,team_name')
+                .in('id', batch)
+
+        ) || [];
+
+        rows.forEach(item => {
+
+            profiles.set(item.id, item);
+        });
+    }
+}
+
+async function loadEvent() {
+
+    if (loading) return;
+
+    loading = true;
+
+    get('refresh-button').disabled = true;
+
+    get('loading').hidden = false;
+
+    get('event-content').hidden = true;
+
+    showError('');
+
+    try {
+
+        if (
+            !eventId
+            || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+                .test(eventId)
+        ) {
+
+            throw new Error(
+                'Invalid or missing event ID.'
+            );
+        }
+
+        const sessionData = requireResult(
+            await supabase.auth.getSession()
+        );
+
+        currentUser =
+            sessionData.session?.user || null;
+
+        if (currentUser) {
+
+            const userResult =
+                await supabase.auth.getUser();
+
+            if (userResult.error) {
+                throw userResult.error;
+            }
+
+            currentUser = userResult.data.user;
+        }
+
+        eventData = requireResult(
+
+            await supabase
+                .from('event_directory')
+                .select('*')
+                .eq('id', eventId)
+                .maybeSingle()
+        );
+
+        if (!eventData) {
+
+            throw new Error(
+                'This event could not be found '
+                + 'or is not publicly available.'
+            );
+        }
+
+        currentSeries = requireResult(
+
+            await supabase
+                .from('series')
+                .select('id,name,status')
+                .eq('id', eventData.series_id)
+                .eq('status', 'approved')
+                .maybeSingle()
+        );
+
+        if (!currentSeries) {
+
+            throw new Error(
+                'This racing series is unavailable.'
+            );
+        }
+
+        const [
+            settingsResult,
+            founderResult,
+            registrationRows,
+            officialRows
+        ] = await Promise.all([
+
+            supabase
+                .from('series_classification_settings')
+                .select('*')
+                .eq('series_id', eventData.series_id)
+                .maybeSingle(),
+
+            supabase
+                .from('founder')
+                .select('user_id')
+                .maybeSingle(),
+
+            fetchAll(() =>
+
+                supabase
+                    .from('event_registrations')
+                    .select('*')
+                    .eq('event_id', eventId)
+                    .in('status', [
+                        'registered',
+                        'checked_in'
+                    ])
+                    .order('id')
+            ),
+
+            fetchAll(() =>
+
+                supabase
+                    .from('race_event_officials')
+                    .select('user_id,official_role')
+                    .eq('event_id', eventId)
+                    .order('user_id')
+            )
+        ]);
+
+        classificationSettings =
+            requireResult(settingsResult);
+
+        founderId =
+            requireResult(founderResult)?.user_id
+            || null;
+
+        registrations = registrationRows;
+
+        officials = officialRows;
+
+        profile = null;
+
+        membership = null;
+
+        classification = null;
+
+        myEntry = null;
+
+        eventClassification = null;
+
+        if (eventData.classification_id) {
+
+            eventClassification = requireResult(
+
+                await supabase
+                    .from('series_classifications')
+                    .select('id,name,active')
+                    .eq(
+                        'id',
+                        eventData.classification_id
+                    )
+                    .maybeSingle()
+            );
+        }
+
+        if (currentUser) {
+
+            const [
+                profileResult,
+                membershipResult,
+                entryResult
+            ] = await Promise.all([
+
+                supabase
+                    .from('profiles')
+                    .select('id,username,manufacturer')
+                    .eq('id', currentUser.id)
+                    .maybeSingle(),
+
+                supabase
+                    .from('series_memberships')
+                    .select('*')
+                    .eq('racer_id', currentUser.id)
+                    .eq(
+                        'series_id',
+                        eventData.series_id
+                    )
+                    .maybeSingle(),
+
+                supabase
+                    .from('event_registrations')
+                    .select('*')
+                    .eq('event_id', eventId)
+                    .eq('racer_id', currentUser.id)
+                    .maybeSingle()
+            ]);
+
+            profile = requireResult(profileResult);
+
+            membership =
+                requireResult(membershipResult);
+
+            myEntry = requireResult(entryResult);
+
+            if (membership?.classification_id) {
+
+                classification = requireResult(
+
+                    await supabase
+                        .from('series_classifications')
+                        .select('id,name,active')
+                        .eq(
+                            'id',
+                            membership.classification_id
+                        )
+                        .maybeSingle()
+                );
+            }
+        }
+
+        await loadProfiles();
+
+        renderOverview();
+
+        renderInformation();
+
+        renderRegistration();
+
+        renderRacerLists();
+
+        renderOfficials();
+
+        get('event-content').hidden = false;
+
+    } catch (error) {
+
+        eventData = null;
+
+        showError(
+            error.message
+            || 'Unable to load this event.'
+        );
+
+    } finally {
+
+        loading = false;
+
+        get('loading').hidden = true;
+
+        get('refresh-button').disabled = false;
+    }
+}
+
+function setProcessing(value) {
+
+    processing = value;
+
+    [
+        'register-button',
+        'checkin-button',
+        'withdraw-button',
+        'refresh-button'
+    ].forEach(id => {
+
+        get(id).disabled = value;
+    });
+}
+
+async function performAction(
+    functionName,
+    argumentsObject,
+    successMessage
+) {
+
+    if (processing || loading) return;
+
+    setProcessing(true);
+
+    showError('');
+
+    showSuccess('');
+
+    try {
+
+        const result = requireResult(
+
+            await supabase.rpc(
+                functionName,
+                argumentsObject
+            )
+        );
+
+        setProcessing(false);
+
+        await loadEvent();
+
+        showSuccess(
+
+            typeof successMessage === 'function'
+
+                ? successMessage(result)
+
+                : successMessage
+        );
+
+    } catch (error) {
+
+        showError(
+            error.message
+            || 'Unable to complete this action.'
+        );
+
+    } finally {
+
+        setProcessing(false);
+    }
+}
+
+get('registration-form')
+    .addEventListener('submit', async event => {
+
+        event.preventDefault();
+
+        if (processing || loading) return;
+
+        const manufacturer =
+            get('manufacturer').value;
+
+        if (![
+            'Ski-Doo',
+            'Polaris',
+            'Arctic Cat',
+            'Lynx'
+        ].includes(manufacturer)) {
+
+            showError(
+                'Select a valid manufacturer.'
+            );
+
+            return;
+        }
+
+        if (
+            !get('registration-agreement').checked
+        ) {
+
+            showError(
+                'You must accept the event rules.'
+            );
+
+            return;
+        }
+
+        const confirmed = window.confirm(
+
+            'Register for '
+            + eventData.name
+            + ' using '
+            + manufacturer
+            + '? Your confirmed or reserve position '
+            + 'will be determined by availability.'
+        );
+
+        if (!confirmed) return;
+
+        await performAction(
+
+            'register_for_event',
+
+            {
+                p_event_id: eventId,
+                p_manufacturer: manufacturer
+            },
+
+            () => myEntry?.registration_type
+                === 'reserve'
+
+                    ? 'Successfully registered '
+                        + 'as a reserve rider.'
+
+                    : 'Event registration submitted '
+                        + 'successfully.'
+        );
+    });
+
+get('checkin-button')
+    .addEventListener('click', async () => {
+
+        if (
+            processing
+            || loading
+            || !myEntry
+        ) return;
+
+        const reserve =
+            myEntry.registration_type === 'reserve';
+
+        const confirmed = window.confirm(
+
+            reserve
+
+                ? 'Claim an available confirmed '
+                    + 'position and check in?'
+
+                : 'Confirm your event check-in?'
+        );
+
+        if (!confirmed) return;
+
+        await performAction(
+
+            'check_in_for_event',
+
+            {
+                p_event_id: eventId
+            },
+
+            result => {
+
+                if (result === 'reserve_promoted') {
+
+                    return 'Position claimed! '
+                        + 'You are now a confirmed '
+                        + 'and checked-in racer.';
+                }
+
+                return 'You are checked in '
+                    + 'for this event.';
+            }
+        );
+    });
+
+get('withdraw-button')
+    .addEventListener('click', async () => {
+
+        if (processing || loading) return;
+
+        const confirmed = window.confirm(
+
+            'Withdraw from this event? '
+            + 'Your position will be released. '
+            + 'Re-registration is not currently '
+            + 'available after withdrawal.'
+        );
+
+        if (!confirmed) return;
+
+        await performAction(
+
+            'withdraw_from_event',
+
+            {
+                p_event_id: eventId
+            },
+
+            'Your event entry has been withdrawn.'
+        );
+    });
+
+document.querySelectorAll('[data-section]')
+    .forEach(button => {
+
+        button.addEventListener('click', () => {
+
+            selectSection(
+                button.dataset.section
+            );
+        });
+    });
+
+get('refresh-button')
+    .addEventListener('click', loadEvent);
+
+supabase.auth.onAuthStateChange(
+
+    (event, session) => {
+
+        if (
+            event === 'SIGNED_IN'
+            || event === 'SIGNED_OUT'
+        ) {
+
+            const nextUserId =
+                session?.user?.id || null;
+
+            if (
+                nextUserId
+                !== (currentUser?.id || null)
+            ) {
+
+                setTimeout(loadEvent, 0);
+            }
+        }
+    }
+);
+
+selectSection('information');
+
+loadEvent().then(() => {
+
+    if (
+        params.get('action') === 'register'
+        && eventData
+    ) {
+
+        get('registration-panel')
+            .scrollIntoView({
+                behavior: 'smooth'
+            });
+    }
+});
+
+setInterval(() => {
+
+    if (
+        eventData
+        && !loading
+        && !processing
+    ) {
+
+        renderCountdown();
+    }
+
+}, 1000);
+
+setInterval(() => {
+
+    if (
+        eventData
+        && !loading
+        && !processing
+        && !document.hidden
+    ) {
+
+        renderOverview();
+
+        renderRegistration();
+    }
+
+}, 5000);
+
+</script>
+
+</body>
+</html>
