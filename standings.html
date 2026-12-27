@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Championship Standings | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --background: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: white;
+    color-scheme: dark;
+    font-family: Arial, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.standings-container {
+    max-width: 1500px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.standings-container h1 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-style: italic;
+    margin-bottom: 10px;
+}
+
+.page-description {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.standings-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--yellow);
+    padding: 22px;
+    border-radius: 4px;
+    margin-bottom: 25px;
+}
+
+.standings-panel h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.filter-field label {
+    display: block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.filter-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #111111;
+    border: 1px solid #555555;
+    color: white;
+    padding: 13px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.filter-field select:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.filter-field select:disabled {
+    opacity: 0.4;
+}
+
+.championship-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.championship-header h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.championship-description {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.official-badge {
+    display: inline-block;
+    background: #17250D;
+    border: 1px solid #447744;
+    color: #80D890;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-radius: 4px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.summary-card {
+    background: #151515;
+    border: 1px solid var(--border);
+    padding: 25px 12px;
+    text-align: center;
+}
+
+.summary-value {
+    color: var(--yellow);
+    font-size: 25px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.summary-label {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.section-heading {
+    color: white;
+    text-transform: uppercase;
+    font-style: italic;
+    font-size: 21px;
+    border-left: 5px solid var(--yellow);
+    padding-left: 12px;
+    margin: 30px 0 16px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.standings-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.standings-table th {
+    background: #111111;
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 12px;
+    text-align: left;
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+.standings-table td {
+    padding: 15px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.standings-table tr:hover {
+    background: #252525;
+}
+
+.leader-row {
+    background: #242A16;
+    border-left: 4px solid var(--yellow);
+}
+
+.position {
+    font-size: 18px !important;
+    font-weight: bold;
+}
+
+.rider-name {
+    font-weight: bold;
+}
+
+.points {
+    color: var(--yellow);
+    font-size: 19px !important;
+    font-weight: bold;
+}
+
+.notice {
+    padding: 18px;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    background: #222222;
+    color: #DDDDDD;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.notice-error {
+    background: #301515;
+    border-color: #A33A3A;
+    color: #FFAAAA;
+}
+
+.empty-state {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--yellow);
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-state h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+}
+
+.empty-state p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.standings-button {
+    display: inline-block;
+    padding: 13px 20px;
+    background: var(--yellow);
+    color: #111111;
+    border: 1px solid var(--yellow);
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: bold;
+    font-family: inherit;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.standings-button.secondary {
+    background: transparent;
+    color: var(--yellow);
+}
+
+.standings-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+@media (max-width: 700px) {
+
+    .standings-container {
+        padding: 0 12px;
+        margin-top: 20px;
+    }
+
+    .standings-container h1 {
+        font-size: 24px;
+    }
+
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .standings-panel {
+        padding: 15px;
+    }
+
+    .summary-grid {
+        gap: 6px;
+    }
+
+    .summary-card {
+        padding: 18px 6px;
+    }
+
+    .summary-value {
+        font-size: 18px;
+    }
+
+    .summary-label {
+        font-size: 10px;
+    }
+
+    .championship-header h2 {
+        font-size: 20px;
+    }
+
+    .standings-table td,
+    .standings-table th {
+        padding: 12px 10px;
+        font-size: 12px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="header-inner">
+
+        <div>
+
+            <div class="brand">VSHRA</div>
+
+            <div class="subtitle">
+                Virtual Snowmobile Hillclimb Racing Association
+            </div>
+
+        </div>
+
+        <div class="header-actions">
+
+            <a class="button secondary" href="login.html">
+                Racer Login
+            </a>
+
+        </div>
+
+    </div>
+
+    <nav>
+
+        <a href="index.html">Home</a>
+
+        <a href="schedule.html">Schedule</a>
+
+        <a href="registration.html">Racer Registration</a>
+
+        <a href="classifications.html">Classes</a>
+
+        <a href="racers.html">Racers</a>
+
+        <a href="results.html">Results</a>
+
+        <a href="standings.html"
+           class="active"
+           aria-current="page">
+
+            Standings
+
+        </a>
+
+        <a href="rulebook.html">Rulebook</a>
+
+    </nav>
+
+</header>
+
+<main class="standings-container">
+
+    <h1>Championship Standings</h1>
+
+    <p class="page-description">
+        Follow the official championship points battle across
+        racing series, seasons and classifications.
+    </p>
+
+    <div id="message" class="notice" role="status">
+
+        Loading championship standings...
+
+    </div>
+
+    <section class="standings-panel" id="filters-panel" hidden>
+
+        <h2>Select Championship</h2>
+
+        <div class="filters-grid">
+
+            <div class="filter-field">
+
+                <label for="series-filter">
+                    Racing Series
+                </label>
+
+                <select id="series-filter"></select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="season-filter">
+                    Championship Season
+                </label>
+
+                <select id="season-filter"></select>
+
+            </div>
+
+            <div class="filter-field">
+
+                <label for="classification-filter">
+                    Racing Classification
+                </label>
+
+                <select id="classification-filter"></select>
+
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button class="standings-button secondary"
+                    id="refresh-button">
+
+                Refresh Standings
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="empty-state" id="empty-state" hidden>
+
+        <h2>No Championship Standings Yet</h2>
+
+        <p>
+            Championship standings will appear automatically
+            once official championship results are finalized.
+        </p>
+
+        <a class="standings-button" href="results.html">
+            View Race Results
+        </a>
+
+    </section>
+
+    <div id="standings-content" hidden>
+
+        <section class="standings-panel">
+
+            <div class="championship-header">
+
+                <div>
+
+                    <h2 id="championship-title"></h2>
+
+                    <div class="championship-description"
+                         id="championship-description">
+                    </div>
+
+                </div>
+
+                <span class="official-badge">
+                    Official Standings
+                </span>
+
+            </div>
+
+            <div class="summary-grid">
+
+                <div class="summary-card">
+
+                    <div class="summary-value" id="points-leader">
+                        —
+                    </div>
+
+                    <div class="summary-label">
+                        Championship Leader
+                    </div>
+
+                </div>
+
+                <div class="summary-card">
+
+                    <div class="summary-value" id="leading-points">
+                        —
+                    </div>
+
+                    <div class="summary-label">
+                        Leading Points
+                    </div>
+
+                </div>
+
+                <div class="summary-card">
+
+                    <div class="summary-value" id="ranked-riders">
+                        —
+                    </div>
+
+                    <div class="summary-label">
+                        Ranked Riders
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <h2 class="section-heading">
+
+            Championship Rankings
+
+        </h2>
+
+        <section class="standings-panel">
+
+            <div class="table-wrapper">
+
+                <table class="standings-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Position</th>
+                            <th>Number</th>
+                            <th>Rider</th>
+                            <th>Points</th>
+                            <th>Events</th>
+                            <th>Finals</th>
+                            <th>Wins</th>
+                            <th>Podiums</th>
+                            <th>Best Finish</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="standings-table-body"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="notice" id="empty-ranking" hidden>
+
+                No riders are currently ranked in this championship.
+
+            </div>
+
+            <p class="help-text">
+
+                Championship points are awarded only from official
+                finals results. Riders with equal championship points
+                share their official championship position until an
+                applicable championship tie-breaking rule is established.
+
+            </p>
+
+        </section>
+
+        <div class="actions">
+
+            <a href="results.html" class="standings-button">
+
+                Official Race Results
+
+            </a>
+
+            <a href="schedule.html"
+               class="standings-button secondary">
+
+                Race Schedule
+
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+
+    <p>
+
+        VSHRA | Virtual Snowmobile Hillclimb Racing Association
+
+    </p>
+
+    <p>
+
+        Independent virtual racing organization.
+        Not officially affiliated with Sledders.
+
+    </p>
+
+</footer>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+let filters = [];
+
+let requestVersion = 0;
+
+let loadingFilters = false;
+
+const parameters = new URLSearchParams(
+    window.location.search
+);
+
+const requestedSeries = parameters.get('series');
+
+const requestedSeason = parameters.get('season');
+
+const requestedClass = parameters.get('class');
+
+
+// ============================================================
+// GENERAL HELPERS
+// ============================================================
+
+function setText(id, value) {
+
+    const node = get(id);
+
+    if (node) {
+
+        node.textContent = value ?? '—';
+    }
+}
+
+function showMessage(message, error = false) {
+
+    const box = get('message');
+
+    box.textContent = message;
+
+    box.className = error
+
+        ? 'notice notice-error'
+
+        : 'notice';
+
+    box.hidden = false;
+}
+
+function hideMessage() {
+
+    get('message').hidden = true;
+}
+
+function raceNumber(value) {
+
+    return value == null
+
+        ? '—'
+
+        : '#' + value;
+}
+
+function numberValue(value) {
+
+    if (value == null || value === '') return 0;
+
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed)
+
+        ? parsed
+
+        : 0;
+}
+
+function positionValue(value) {
+
+    if (value == null || value === '') {
+
+        return Number.MAX_SAFE_INTEGER;
+    }
+
+    const parsed = Number(value);
+
+    return Number.isFinite(parsed)
+
+        ? parsed
+
+        : Number.MAX_SAFE_INTEGER;
+}
+
+function appendCell(row, value, className = '') {
+
+    const cell = document.createElement('td');
+
+    cell.textContent = value ?? '—';
+
+    if (className) {
+
+        cell.className = className;
+    }
+
+    row.appendChild(cell);
+}
+
+function option(value, label) {
+
+    const item = document.createElement('option');
+
+    item.value = String(value);
+
+    item.textContent = label;
+
+    return item;
+}
+
+function setOptions(select, items, preferredValue = null) {
+
+    const previous =
+
+        preferredValue != null
+
+            ? String(preferredValue)
+
+            : select.value;
+
+    select.replaceChildren();
+
+    for (const item of items) {
+
+        select.appendChild(
+
+            option(
+                item.value,
+                item.label
+            )
+        );
+    }
+
+    if (items.length === 0) {
+
+        select.appendChild(
+
+            option('', 'Not Available')
+        );
+
+        select.disabled = true;
+
+        return;
+    }
+
+    select.disabled = false;
+
+    const preferredExists = items.some(
+
+        item => String(item.value) === previous
+
+    );
+
+    select.value = preferredExists
+
+        ? previous
+
+        : String(items[0].value);
+}
+
+
+// ============================================================
+// CHAMPIONSHIP FILTERS
+// ============================================================
+
+function getSeries() {
+
+    const map = new Map();
+
+    for (const filter of filters) {
+
+        map.set(
+
+            filter.series_id,
+
+            filter.series_name
+        );
+    }
+
+    return [...map.entries()]
+
+        .map(([value, label]) => ({
+            value,
+            label
+        }))
+
+        .sort((a, b) =>
+            a.label.localeCompare(b.label)
+        );
+}
+
+function getSeasons() {
+
+    const seriesId = get('series-filter').value;
+
+    const values = new Set(
+
+        filters
+
+            .filter(filter =>
+                filter.series_id === seriesId
+            )
+
+            .map(filter =>
+                Number(filter.season)
+            )
+    );
+
+    return [...values]
+
+        .sort((a, b) => b - a)
+
+        .map(season => ({
+
+            value: String(season),
+
+            label: String(season)
+
+        }));
+}
+
+function getClassifications() {
+
+    const seriesId = get('series-filter').value;
+
+    const season = get('season-filter').value;
+
+    const map = new Map();
+
+    for (const filter of filters) {
+
+        if (filter.series_id !== seriesId) {
+
+            continue;
+        }
+
+        if (String(filter.season) !== season) {
+
+            continue;
+        }
+
+        map.set(
+
+            filter.classification_id,
+
+            filter.classification_name
+        );
+    }
+
+    return [...map.entries()]
+
+        .map(([value, label]) => ({
+            value,
+            label
+        }))
+
+        .sort((a, b) =>
+            a.label.localeCompare(b.label)
+        );
+}
+
+function updateSeasons(preferred = null) {
+
+    setOptions(
+
+        get('season-filter'),
+
+        getSeasons(),
+
+        preferred
+    );
+}
+
+function updateClassifications(preferred = null) {
+
+    setOptions(
+
+        get('classification-filter'),
+
+        getClassifications(),
+
+        preferred
+    );
+}
+
+function getSelectedChampionship() {
+
+    const seriesId = get('series-filter').value;
+
+    const season = get('season-filter').value;
+
+    const classId = get('classification-filter').value;
+
+    return filters.find(filter =>
+
+        filter.series_id === seriesId
+
+        && String(filter.season) === season
+
+        && filter.classification_id === classId
+
+    ) || null;
+}
+
+
+// ============================================================
+// RENDER STANDINGS
+// ============================================================
+
+function renderStandings(championship, standings) {
+
+    const sorted = [...standings].sort((a, b) =>
+
+        positionValue(a.champ_position)
+
+        - positionValue(b.champ_position)
+    );
+
+    setText(
+
+        'championship-title',
+
+        championship.classification_name
+
+        + ' Championship'
+    );
+
+    setText(
+
+        'championship-description',
+
+        championship.series_name
+
+        + ' · Season '
+
+        + championship.season
+    );
+
+    const leaders = sorted.filter(
+
+        rider => Number(rider.champ_position) === 1
+
+    );
+
+    if (leaders.length === 1) {
+
+        setText(
+
+            'points-leader',
+
+            raceNumber(leaders[0].race_number)
+
+            + ' '
+
+            + leaders[0].rider_name
+        );
+
+    } else if (leaders.length > 1) {
+
+        setText(
+
+            'points-leader',
+
+            leaders.length + ' Joint Leaders'
+        );
+
+    } else {
+
+        setText('points-leader', '—');
+    }
+
+    setText(
+
+        'leading-points',
+
+        leaders.length > 0
+
+            ? numberValue(leaders[0].total_points)
+
+            : '—'
+    );
+
+    setText(
+
+        'ranked-riders',
+
+        sorted.length
+    );
+
+    const body = get('standings-table-body');
+
+    body.replaceChildren();
+
+    const positionCounts = new Map();
+
+    for (const rider of sorted) {
+
+        if (rider.champ_position == null) {
+
+            continue;
+        }
+
+        const position = String(rider.champ_position);
+
+        positionCounts.set(
+
+            position,
+
+            (positionCounts.get(position) || 0) + 1
+        );
+    }
+
+    for (const rider of sorted) {
+
+        const row = document.createElement('tr');
+
+        const position = rider.champ_position;
+
+        const tied = position != null
+
+            && positionCounts.get(String(position)) > 1;
+
+        if (Number(position) === 1) {
+
+            row.className = 'leader-row';
+        }
+
+        appendCell(
+
+            row,
+
+            position == null
+
+                ? '—'
+
+                : String(position) + (tied ? ' =' : ''),
+
+            'position'
+        );
+
+        appendCell(
+
+            row,
+
+            raceNumber(rider.race_number)
+        );
+
+        appendCell(
+
+            row,
+
+            rider.rider_name || 'Unknown Rider',
+
+            'rider-name'
+        );
+
+        appendCell(
+
+            row,
+
+            numberValue(rider.total_points),
+
+            'points'
+        );
+
+        appendCell(
+
+            row,
+
+            numberValue(rider.events_attended)
+        );
+
+        appendCell(
+
+            row,
+
+            numberValue(rider.finals_appearances)
+        );
+
+        appendCell(
+
+            row,
+
+            numberValue(rider.wins)
+        );
+
+        appendCell(
+
+            row,
+
+            numberValue(rider.podiums)
+        );
+
+        appendCell(
+
+            row,
+
+            rider.best_finish ?? '—'
+        );
+
+        body.appendChild(row);
+    }
+
+    get('empty-ranking').hidden = sorted.length > 0;
+
+    get('empty-state').hidden = true;
+
+    get('standings-content').hidden = false;
+}
+
+
+// ============================================================
+// LOAD CHAMPIONSHIP STANDINGS
+// ============================================================
+
+async function loadStandings() {
+
+    const currentRequest = ++requestVersion;
+
+    const championship = getSelectedChampionship();
+
+    get('standings-content').hidden = true;
+
+    if (!championship) {
+
+        hideMessage();
+
+        get('empty-state').hidden = false;
+
+        return;
+    }
+
+    get('empty-state').hidden = true;
+
+    showMessage('Loading championship standings...');
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            'get_championship_standings',
+
+            {
+
+                p_series_id:
+                    championship.series_id,
+
+                p_season:
+                    Number(championship.season),
+
+                p_classification_id:
+                    championship.classification_id
+
+            }
+        );
+
+        if (currentRequest !== requestVersion) {
+
+            return;
+        }
+
+        if (error) throw error;
+
+        const standings = Array.isArray(data)
+
+            ? data
+
+            : [];
+
+        renderStandings(
+            championship,
+            standings
+        );
+
+        hideMessage();
+
+        const url = new URL(window.location.href);
+
+        url.searchParams.set(
+
+            'series',
+
+            championship.series_id
+        );
+
+        url.searchParams.set(
+
+            'season',
+
+            championship.season
+        );
+
+        url.searchParams.set(
+
+            'class',
+
+            championship.classification_id
+        );
+
+        window.history.replaceState(
+
+            {},
+
+            '',
+
+            url
+        );
+
+    } catch (error) {
+
+        if (currentRequest !== requestVersion) {
+
+            return;
+        }
+
+        showMessage(
+
+            error.message
+
+            || 'Unable to retrieve championship standings.',
+
+            true
+        );
+    }
+}
+
+
+// ============================================================
+// LOAD AVAILABLE SERIES, SEASONS AND CLASSIFICATIONS
+// ============================================================
+
+async function loadFilters(initial = false) {
+
+    if (loadingFilters) return;
+
+    loadingFilters = true;
+
+    requestVersion++;
+
+    const seriesSelect = get('series-filter');
+
+    const seasonSelect = get('season-filter');
+
+    const classSelect = get('classification-filter');
+
+    const previousSeries = seriesSelect.value;
+
+    const previousSeason = seasonSelect.value;
+
+    const previousClass = classSelect.value;
+
+    seriesSelect.disabled = true;
+
+    seasonSelect.disabled = true;
+
+    classSelect.disabled = true;
+
+    get('refresh-button').disabled = true;
+
+    get('refresh-button').textContent = 'Refreshing...';
+
+    get('standings-content').hidden = true;
+
+    get('empty-state').hidden = true;
+
+    showMessage(
+        'Loading available championships...'
+    );
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            'get_championship_standings_filters'
+        );
+
+        if (error) throw error;
+
+        filters = Array.isArray(data)
+
+            ? data
+
+            : [];
+
+        get('filters-panel').hidden = false;
+
+        const series = getSeries();
+
+        const officialSeries = series.find(
+
+            item => String(item.label)
+                .trim()
+                .toLowerCase() === 'official vshra'
+
+        );
+
+        const preferredSeries = initial
+
+            ? requestedSeries || officialSeries?.value || null
+
+            : previousSeries;
+
+        setOptions(
+
+            seriesSelect,
+
+            series,
+
+            preferredSeries
+        );
+
+        updateSeasons(
+
+            initial
+
+                ? requestedSeason
+
+                : previousSeason
+        );
+
+        updateClassifications(
+
+            initial
+
+                ? requestedClass
+
+                : previousClass
+        );
+
+        if (filters.length === 0) {
+
+            get('empty-state').hidden = false;
+
+            hideMessage();
+
+            return;
+        }
+
+        await loadStandings();
+
+    } catch (error) {
+
+        get('filters-panel').hidden = false;
+
+        showMessage(
+
+            error.message
+
+            || 'Unable to load available championships.',
+
+            true
+        );
+
+    } finally {
+
+        loadingFilters = false;
+
+        get('refresh-button').disabled = false;
+
+        get('refresh-button').textContent = 'Refresh Standings';
+
+        // Leave filters disabled if they have no valid options.
+
+        seriesSelect.disabled =
+
+            seriesSelect.options.length === 0
+
+            || !seriesSelect.value;
+
+        seasonSelect.disabled =
+
+            seasonSelect.options.length === 0
+
+            || !seasonSelect.value;
+
+        classSelect.disabled =
+
+            classSelect.options.length === 0
+
+            || !classSelect.value;
+    }
+}
+
+
+// ============================================================
+// FILTER EVENTS
+// ============================================================
+
+get('series-filter').addEventListener('change', () => {
+
+    if (loadingFilters) return;
+
+    updateSeasons();
+
+    updateClassifications();
+
+    loadStandings();
+});
+
+get('season-filter').addEventListener('change', () => {
+
+    if (loadingFilters) return;
+
+    updateClassifications();
+
+    loadStandings();
+});
+
+get('classification-filter').addEventListener('change', () => {
+
+    if (loadingFilters) return;
+
+    loadStandings();
+});
+
+get('refresh-button').addEventListener('click', () => {
+
+    loadFilters(false);
+});
+
+
+// Initialize championship standings.
+
+loadFilters(true);
+
+</script>
+
+</body>
+</html>
