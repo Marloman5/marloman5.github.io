@@ -294,7 +294,7 @@
 
                 <p id="highlight-file-note" class="media-note">
                     JPG, PNG, WebP, MP4 or WebM.
-                    Maximum 20 MB per file.
+                    Maximum 50 MB per file.
                 </p>
 
                 <label for="highlight-caption">
@@ -690,7 +690,7 @@
         if (file.size > maxBytes) {
 
             throw new Error(
-                'File is larger than the 20 MB upload limit.'
+                'File is larger than the 50 MB upload limit.'
             );
 
         }
@@ -864,7 +864,7 @@
         $('highlight-cancel').hidden = true;
 
         $('highlight-file-note').textContent =
-            'JPG, PNG, WebP, MP4 or WebM. Maximum 20 MB per file.';
+            'JPG, PNG, WebP, MP4 or WebM. Maximum 50 MB per file.';
 
     }
 
