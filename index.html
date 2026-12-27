@@ -3,30 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>VSHRA | Official Racing Website</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        header nav[hidden] {
+            display: none !important;
+        }
+    </style>
+
 </head>
 
 <body>
 
 <header>
+
     <div class="header-inner">
+
         <div>
+
             <div class="brand">VSHRA</div>
+
             <div class="subtitle">
                 Virtual Snowmobile Hillclimb Racing Association
             </div>
+
         </div>
 
         <div class="header-actions">
+
             <a class="button secondary" href="login.html">
                 Racer Login
             </a>
+
         </div>
+
     </div>
 
-    <nav>
-        <a href="index.html" class="active" aria-current="page">Home</a>
+    <nav hidden>
+        <a href="index.html">Home</a>
         <a href="events.html">Event Central</a>
         <a href="schedule.html">Schedule</a>
         <a href="registration.html">Racer Registration</a>
@@ -37,6 +54,7 @@
         <a href="rulebook.html">Rulebook</a>
         <a href="login.html">Login</a>
     </nav>
+
 </header>
 
 <section class="hero">
@@ -50,14 +68,6 @@
     <p>
         The home of competitive virtual snowmobile hillclimb racing.
     </p>
-
-    <a class="button" href="registration.html">
-        Become a Racer
-    </a>
-
-    <a class="button secondary" href="events.html">
-        Event Central
-    </a>
 
 </section>
 
@@ -96,9 +106,10 @@
                 <h3>Event Central</h3>
 
                 <p>
-                    Browse upcoming Rider Classification Events
-                    and championship competitions, view event
-                    details and register to compete.
+                    Browse upcoming Rider Classification Events,
+                    championship competitions and official
+                    race information. Register for events
+                    and manage your participation.
                 </p>
 
                 <a class="button" href="events.html">
@@ -116,7 +127,8 @@
                     <h3>Racer Registration</h3>
 
                     <p>
-                        Register as a VSHRA competitor.
+                        Create your racer profile and
+                        select your official competition number.
                     </p>
 
                     <a class="button" href="registration.html">
@@ -127,10 +139,11 @@
 
                 <div class="card">
 
-                    <h3>Classes</h3>
+                    <h3>Racing Classes</h3>
 
                     <p>
-                        Explore official racing classifications.
+                        Explore official VSHRA racing
+                        classifications and requirements.
                     </p>
 
                     <a class="button" href="classifications.html">
@@ -141,28 +154,30 @@
 
                 <div class="card">
 
-                    <h3>Results</h3>
+                    <h3>Racer Directory</h3>
 
                     <p>
-                        View official competition results.
+                        Browse registered competitors
+                        and their racer profiles.
                     </p>
 
-                    <a class="button" href="results.html">
-                        Results
+                    <a class="button" href="racers.html">
+                        View Racers
                     </a>
 
                 </div>
 
                 <div class="card">
 
-                    <h3>Standings</h3>
+                    <h3>Race Results</h3>
 
                     <p>
-                        Follow the championship points battle.
+                        View official competition
+                        results and race performances.
                     </p>
 
-                    <a class="button" href="standings.html">
-                        Standings
+                    <a class="button" href="results.html">
+                        View Results
                     </a>
 
                 </div>
@@ -173,6 +188,23 @@
 
         <aside class="sidebar">
 
+            <h2 class="section-title">Race Schedule</h2>
+
+            <div class="card">
+
+                <h3>Season Calendar</h3>
+
+                <p>
+                    View the official VSHRA
+                    competition schedule.
+                </p>
+
+                <a class="button secondary" href="schedule.html">
+                    View Schedule
+                </a>
+
+            </div>
+
             <h2 class="section-title">Championship</h2>
 
             <div class="card">
@@ -180,29 +212,12 @@
                 <h3>Season Standings</h3>
 
                 <p>
-                    The championship has not started.
+                    Follow the championship points
+                    battle throughout the racing season.
                 </p>
 
                 <a class="button secondary" href="standings.html">
-                    Full Standings
-                </a>
-
-            </div>
-
-            <h2 class="section-title">Racer Information</h2>
-
-            <div class="card">
-
-                <h3>Get Involved</h3>
-
-                <p>
-                    Create your racer profile, select your
-                    competition number and prepare for
-                    the upcoming season.
-                </p>
-
-                <a class="button" href="registration.html">
-                    Become a Racer
+                    View Standings
                 </a>
 
             </div>
@@ -210,6 +225,8 @@
             <h2 class="section-title">Official Rules</h2>
 
             <div class="card">
+
+                <h3>VSHRA Rulebook</h3>
 
                 <p>
                     Review competition regulations,
