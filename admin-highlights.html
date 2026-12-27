@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homepage Media | VSHRA Administration</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .media-admin {
+            max-width: 1250px;
+            margin: 24px auto;
+            padding: 0 16px 30px;
+            color: #EEE;
+        }
+
+        .media-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #D4FF00;
+            padding: 16px 0;
+            margin-bottom: 22px;
+        }
+
+        .media-header h1 {
+            margin: 0;
+            color: #D4FF00;
+            font-size: clamp(24px, 4vw, 34px);
+            font-style: italic;
+        }
+
+        .media-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #444;
+            margin: 16px 0;
+        }
+
+        .media-tabs button {
+            flex: 1;
+            padding: 14px 10px;
+        }
+
+        .media-admin button,
+        .media-admin .media-link {
+            background: #D4FF00;
+            color: #111;
+            border: 1px solid #D4FF00;
+            border-radius: 3px;
+            padding: 10px 14px;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .media-admin button.secondary,
+        .media-admin .media-link.secondary {
+            background: #151515;
+            color: #D4FF00;
+        }
+
+        .media-admin button.danger {
+            background: #151515;
+            color: #FF7979;
+            border-color: #B84C4C;
+        }
+
+        .media-admin button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: minmax(265px, 1fr) minmax(0, 1.5fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .media-panel,
+        .media-item {
+            background: #191919;
+            border: 1px solid #393939;
+            border-top: 3px solid #D4FF00;
+            padding: 20px;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .media-panel h2 {
+            color: #D4FF00;
+            margin: 0 0 14px;
+            font-size: 19px;
+            text-transform: uppercase;
+        }
+
+        .media-panel label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 15px 0 6px;
+        }
+
+        .media-panel input:not([type=checkbox]),
+        .media-panel select,
+        .media-panel textarea {
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            padding: 11px;
+            background: #111;
+            border: 1px solid #555;
+            color: #FFF;
+            font: inherit;
+            border-radius: 3px;
+        }
+
+        .media-panel input[type=file] {
+            padding: 10px;
+        }
+
+        .media-panel textarea {
+            resize: vertical;
+        }
+
+        .media-panel .check-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: normal;
+            margin: 16px 0;
+        }
+
+        .media-panel .check-label input {
+            width: auto;
+        }
+
+        .media-note {
+            color: #BCBCBC;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .media-status {
+            background: #202020;
+            border-left: 3px solid #D4FF00;
+            padding: 12px 14px;
+            margin: 14px 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .media-status.error {
+            border-color: #FF6666;
+            color: #FF9C9C;
+        }
+
+        .media-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .media-item {
+            padding: 13px;
+            border-top: 1px solid #444;
+        }
+
+        .media-item-title {
+            color: #EEE;
+            margin: 0 0 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .media-item-state {
+            font-size: 12px;
+            color: #D4FF00;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .media-item p {
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .media-preview {
+            background: #080808;
+            border: 1px solid #333;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            margin-bottom: 12px;
+        }
+
+        .media-preview img,
+        .media-preview video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .media-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .media-item .media-actions button {
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+            .media-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .media-admin {
+                padding: 0 12px 24px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<main class="media-admin">
+
+    <header class="media-header">
+
+        <h1>VSHRA Homepage Media</h1>
+
+        <a class="media-link secondary" href="admin.html">
+            Back to Administration
+        </a>
+
+    </header>
+
+    <p id="message" class="media-status" role="status">
+        Verifying Founder access...
+    </p>
+
+    <div id="workspace" hidden>
+
+        <div class="media-tabs"
+             role="group"
+             aria-label="Media manager sections">
+
+            <button id="tab-highlights"
+                    type="button"
+                    aria-pressed="true">
+                Event Highlights
+            </button>
+
+            <button id="tab-awards"
+                    type="button"
+                    class="secondary"
+                    aria-pressed="false">
+                Featured Rider
+            </button>
+
+        </div>
+
+        <!-- EVENT HIGHLIGHTS -->
+
+        <section id="highlights-section" class="media-grid">
+
+            <form id="highlight-form" class="media-panel">
+
+                <h2 id="highlight-form-title">
+                    Add Highlight
+                </h2>
+
+                <label for="highlight-file">
+                    Photo or video
+                </label>
+
+                <input type="file"
+                       id="highlight-file"
+                       accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                       required>
+
+                <p id="highlight-file-note" class="media-note">
+                    JPG, PNG, WebP, MP4 or WebM.
+                    Maximum 20 MB per file.
+                </p>
+
+                <label for="highlight-caption">
+                    Caption (optional)
+                </label>
+
+                <textarea id="highlight-caption"
+                          rows="3"
+                          maxlength="500"></textarea>
+
+                <label for="highlight-alt">
+                    Photo description
+                </label>
+
+                <input type="text"
+                       id="highlight-alt"
+                       maxlength="250"
+                       placeholder="Describe what is visible in the photo">
+
+                <label for="highlight-order">
+                    Display order
+                </label>
+
+                <input type="number"
+                       id="highlight-order"
+                       value="0"
+                       min="0"
+                       max="1000000"
+                       step="1"
+                       required>
+
+                <label class="check-label">
+
+                    <input type="checkbox"
+                           id="highlight-publish">
+
+                    Publish on the homepage
+
+                </label>
+
+                <div class="media-actions">
+
+                    <button id="highlight-save" type="submit">
+                        Save Highlight
+                    </button>
+
+                    <button id="highlight-cancel"
+                            type="button"
+                            class="secondary"
+                            hidden>
+                        Cancel Editing
+                    </button>
+
+                </div>
+
+                <p class="media-note">
+                    Lower display-order numbers appear first.
+                    Unpublished media is hidden from the
+                    homepage, but its direct file URL
+                    remains public.
+                </p>
+
+            </form>
+
+            <section class="media-panel">
+
+                <h2>Highlight Library</h2>
+
+                <div id="highlight-list" class="media-list"></div>
+
+            </section>
+
+        </section>
+
+
+        <!-- FEATURED RIDER -->
+
+        <section id="awards-section" class="media-grid" hidden>
+
+            <form id="award-form" class="media-panel">
+
+                <h2>New Rider Award</h2>
+
+                <label for="award-series">Series</label>
+
+                <select id="award-series" required disabled>
+                    <option value="">Select a series</option>
+                </select>
+
+                <label for="award-rider">
+                    Approved racer
+                </label>
+
+                <select id="award-rider" required disabled>
+                    <option value="">Select a series first</option>
+                </select>
+
+                <label for="award-event">
+                    Associated event (optional)
+                </label>
+
+                <select id="award-event" disabled>
+                    <option value="">No associated event</option>
+                </select>
+
+                <label for="award-title">
+                    Award title
+                </label>
+
+                <input id="award-title"
+                       value="Outstanding Performance Award"
+                       required
+                       maxlength="150">
+
+                <label for="award-reason">
+                    Reason for recognition
+                </label>
+
+                <textarea id="award-reason"
+                          rows="4"
+                          required
+                          maxlength="1000"
+                          placeholder="Describe the rider's outstanding performance"></textarea>
+
+                <label for="award-file">
+                    Rider photo or video (optional)
+                </label>
+
+                <input type="file"
+                       id="award-file"
+                       accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+
+                <label class="check-label">
+
+                    <input type="checkbox"
+                           id="feature-now"
+                           checked>
+
+                    Feature this rider on the homepage now
+
+                </label>
+
+                <button type="submit" id="award-save" disabled>
+                    Save Rider Award
+                </button>
+
+                <p class="media-note">
+                    Selecting a new featured rider replaces
+                    the current homepage feature but retains
+                    the previous award in history.
+                    Awards do not affect points or classification.
+                </p>
+
+                <p class="media-note">
+                    Only approved racers can be featured.
+                    Media is public by its direct URL,
+                    even when not featured.
+                </p>
+
+            </form>
+
+            <section class="media-panel">
+
+                <h2>Rider Award History</h2>
+
+                <div id="award-list" class="media-list"></div>
+
+            </section>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script type="module">
+
+    import { supabase } from './supabase.js';
+
+    const $ = id => document.getElementById(id);
+
+    const bucket = supabase.storage.from(
+        'vshra-highlights'
+    );
+
+    const maxBytes = 20 * 1024 * 1024;
+
+    const formats = {
+
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        png: 'image/png',
+        webp: 'image/webp',
+        mp4: 'video/mp4',
+        webm: 'video/webm'
+
+    };
+
+    let isFounder = false;
+    let busy = false;
+    let editingHighlight = null;
+
+    let riders = new Map();
+    let rosterLoaded = false;
+    let seriesRequest = 0;
+
+
+    // GENERAL UTILITIES
+
+    function message(text, error = false) {
+
+        const node = $('message');
+
+        node.textContent = text;
+        node.classList.toggle('error', error);
+        node.hidden = !text;
+
+    }
+
+    function must(result) {
+
+        if (result.error) throw result.error;
+
+        return result.data;
+
+    }
+
+    function make(tag, text, className) {
+
+        const node = document.createElement(tag);
+
+        if (text != null) node.textContent = text;
+        if (className) node.className = className;
+
+        return node;
+
+    }
+
+    function syncState() {
+
+        $('highlight-save').disabled = busy;
+
+        $('award-series').disabled =
+            busy || !rosterLoaded;
+
+        $('award-rider').disabled =
+            busy || !riders.size;
+
+        $('award-event').disabled =
+            busy || !rosterLoaded || !$('award-series').value;
+
+        $('award-save').disabled =
+            busy ||
+            !$('award-series').value ||
+            !riders.has($('award-rider').value);
+
+        for (const button of document.querySelectorAll('[data-operation]')) {
+
+            button.disabled = busy;
+
+        }
+
+    }
+
+    async function operation(label, action) {
+
+        if (!isFounder || busy) return;
+
+        busy = true;
+
+        syncState();
+
+        message(label);
+
+        try {
+
+            if (must(await supabase.rpc('is_founder')) !== true) {
+
+                throw new Error(
+                    'Founder authorization is required.'
+                );
+
+            }
+
+            await action();
+
+        } catch (error) {
+
+            message(
+                error.message || 'Unable to complete the operation.',
+                true
+            );
+
+        } finally {
+
+            busy = false;
+            syncState();
+
+        }
+
+    }
+
+    function actionButton(
+        label,
+        callback,
+        className = 'secondary'
+    ) {
+
+        const button = make('button', label, className);
+
+        button.type = 'button';
+        button.dataset.operation = 'true';
+
+        button.addEventListener('click', callback);
+
+        return button;
+
+    }
+
+    function addOption(select, value, text) {
+
+        const option = make('option', text);
+
+        option.value = value;
+
+        select.appendChild(option);
+
+    }
+
+
+    // MEDIA MANAGER TABS
+
+    function switchTab(tab) {
+
+        const highlights = tab === 'highlights';
+
+        $('highlights-section').hidden = !highlights;
+        $('awards-section').hidden = highlights;
+
+        $('tab-highlights').classList.toggle(
+            'secondary',
+            !highlights
+        );
+
+        $('tab-awards').classList.toggle(
+            'secondary',
+            highlights
+        );
+
+        $('tab-highlights').setAttribute(
+            'aria-pressed',
+            String(highlights)
+        );
+
+        $('tab-awards').setAttribute(
+            'aria-pressed',
+            String(!highlights)
+        );
+
+        if (!highlights && !rosterLoaded) {
+
+            loadSeries().catch(error => {
+                message(error.message, true);
+            });
+
+        }
+
+    }
+
+    $('tab-highlights').addEventListener('click', () => {
+
+        switchTab('highlights');
+
+    });
+
+    $('tab-awards').addEventListener('click', () => {
+
+        switchTab('awards');
+
+    });
+
+
+    // FILE UPLOAD AND VALIDATION
+
+    function checkFile(file) {
+
+        if (!file || !file.size) {
+
+            throw new Error('Choose a valid file.');
+
+        }
+
+        if (file.size > maxBytes) {
+
+            throw new Error(
+                'File is larger than the 20 MB upload limit.'
+            );
+
+        }
+
+        const extension =
+            file.name.split('.').pop().toLowerCase();
+
+        const type = formats[extension];
+
+        if (!type || (file.type && file.type !== type)) {
+
+            throw new Error(
+                'Use a JPG, PNG, WebP, MP4 or WebM file.'
+            );
+
+        }
+
+        return {
+
+            extension,
+            type,
+            media_type: type.startsWith('video/')
+                ? 'video'
+                : 'photo'
+
+        };
+
+    }
+
+    async function upload(file, folder) {
+
+        const format = checkFile(file);
+
+        const storage_path =
+            folder + '/' +
+            crypto.randomUUID() +
+            '.' + format.extension;
+
+        must(await bucket.upload(storage_path, file, {
+
+            contentType: format.type,
+            cacheControl: '3600',
+            upsert: false
+
+        }));
+
+        return {
+
+            storage_path,
+            media_type: format.media_type
+
+        };
+
+    }
+
+    async function cleanupUnused(path) {
+
+        if (!path) return '';
+
+        const counts = await Promise.all([
+
+            supabase
+                .from('homepage_highlights')
+                .select('id', {
+                    count: 'exact',
+                    head: true
+                })
+                .eq('storage_path', path),
+
+            supabase
+                .from('featured_riders')
+                .select('id', {
+                    count: 'exact',
+                    head: true
+                })
+                .eq('storage_path', path)
+
+        ]);
+
+        if (counts.some(result =>
+            result.error || result.count == null
+        )) {
+
+            return 'Unused file could not be checked; retained in Storage.';
+
+        }
+
+        if (counts.some(result => result.count > 0)) return '';
+
+        const result = await bucket.remove([path]);
+
+        return result.error
+
+            ? 'File retained in Storage: ' + result.error.message
+
+            : '';
+
+    }
+
+    function preview(path, type, alt) {
+
+        if (!path) return null;
+
+        const wrapper = make(
+            'div',
+            null,
+            'media-preview'
+        );
+
+        const { data } = bucket.getPublicUrl(path);
+
+        const media = document.createElement(
+
+            type === 'video' ? 'video' : 'img'
+
+        );
+
+        media.src = data.publicUrl;
+
+        if (type === 'video') {
+
+            media.controls = true;
+            media.preload = 'metadata';
+            media.playsInline = true;
+
+        } else {
+
+            media.alt = alt || 'VSHRA photograph';
+            media.loading = 'lazy';
+
+        }
+
+        media.addEventListener('error', () => {
+
+            wrapper.replaceChildren(
+
+                make(
+                    'p',
+                    'Media preview is unavailable.',
+                    'media-note'
+                )
+
+            );
+
+        });
+
+        wrapper.appendChild(media);
+
+        return wrapper;
+
+    }
+
+
+    // EVENT HIGHLIGHT MANAGEMENT
+
+    function resetHighlight() {
+
+        editingHighlight = null;
+
+        $('highlight-form').reset();
+
+        $('highlight-file').required = true;
+        $('highlight-file').disabled = false;
+
+        $('highlight-form-title').textContent =
+            'Add Highlight';
+
+        $('highlight-save').textContent =
+            'Save Highlight';
+
+        $('highlight-cancel').hidden = true;
+
+        $('highlight-file-note').textContent =
+            'JPG, PNG, WebP, MP4 or WebM. Maximum 20 MB per file.';
+
+    }
+
+    function editHighlight(item) {
+
+        editingHighlight = item.id;
+
+        $('highlight-file').value = '';
+        $('highlight-file').required = false;
+        $('highlight-file').disabled = true;
+
+        $('highlight-caption').value =
+            item.caption || '';
+
+        $('highlight-alt').value =
+            item.alt_text || '';
+
+        $('highlight-order').value =
+            item.display_order;
+
+        $('highlight-publish').checked =
+            item.is_published;
+
+        $('highlight-form-title').textContent =
+            'Edit Highlight';
+
+        $('highlight-save').textContent =
+            'Save Changes';
+
+        $('highlight-cancel').hidden = false;
+
+        $('highlight-file-note').textContent =
+            'Editing this highlight keeps the existing media file.';
+
+        $('highlight-form-title').scrollIntoView({
+
+            block: 'start',
+            behavior: 'smooth'
+
+        });
+
+        $('highlight-caption').focus();
+
+    }
+
+    $('highlight-cancel').addEventListener(
+        'click',
+        resetHighlight
+    );
+
+    async function loadHighlights() {
+
+        const rows = must(
+
+            await supabase
+                .from('homepage_highlights')
+                .select('*')
+                .order('display_order')
+                .order('created_at')
+
+        ) || [];
+
+        const list = $('highlight-list');
+
+        list.replaceChildren();
+
+        if (!rows.length) {
+
+            list.appendChild(
+
+                make(
+                    'p',
+                    'No highlights have been added yet.',
+                    'media-note'
+                )
+
+            );
+
+        }
+
+        for (const item of rows) {
+
+            const card = make(
+                'article',
+                null,
+                'media-item'
+            );
+
+            card.appendChild(
+
+                make(
+                    'h3',
+                    item.caption ||
+                    (
+                        item.media_type === 'video'
+                        ? 'Event video'
+                        : 'Event photo'
+                    ),
+                    'media-item-title'
+                )
+
+            );
+
+            card.appendChild(
+
+                make(
+                    'div',
+                    (item.is_published
+                        ? 'Published'
+                        : 'Unpublished') +
+                    ' · Order ' + item.display_order,
+                    'media-item-state'
+                )
+
+            );
+
+            const image = preview(
+
+                item.storage_path,
+                item.media_type,
+                item.alt_text || item.caption
+
+            );
+
+            if (image) card.appendChild(image);
+
+            const actions = make(
+                'div',
+                null,
+                'media-actions'
+            );
+
+            actions.appendChild(
+
+                actionButton('Edit', () => {
+
+                    editHighlight(item);
+
+                })
+
+            );
+
+            actions.appendChild(
+
+                actionButton(
+                    item.is_published ? 'Unpublish' : 'Publish',
+                    () => operation(
+
+                        'Updating publication...',
+
+                        async () => {
+
+                            must(await supabase
+                                .from('homepage_highlights')
+                                .update({
+                                    is_published: !item.is_published
+                                })
+                                .eq('id', item.id)
+                                .select('id')
+                                .single()
+                            );
+
+                            if (editingHighlight === item.id) {
+
+                                resetHighlight();
+
+                            }
+
+                            await loadHighlights();
+
+                            message(
+
+                                item.is_published
+
+                                ? 'Highlight unpublished.'
+
+                                : 'Highlight published to the homepage.'
+
+                            );
+
+                        }
+
+                    )
+                )
+
+            );
+
+            actions.appendChild(
+
+                actionButton('Delete', () => {
+
+                    if (!confirm(
+                        'Permanently delete this highlight?'
+                    )) return;
+
+                    operation('Deleting highlight...', async () => {
+
+                        must(await supabase
+                            .from('homepage_highlights')
+                            .delete()
+                            .eq('id', item.id)
+                            .select('id')
+                            .single()
+                        );
+
+                        const warning = await cleanupUnused(
+                            item.storage_path
+                        );
+
+                        if (editingHighlight === item.id) {
+
+                            resetHighlight();
+
+                        }
+
+                        await loadHighlights();
+
+                        message(
+
+                            'Highlight deleted.' +
+                            (warning ? ' ' + warning : '')
+
+                        );
+
+                    });
+
+                }, 'danger')
+
+            );
+
+            card.appendChild(actions);
+
+            list.appendChild(card);
+
+        }
+
+        syncState();
+
+    }
+
+    $('highlight-form').addEventListener('submit', event => {
+
+        event.preventDefault();
+
+        operation(
+
+            editingHighlight
+                ? 'Saving changes...'
+                : 'Uploading highlight...',
+
+            async () => {
+
+                const metadata = {
+
+                    caption: $('highlight-caption').value.trim(),
+
+                    alt_text: $('highlight-alt').value.trim(),
+
+                    display_order: Number(
+                        $('highlight-order').value
+                    ),
+
+                    is_published: $('highlight-publish').checked
+
+                };
+
+                if (
+                    !Number.isSafeInteger(metadata.display_order)
+                    || metadata.display_order < 0
+                ) {
+
+                    throw new Error(
+                        'Enter a valid display-order number.'
+                    );
+
+                }
+
+                if (editingHighlight) {
+
+                    must(await supabase
+                        .from('homepage_highlights')
+                        .update(metadata)
+                        .eq('id', editingHighlight)
+                        .select('id')
+                        .single()
+                    );
+
+                } else {
+
+                    const media = await upload(
+
+                        $('highlight-file').files[0],
+                        'highlights'
+
+                    );
+
+                    try {
+
+                        must(await supabase
+                            .from('homepage_highlights')
+                            .insert({
+                                ...metadata,
+                                ...media
+                            })
+                            .select('id')
+                            .single()
+                        );
+
+                    } catch (error) {
+
+                        const warning = await cleanupUnused(
+                            media.storage_path
+                        );
+
+                        throw new Error(
+
+                            error.message +
+                            (warning ? ' ' + warning : '')
+
+                        );
+
+                    }
+
+                }
+
+                resetHighlight();
+
+                await loadHighlights();
+
+                message(
+
+                    metadata.is_published
+
+                    ? 'Highlight saved and published.'
+
+                    : 'Highlight saved as unpublished.'
+
+                );
+
+            }
+
+        );
+
+    });
+
+
+    // RACER AND SERIES SELECTORS
+
+    async function loadSeries() {
+
+        if (rosterLoaded) return;
+
+        const rows = must(
+
+            await supabase
+                .from('series')
+                .select('id,name')
+                .eq('status', 'approved')
+                .order('name')
+
+        ) || [];
+
+        const select = $('award-series');
+
+        select.replaceChildren();
+
+        addOption(select, '', 'Select a series');
+
+        for (const row of rows) {
+
+            addOption(select, row.id, row.name);
+
+        }
+
+        rosterLoaded = true;
+
+        syncState();
+
+    }
+
+    async function loadRidersAndEvents() {
+
+        const seriesId = $('award-series').value;
+
+        const request = ++seriesRequest;
+
+        const riderSelect = $('award-rider');
+        const eventSelect = $('award-event');
+
+        riders = new Map();
+
+        riderSelect.replaceChildren();
+        eventSelect.replaceChildren();
+
+        addOption(
+
+            riderSelect,
+            '',
+            seriesId
+                ? 'Loading approved racers...'
+                : 'Select a series first'
+
+        );
+
+        addOption(
+            eventSelect,
+            '',
+            'No associated event'
+        );
+
+        syncState();
+
+        if (!seriesId) return;
+
+        const [racerResult, eventResult] = await Promise.all([
+
+            supabase.rpc('get_series_racers', {
+
+                p_series_id: seriesId
+
+            }),
+
+            supabase
+                .from('race_events')
+                .select('id,name,status,scheduled_start')
+                .eq('series_id', seriesId)
+                .neq('status', 'draft')
+                .neq('status', 'cancelled')
+                .order('scheduled_start', {
+                    ascending: false
+                })
+
+        ]);
+
+        if (request !== seriesRequest) return;
+
+        const approved = (must(racerResult) || [])
+
+            .filter(rider =>
+
+                rider.registration_status === 'approved' &&
+
+                rider.membership_id &&
+
+                Number.isInteger(Number(rider.race_number)) &&
+
+                Number(rider.race_number) >= 1 &&
+
+                Number(rider.race_number) <= 999
+
+            )
+
+            .sort((a, b) =>
+
+                Number(a.race_number) - Number(b.race_number)
+
+            );
+
+        riderSelect.replaceChildren();
+
+        addOption(
+
+            riderSelect,
+
+            '',
+
+            approved.length
+
+                ? 'Select an approved racer'
+
+                : 'No approved racers available'
+
+        );
+
+        for (const rider of approved) {
+
+            const name = rider.display_name || rider.username;
+
+            if (!name) continue;
+
+            riders.set(rider.membership_id, {
+
+                membership_id: rider.membership_id,
+                rider_name: name,
+                racer_number: Number(rider.race_number)
+
+            });
+
+            addOption(
+
+                riderSelect,
+
+                rider.membership_id,
+
+                '#' + rider.race_number + ' — ' + name
+
+            );
+
+        }
+
+        if (!eventResult.error) {
+
+            for (const event of eventResult.data || []) {
+
+                addOption(eventSelect, event.id, event.name);
+
+            }
+
+        }
+
+        syncState();
+
+        if (eventResult.error) {
+
+            message(
+
+                'Racers loaded, but events could not be loaded. ' +
+                'You can still create an award without an associated event.',
+
+                true
+
+            );
+
+        }
+
+    }
+
+    $('award-series').addEventListener('change', () => {
+
+        loadRidersAndEvents().catch(error => {
+
+            message(error.message, true);
+
+        });
+
+    });
+
+    $('award-rider').addEventListener('change', syncState);
+
+
+    // FEATURED RIDER AWARD HISTORY
+
+    async function loadAwards() {
+
+        const rows = must(
+
+            await supabase
+                .from('featured_riders')
+                .select('*')
+                .order('awarded_at', {
+                    ascending: false
+                })
+
+        ) || [];
+
+        const list = $('award-list');
+
+        list.replaceChildren();
+
+        if (!rows.length) {
+
+            list.appendChild(
+
+                make(
+                    'p',
+                    'No rider awards have been created yet.',
+                    'media-note'
+                )
+
+            );
+
+        }
+
+        for (const row of rows) {
+
+            const card = make(
+                'article',
+                null,
+                'media-item'
+            );
+
+            card.appendChild(
+
+                make(
+
+                    'h3',
+
+                    '#' + row.racer_number +
+                    ' — ' + row.rider_name,
+
+                    'media-item-title'
+
+                )
+
+            );
+
+            card.appendChild(
+
+                make(
+
+                    'div',
+
+                    row.is_featured
+                        ? 'Currently featured'
+                        : row.is_published
+                            ? 'Award history'
+                            : 'Unpublished award',
+
+                    'media-item-state'
+
+                )
+
+            );
+
+            const image = preview(
+
+                row.storage_path,
+                row.media_type,
+                row.rider_name
+
+            );
+
+            if (image) card.appendChild(image);
+
+            card.appendChild(make('p', row.award_title));
+
+            card.appendChild(
+
+                make(
+                    'p',
+                    row.recognition_reason,
+                    'media-note'
+                )
+
+            );
+
+            const actions = make(
+                'div',
+                null,
+                'media-actions'
+            );
+
+            if (!row.is_featured) {
+
+                actions.appendChild(
+
+                    actionButton('Feature Rider', () =>
+
+                        operation(
+                            'Updating featured rider...',
+
+                            async () => {
+
+                                must(await supabase.rpc(
+
+                                    'set_featured_rider',
+
+                                    { p_award_id: row.id }
+
+                                ));
+
+                                await loadAwards();
+
+                                message(
+                                    'Rider featured on the homepage. ' +
+                                    'Previous awards remain in history.'
+                                );
+
+                            }
+                        )
+
+                    )
+
+                );
+
+            } else {
+
+                actions.appendChild(
+
+                    actionButton('Remove Feature', () =>
+
+                        operation(
+                            'Removing homepage feature...',
+
+                            async () => {
+
+                                must(await supabase
+                                    .from('featured_riders')
+                                    .update({
+                                        is_featured: false
+                                    })
+                                    .eq('id', row.id)
+                                    .select('id')
+                                    .single()
+                                );
+
+                                await loadAwards();
+
+                                message(
+                                    'Homepage feature cleared. ' +
+                                    'Award retained in history.'
+                                );
+
+                            }
+
+                        )
+
+                    )
+
+                );
+
+            }
+
+            if (!row.is_featured && row.is_published) {
+
+                actions.appendChild(
+
+                    actionButton('Unpublish', () =>
+
+                        operation(
+                            'Unpublishing award...',
+
+                            async () => {
+
+                                must(await supabase
+                                    .from('featured_riders')
+                                    .update({
+                                        is_published: false
+                                    })
+                                    .eq('id', row.id)
+                                    .select('id')
+                                    .single()
+                                );
+
+                                await loadAwards();
+
+                                message(
+                                    'Award unpublished; record retained.'
+                                );
+
+                            }
+
+                        )
+
+                    )
+
+                );
+
+            }
+
+            if (!row.is_featured) {
+
+                actions.appendChild(
+
+                    actionButton('Delete', () => {
+
+                        if (!confirm(
+                            'Permanently delete this award from rider history?'
+                        )) return;
+
+                        operation(
+                            'Deleting award...',
+
+                            async () => {
+
+                                must(await supabase
+                                    .from('featured_riders')
+                                    .delete()
+                                    .eq('id', row.id)
+                                    .select('id')
+                                    .single()
+                                );
+
+                                const warning = await cleanupUnused(
+                                    row.storage_path
+                                );
+
+                                await loadAwards();
+
+                                message(
+
+                                    'Award deleted.' +
+
+                                    (warning ? ' ' + warning : '')
+
+                                );
+
+                            }
+
+                        );
+
+                    }, 'danger')
+
+                );
+
+            }
+
+            card.appendChild(actions);
+
+            list.appendChild(card);
+
+        }
+
+        syncState();
+
+    }
+
+
+    // CREATE RIDER AWARD
+
+    $('award-form').addEventListener('submit', event => {
+
+        event.preventDefault();
+
+        operation('Saving rider award...', async () => {
+
+            const rider = riders.get(
+                $('award-rider').value
+            );
+
+            if (!rider) {
+
+                throw new Error(
+                    'Select an approved racer.'
+                );
+
+            }
+
+            const title = $('award-title').value.trim();
+            const reason = $('award-reason').value.trim();
+
+            if (!title || !reason) {
+
+                throw new Error(
+                    'Enter an award title and recognition reason.'
+                );
+
+            }
+
+            const featureNow = $('feature-now').checked;
+
+            const file = $('award-file').files[0];
+
+            const media = file
+
+                ? await upload(file, 'awards')
+
+                : {
+                    storage_path: null,
+                    media_type: null
+                };
+
+            let saved;
+
+            try {
+
+                saved = must(
+
+                    await supabase
+                        .from('featured_riders')
+                        .insert({
+
+                            ...rider,
+                            ...media,
+
+                            event_id:
+                                $('award-event').value || null,
+
+                            award_title: title,
+
+                            recognition_reason: reason,
+
+                            is_published: false,
+
+                            is_featured: false
+
+                        })
+                        .select('id')
+                        .single()
+
+                );
+
+            } catch (error) {
+
+                const warning = await cleanupUnused(
+                    media.storage_path
+                );
+
+                throw new Error(
+
+                    error.message +
+
+                    (warning ? ' ' + warning : '')
+
+                );
+
+            }
+
+            $('award-title').value =
+                'Outstanding Performance Award';
+
+            $('award-reason').value = '';
+
+            $('award-file').value = '';
+
+            if (featureNow) {
+
+                const result = await supabase.rpc(
+
+                    'set_featured_rider',
+
+                    { p_award_id: saved.id }
+
+                );
+
+                if (result.error) {
+
+                    await loadAwards();
+
+                    message(
+
+                        'Award saved as unpublished. Featuring it failed: ' +
+
+                        result.error.message,
+
+                        true
+
+                    );
+
+                    return;
+
+                }
+
+            }
+
+            await loadAwards();
+
+            message(
+
+                featureNow
+
+                    ? 'Award saved and rider featured on the homepage.'
+
+                    : 'Award saved as unpublished.'
+
+            );
+
+        });
+
+    });
+
+
+    // FOUNDER AUTHORIZATION
+
+    async function init() {
+
+        const auth = await supabase.auth.getUser();
+
+        if (auth.error || !auth.data?.user) {
+
+            window.location.replace('login.html');
+
+            return;
+
+        }
+
+        isFounder = must(
+
+            await supabase.rpc('is_founder')
+
+        ) === true;
+
+        if (!isFounder) {
+
+            message(
+
+                'Access denied. Only the VSHRA Owner & Creator ' +
+                'can manage homepage media.',
+
+                true
+
+            );
+
+            return;
+
+        }
+
+        $('workspace').hidden = false;
+
+        const results = await Promise.allSettled([
+
+            loadHighlights(),
+            loadAwards()
+
+        ]);
+
+        const failures = results.filter(
+
+            result => result.status === 'rejected'
+
+        );
+
+        if (failures.length) {
+
+            message(
+
+                failures.map(
+
+                    result => result.reason?.message ||
+                        'Unable to load media.'
+
+                ).join('\n'),
+
+                true
+
+            );
+
+        } else {
+
+            message('');
+
+        }
+
+        syncState();
+
+    }
+
+    init().catch(error => {
+
+        message(
+
+            error.message ||
+            'Unable to load homepage media manager.',
+
+            true
+
+        );
+
+    });
+
+</script>
+
+</body>
+</html>
