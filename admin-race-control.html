@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Race Control | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --background: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+    --green: #80D890;
+    --red: #FF7777;
+    --orange: #FFB347;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.control-container {
+    max-width: 1350px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.page-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.page-heading h1 {
+    color: var(--yellow);
+    font-size: 30px;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--yellow);
+    border-radius: 5px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 18px;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.panel h3 {
+    margin-top: 0;
+    color: white;
+    font-size: 17px;
+}
+
+.section-heading {
+    color: white;
+    font-size: 22px;
+    text-transform: uppercase;
+    font-style: italic;
+    border-left: 5px solid var(--yellow);
+    padding-left: 12px;
+    margin: 35px 0 18px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 22px 12px;
+    text-align: center;
+    border-radius: 5px;
+}
+
+.stat-value {
+    color: var(--yellow);
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.stat-label {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.session-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.session-card {
+    background: #191919;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 20px;
+}
+
+.session-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.session-header h3 {
+    margin: 0;
+    color: var(--yellow);
+    text-transform: uppercase;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    color: var(--muted);
+}
+
+.status-ready {
+    color: var(--yellow);
+    border-color: var(--yellow);
+}
+
+.status-complete {
+    color: var(--green);
+    border-color: #447744;
+}
+
+.status-warning {
+    color: var(--orange);
+    border-color: #80602A;
+}
+
+.status-danger {
+    color: var(--red);
+    border-color: #8A3333;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #333333;
+    padding: 12px 0;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.detail-row span:first-child {
+    color: var(--muted);
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 15px 0;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    display: inline-block;
+    padding: 12px 18px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 4px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: var(--yellow);
+    color: #111111;
+    border: 1px solid var(--yellow);
+}
+
+.secondary-button {
+    background: #222222;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+}
+
+.danger-button {
+    background: #401818;
+    border: 1px solid var(--red);
+    color: var(--red);
+}
+
+button:disabled,
+fieldset:disabled button,
+fieldset:disabled input,
+fieldset:disabled select {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.control-fieldset {
+    border: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.file-section {
+    border-top: 1px solid var(--border);
+    margin-top: 18px;
+    padding-top: 18px;
+}
+
+.file-section label {
+    display: block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+input[type="file"],
+select {
+    box-sizing: border-box;
+    width: 100%;
+    background: #111111;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    padding: 12px;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+input[type="file"]::file-selector-button {
+    background: #303030;
+    border: 1px solid #555555;
+    color: white;
+    padding: 8px;
+    margin-right: 12px;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.notice {
+    padding: 15px;
+    border: 1px solid #555555;
+    background: #222222;
+    border-radius: 4px;
+    color: #DDDDDD;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.notice-success {
+    background: #17250D;
+    border-color: #669933;
+    color: var(--green);
+}
+
+.notice-warning {
+    background: #302411;
+    border-color: #80602A;
+    color: #FFCF80;
+}
+
+.notice-error {
+    background: #301515;
+    border-color: #A33A3A;
+    color: #FFAAAA;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 10px 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table th {
+    padding: 14px 12px;
+    background: #111111;
+    color: var(--yellow);
+    text-align: left;
+    text-transform: uppercase;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.results-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.results-table tr:hover {
+    background: #242424;
+}
+
+.results-table tr.qualified-row {
+    border-left: 3px solid var(--yellow);
+}
+
+.results-table tr.tie-row {
+    border-left: 3px solid var(--orange);
+    background: #292417;
+}
+
+.points {
+    color: var(--yellow);
+    font-weight: bold;
+}
+
+.next-rider {
+    background: #22281A;
+    border: 1px solid var(--yellow);
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.next-rider h3 {
+    color: var(--yellow);
+    margin-bottom: 10px;
+}
+
+.position-selection {
+    max-width: 400px;
+}
+
+#loading-screen {
+    padding: 70px 20px;
+    text-align: center;
+    color: var(--yellow);
+}
+
+@media (max-width: 700px) {
+
+    .control-container {
+        padding: 0 10px;
+    }
+
+    .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .session-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel,
+    .session-card {
+        padding: 15px;
+    }
+
+    .section-heading {
+        font-size: 18px;
+    }
+
+    .results-table td,
+    .results-table th {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html">
+        <img src="banner.png"
+             class="admin-banner"
+             alt="VSHRA">
+    </a>
+
+</header>
+
+<div id="loading-screen">
+    Loading Race Control...
+</div>
+
+<main class="control-container" id="main-content" hidden>
+
+    <div class="page-heading">
+
+        <div>
+
+            <h1>Race Control</h1>
+
+            <div class="subtitle" id="event-name">Loading...</div>
+
+            <div class="subtitle" id="event-course"></div>
+
+        </div>
+
+        <div class="button-row">
+
+            <button class="secondary-button" id="refresh-button">
+                Refresh
+            </button>
+
+            <a class="secondary-button"
+               id="back-button"
+               href="admin-events.html">
+
+                Back to Event
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div id="message" role="alert" hidden></div>
+
+    <div id="event-overview" class="panel">
+
+        <h2>Competition Overview</h2>
+
+        <div class="detail-row">
+            <span>Event Status</span>
+            <span id="event-status">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Race Host</span>
+            <span id="host-name">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Host Participation</span>
+            <span id="host-participation">—</span>
+        </div>
+
+        <div class="detail-row">
+            <span>Registration Lineup</span>
+            <span id="lineup-status">—</span>
+        </div>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat">
+            <div class="stat-value" id="checked-in">—</div>
+            <div class="stat-label">Checked In</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-value" id="qualifying-completed">—</div>
+            <div class="stat-label">Qualifying Groups Complete</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-value" id="finalist-count">—</div>
+            <div class="stat-label">Finalists</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-value" id="championship-status">—</div>
+            <div class="stat-label">Championship Results</div>
+        </div>
+
+    </div>
+
+    <fieldset id="race-controls" class="control-fieldset">
+
+        <h2 class="section-heading">Qualifying Groups</h2>
+
+        <section class="panel">
+
+            <div id="qualifying-content"></div>
+
+        </section>
+
+        <h2 class="section-heading">Qualifying Results</h2>
+
+        <section class="panel">
+
+            <div id="qualifying-results"></div>
+
+        </section>
+
+        <h2 class="section-heading">Finals Starting Order</h2>
+
+        <section class="panel">
+
+            <div id="finals-order-content"></div>
+
+        </section>
+
+        <h2 class="section-heading">Finals Race Files</h2>
+
+        <section class="panel">
+
+            <div id="finals-content"></div>
+
+        </section>
+
+        <h2 class="section-heading">Final Results</h2>
+
+        <section class="panel">
+
+            <div id="final-results"></div>
+
+        </section>
+
+    </fieldset>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+let overview = null;
+
+let qualifyingResults = null;
+let finalsChoices = null;
+let finalsResults = null;
+let officialResults = null;
+
+let qualifyingError = null;
+let choicesError = null;
+let finalsError = null;
+let officialError = null;
+
+let busy = false;
+
+
+// ============================================================
+// GENERAL HELPERS
+// ============================================================
+
+function setText(id, value) {
+
+    const element = get(id);
+
+    if (element) {
+        element.textContent = value ?? '—';
+    }
+}
+
+function element(tag, className, text) {
+
+    const node = document.createElement(tag);
+
+    if (className) {
+        node.className = className;
+    }
+
+    if (text !== undefined && text !== null) {
+        node.textContent = text;
+    }
+
+    return node;
+}
+
+function formatStatus(value) {
+
+    if (!value) return '—';
+
+    return String(value)
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+function formatDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return '—';
+
+    return date.toLocaleString();
+}
+
+function formatTime(ms) {
+
+    if (ms === null || ms === undefined || ms === '') {
+        return '—';
+    }
+
+    const value = Number(ms);
+
+    if (!Number.isFinite(value) || value < 0) {
+        return '—';
+    }
+
+    const rounded = Math.round(value);
+
+    const minutes = Math.floor(rounded / 60000);
+
+    const seconds = Math.floor(
+        (rounded % 60000) / 1000
+    );
+
+    const milliseconds = rounded % 1000;
+
+    return String(minutes)
+        + ':'
+        + String(seconds).padStart(2, '0')
+        + '.'
+        + String(milliseconds).padStart(3, '0');
+}
+
+function formatRaceNumber(value) {
+
+    return value == null
+        ? '—'
+        : '#' + value;
+}
+
+function positionLabel(value) {
+
+    return value == null
+        ? '—'
+        : String(value);
+}
+
+function resultLabel(result, highpointGate) {
+
+    if (!result) return 'No Result';
+
+    const status = String(result).toLowerCase();
+
+    if (status === 'highpoint') {
+
+        return highpointGate == null
+            ? 'Highpoint'
+            : 'Highpoint — Gate ' + highpointGate;
+    }
+
+    if (status === 'dns') return 'Did Not Start';
+
+    if (status === 'dsq') return 'Disqualified';
+
+    if (status === 'finished' || status === 'finish') {
+        return 'Finished';
+    }
+
+    return formatStatus(result);
+}
+
+function resultTime(row) {
+
+    if (String(row.best_result).toLowerCase() === 'highpoint') {
+
+        return formatTime(row.highpoint_time_ms);
+    }
+
+    return formatTime(row.official_time_ms);
+}
+
+function showMessage(message, type = 'info') {
+
+    const box = get('message');
+
+    box.textContent = message;
+
+    box.className = 'notice';
+
+    if (type === 'success') {
+        box.classList.add('notice-success');
+    }
+
+    if (type === 'warning') {
+        box.classList.add('notice-warning');
+    }
+
+    if (type === 'error') {
+        box.classList.add('notice-error');
+    }
+
+    box.hidden = false;
+
+    box.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+    });
+}
+
+function makeNotice(message, type = 'info') {
+
+    const box = element('div', 'notice', message);
+
+    if (type !== 'info') {
+        box.classList.add('notice-' + type);
+    }
+
+    return box;
+}
+
+function makeButton(label, handler, disabled = false, secondary = false) {
+
+    const button = element(
+        'button',
+        secondary ? 'secondary-button' : 'primary-button',
+        label
+    );
+
+    button.type = 'button';
+    button.disabled = disabled;
+
+    button.addEventListener('click', handler);
+
+    return button;
+}
+
+function detailRow(label, value) {
+
+    const row = element('div', 'detail-row');
+
+    row.append(
+        element('span', '', label),
+        element('span', '', value ?? '—')
+    );
+
+    return row;
+}
+
+function setBusy(value) {
+
+    busy = value;
+
+    get('race-controls').disabled = value;
+
+    get('refresh-button').disabled = value;
+
+    get('refresh-button').textContent =
+        value ? 'Please Wait...' : 'Refresh';
+}
+
+async function rpc(name, parameters) {
+
+    const result = await supabase.rpc(
+        name,
+        parameters
+    );
+
+    if (result.error) {
+
+        throw new Error(
+            result.error.message || 'Database request failed.'
+        );
+    }
+
+    return result.data;
+}
+
+function eventIsEditable() {
+
+    if (!overview) return false;
+
+    return ![
+        'draft',
+        'postponed',
+        'cancelled',
+        'completed'
+    ].includes(overview.event.status);
+}
+
+function getQualifyingSessions() {
+
+    return (overview?.sessions || [])
+        .filter(session => session.phase === 'qualifying')
+        .sort((a, b) => a.group_number - b.group_number);
+}
+
+function getFinalsSession() {
+
+    return (overview?.sessions || [])
+        .find(session => session.phase === 'finals') || null;
+}
+
+function qualifyingIsComplete() {
+
+    const groups = getQualifyingSessions();
+
+    return groups.length === 2
+
+        && groups.some(group =>
+            Number(group.rider_count) > 0
+        )
+
+        && groups.every(group =>
+
+            Number(group.rider_count) === 0
+            || group.results_imported
+        );
+}
+
+function makeTable(headers, rows) {
+
+    const wrapper = element('div', 'table-wrapper');
+
+    const table = element('table', 'results-table');
+
+    const head = document.createElement('thead');
+
+    const headRow = document.createElement('tr');
+
+    for (const heading of headers) {
+
+        headRow.appendChild(
+            element('th', '', heading)
+        );
+    }
+
+    head.appendChild(headRow);
+
+    table.appendChild(head);
+
+    const body = document.createElement('tbody');
+
+    for (const row of rows) {
+
+        const tr = document.createElement('tr');
+
+        if (row.className) {
+            tr.className = row.className;
+        }
+
+        for (const value of row.values) {
+
+            if (
+                value !== null
+                && typeof value === 'object'
+                && 'text' in value
+            ) {
+
+                tr.appendChild(
+                    element(
+                        'td',
+                        value.className || '',
+                        value.text
+                    )
+                );
+
+            } else {
+
+                tr.appendChild(
+                    element('td', '', value ?? '—')
+                );
+            }
+        }
+
+        body.appendChild(tr);
+    }
+
+    table.appendChild(body);
+
+    wrapper.appendChild(table);
+
+    return wrapper;
+}
+
+
+// ============================================================
+// ACTION HANDLING
+// ============================================================
+
+async function runAction(action) {
+
+    if (busy) return;
+
+    get('message').hidden = true;
+
+    setBusy(true);
+
+    try {
+
+        const message = await action();
+
+        try {
+
+            await loadData();
+
+            if (message) {
+                showMessage(message, 'success');
+            }
+
+        } catch (refreshError) {
+
+            showMessage(
+                (message || 'The request completed.')
+                + ' Unable to refresh Race Control: '
+                + refreshError.message,
+                'warning'
+            );
+        }
+
+    } catch (error) {
+
+        showMessage(
+            error.message || 'The request could not be completed.',
+            'error'
+        );
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+
+// ============================================================
+// JSON FILES
+// ============================================================
+
+function safeFilename(value) {
+
+    return String(value || 'event')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 70) || 'event';
+}
+
+function downloadJson(payload, filename) {
+
+    const blob = new Blob(
+
+        [JSON.stringify(payload, null, 2)],
+
+        {
+            type: 'application/json;charset=utf-8'
+        }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
+}
+
+function sessionLabel(session) {
+
+    return session.phase === 'finals'
+
+        ? 'Finals'
+
+        : 'Qualifying Group ' + session.group_number;
+}
+
+function exportSession(session) {
+
+    runAction(async () => {
+
+        const payload = await rpc(
+
+            'export_race_session_package',
+
+            {
+                p_session_id: session.session_id
+            }
+        );
+
+        if (!payload || payload.format !== 'vshra.race_session') {
+
+            throw new Error(
+                'The race package returned an unexpected format.'
+            );
+        }
+
+        const phase = session.phase === 'finals'
+
+            ? 'finals'
+
+            : 'qualifying-group-' + session.group_number;
+
+        const filename =
+
+            'VSHRA-'
+            + safeFilename(overview.event.name)
+            + '-'
+            + overview.event.id.slice(0, 8)
+            + '-'
+            + phase
+            + '.json';
+
+        downloadJson(payload, filename);
+
+        return sessionLabel(session)
+            + ' registration file prepared for download.';
+
+    });
+}
+
+function matchingId(a, b) {
+
+    return typeof a === 'string'
+        && typeof b === 'string'
+        && a.toLowerCase() === b.toLowerCase();
+}
+
+async function readResultsFile(file, session) {
+
+    let payload;
+
+    try {
+
+        payload = JSON.parse(await file.text());
+
+    } catch {
+
+        throw new Error(
+            'This file is not valid JSON.'
+        );
+    }
+
+    if (
+        !payload
+        || typeof payload !== 'object'
+        || Array.isArray(payload)
+    ) {
+
+        throw new Error(
+            'Invalid race results file.'
+        );
+    }
+
+    if (payload.format !== 'vshra.race_results') {
+
+        throw new Error(
+            'Select a VSHRA results file exported by the timing mod.'
+        );
+    }
+
+    if (payload.schema_version !== 1) {
+
+        throw new Error(
+            'This results file uses an unsupported version.'
+        );
+    }
+
+    if (!matchingId(payload.event_id, eventId)) {
+
+        throw new Error(
+            'This results file belongs to a different event.'
+        );
+    }
+
+    if (
+        !matchingId(
+            payload.session_id,
+            session.session_id
+        )
+    ) {
+
+        throw new Error(
+            'This results file belongs to a different qualifying group or phase.'
+        );
+    }
+
+    if (
+        !matchingId(
+            payload.package_id,
+            session.package_id
+        )
+    ) {
+
+        throw new Error(
+            'This file does not match the original registration package.'
+        );
+    }
+
+    if (payload.finalized !== true) {
+
+        throw new Error(
+            'The in-game race must be ended before results can be imported.'
+        );
+    }
+
+    if (!Array.isArray(payload.runs)) {
+
+        throw new Error(
+            'The results file does not contain valid run records.'
+        );
+    }
+
+    return payload;
+}
+
+function importSession(session, input) {
+
+    if (busy) return;
+
+    const file = input.files?.[0];
+
+    if (!file) {
+
+        showMessage(
+            'Select the race results JSON file first.',
+            'error'
+        );
+
+        return;
+    }
+
+    runAction(async () => {
+
+        const payload = await readResultsFile(
+            file,
+            session
+        );
+
+        const confirmed = window.confirm(
+
+            'Import official results for '
+            + sessionLabel(session)
+            + '?\n\n'
+            + payload.runs.length
+            + ' run records will be submitted.\n\n'
+            + 'A successfully imported results file cannot be replaced '
+            + 'through this page. Confirm only when the file is correct.'
+
+        );
+
+        if (!confirmed) return null;
+
+        await rpc(
+
+            'import_race_session_results',
+
+            {
+                p_result: payload
+            }
+        );
+
+        if (session.phase === 'finals') {
+
+            return 'Finals results imported successfully. '
+                + 'Championship processing has been requested.';
+        }
+
+        return sessionLabel(session)
+            + ' results imported successfully.';
+
+    });
+}
+
+
+// ============================================================
+// SESSION CARDS
+// ============================================================
+
+function renderSessionCard(session) {
+
+    const card = element('div', 'session-card');
+
+    const header = element('div', 'session-header');
+
+    header.appendChild(
+        element('h3', '', sessionLabel(session))
+    );
+
+    let statusText = 'Awaiting Export';
+    let statusClass = 'status-ready';
+
+    const riderCount = Number(session.rider_count);
+
+    if (riderCount === 0) {
+
+        statusText = 'No Riders';
+        statusClass = 'status';
+
+    } else if (session.results_imported) {
+
+        statusText = 'Results Imported';
+        statusClass = 'status-complete';
+
+    } else if (session.package_issued) {
+
+        statusText = 'Awaiting Results';
+        statusClass = 'status-warning';
+    }
+
+    header.appendChild(
+
+        element(
+
+            'span',
+
+            'status ' + statusClass,
+
+            statusText
+        )
+    );
+
+    card.appendChild(header);
+
+    card.append(
+
+        detailRow(
+            'Assigned Riders',
+            riderCount
+        ),
+
+        detailRow(
+            'Session Status',
+            formatStatus(session.status)
+        ),
+
+        detailRow(
+            'Course Gates',
+            session.gate_count == null
+                ? 'Defined by course package'
+                : session.gate_count
+        ),
+
+        detailRow(
+            'Registration File',
+            session.package_issued
+                ? 'Export Created'
+                : 'Not Created'
+        ),
+
+        detailRow(
+            'Results File',
+            session.results_imported
+                ? 'Imported'
+                : 'Not Imported'
+        )
+    );
+
+    if (session.package_issued_at) {
+
+        card.appendChild(
+
+            detailRow(
+                'Package Created',
+                formatDate(session.package_issued_at)
+            )
+        );
+    }
+
+    if (session.results_imported_at) {
+
+        card.appendChild(
+
+            detailRow(
+                'Results Imported',
+                formatDate(session.results_imported_at)
+            )
+        );
+
+        card.appendChild(
+
+            detailRow(
+                'Recorded Runs',
+                session.run_count
+            )
+        );
+    }
+
+    if (riderCount === 0) {
+
+        card.appendChild(
+
+            makeNotice(
+                'No riders have been assigned to this group. '
+                + 'A results file is not required.'
+            )
+        );
+
+        return card;
+    }
+
+    const finalsOrderReady =
+
+        session.phase !== 'finals'
+
+        || (
+
+            Number(overview.finals_order.total_choices) > 0
+
+            && Number(
+                overview.finals_order.remaining_choices
+            ) === 0
+        );
+
+    if (!finalsOrderReady) {
+
+        card.appendChild(
+
+            makeNotice(
+                'All finals starting positions must be selected '
+                + 'before the finals registration file is exported.',
+                'warning'
+            )
+        );
+    }
+
+    const canExport =
+
+        eventIsEditable()
+
+        && overview.event.lineup_locked
+
+        && !session.results_imported
+
+        && session.status === 'draft'
+
+        && finalsOrderReady;
+
+    const buttons = element('div', 'button-row');
+
+    buttons.appendChild(
+
+        makeButton(
+
+            session.package_issued
+
+                ? 'Download Registration File Again'
+
+                : 'Export Registration File',
+
+            () => exportSession(session),
+
+            !canExport
+        )
+    );
+
+    card.appendChild(buttons);
+
+    if (session.results_imported) {
+
+        card.appendChild(
+
+            makeNotice(
+                'This session has been successfully imported.',
+                'success'
+            )
+        );
+
+        return card;
+    }
+
+    if (session.package_issued) {
+
+        const fileSection = element(
+            'div',
+            'file-section'
+        );
+
+        const fileId =
+            'result-file-' + session.session_id;
+
+        const label = element(
+            'label',
+            '',
+            'Import In-Game Results'
+        );
+
+        label.htmlFor = fileId;
+
+        const input = document.createElement('input');
+
+        input.type = 'file';
+        input.id = fileId;
+        input.accept = '.json,application/json';
+
+        input.disabled = !eventIsEditable();
+
+        const importButton = makeButton(
+
+            'Import Results',
+
+            () => importSession(session, input),
+
+            true,
+
+            true
+        );
+
+        input.addEventListener('change', () => {
+
+            importButton.disabled =
+
+                !eventIsEditable()
+
+                || !input.files?.length;
+        });
+
+        const importButtons = element(
+            'div',
+            'button-row'
+        );
+
+        importButtons.appendChild(importButton);
+
+        fileSection.append(
+
+            label,
+
+            input,
+
+            element(
+                'p',
+                'help-text',
+                'Select the results file exported by the in-game Race Director '
+                + 'after the session has ended.'
+            ),
+
+            importButtons
+        );
+
+        card.appendChild(fileSection);
+    }
+
+    return card;
+}
+
+
+// ============================================================
+// QUALIFYING GROUP GENERATION
+// ============================================================
+
+function generateQualifyingGroups() {
+
+    if (
+
+        !window.confirm(
+
+            'Generate two randomized qualifying groups for '
+            + overview.checked_in_riders
+            + ' checked-in riders?\n\n'
+            + 'The groups will be saved for this event.'
+
+        )
+
+    ) {
+
+        return;
+    }
+
+    runAction(async () => {
+
+        await rpc(
+
+            'generate_qualifying_groups',
+
+            {
+                p_event_id: eventId
+            }
+        );
+
+        return 'Qualifying groups generated successfully.';
+
+    });
+}
+
+function renderQualifyingGroups() {
+
+    const content = get('qualifying-content');
+
+    content.replaceChildren();
+
+    const sessions = getQualifyingSessions();
+
+    if (!overview.event.lineup_locked) {
+
+        content.appendChild(
+
+            makeNotice(
+                'Registration and check-in must be completed '
+                + 'and the event lineup locked before qualifying groups '
+                + 'can be generated.',
+                'warning'
+            )
+        );
+    }
+
+    if (sessions.length === 0) {
+
+        const eligible =
+
+            eventIsEditable()
+
+            && overview.event.lineup_locked
+
+            && Number(overview.checked_in_riders) > 0
+
+            && Boolean(overview.host);
+
+        content.appendChild(
+
+            element(
+
+                'p',
+
+                'help-text',
+
+                'Generate randomized qualifying groups from the confirmed '
+                + 'and checked-in riders. Each qualifying group receives '
+                + 'its own registration file for a separate Sledders server.'
+            )
+        );
+
+        content.appendChild(
+
+            makeButton(
+
+                'Generate Qualifying Groups',
+
+                generateQualifyingGroups,
+
+                !eligible
+            )
+        );
+
+        return;
+    }
+
+    const grid = element('div', 'session-grid');
+
+    for (const session of sessions) {
+
+        grid.appendChild(
+            renderSessionCard(session)
+        );
+    }
+
+    content.appendChild(grid);
+}
+
+
+// ============================================================
+// QUALIFYING RESULTS
+// ============================================================
+
+function generateFinals() {
+
+    if (
+
+        !window.confirm(
+
+            'Generate the finals lineup using the official '
+            + 'combined qualifying results?'
+
+        )
+
+    ) {
+
+        return;
+    }
+
+    runAction(async () => {
+
+        await rpc(
+
+            'generate_finals_lineup',
+
+            {
+                p_event_id: eventId
+            }
+        );
+
+        return 'Finals lineup generated successfully.';
+
+    });
+}
+
+function renderQualifyingResults() {
+
+    const content = get('qualifying-results');
+
+    content.replaceChildren();
+
+    if (qualifyingError) {
+
+        content.appendChild(
+
+            makeNotice(
+                qualifyingError,
+                'error'
+            )
+        );
+
+        return;
+    }
+
+    if (!qualifyingIsComplete()) {
+
+        content.appendChild(
+
+            makeNotice(
+                'Official combined qualifying results will appear '
+                + 'after the results for both populated qualifying groups '
+                + 'have been imported.'
+            )
+        );
+
+        return;
+    }
+
+    if (!qualifyingResults || qualifyingResults.length === 0) {
+
+        content.appendChild(
+
+            makeNotice(
+                'No qualifying results are available.'
+            )
+        );
+
+        return;
+    }
+
+    const cutoffTie = qualifyingResults.some(
+
+        row => row.qualification_status === 'tie_at_cutoff'
+    );
+
+    const qualifiedCount = qualifyingResults.filter(
+
+        row => row.qualification_status === 'qualified'
+    ).length;
+
+    content.appendChild(
+
+        makeNotice(
+
+            qualifiedCount
+
+            + ' riders qualified for finals.'
+
+            + ' Finishers are ranked by fastest official time. '
+
+            + 'Highpoint results are ranked by gate and split time.'
+
+        )
+    );
+
+    if (cutoffTie) {
+
+        content.appendChild(
+
+            makeNotice(
+
+                'An exact tie affects the finals qualification cutoff. '
+                + 'The finals lineup cannot be generated until the tie '
+                + 'is resolved.',
+
+                'warning'
+            )
+        );
+    }
+
+    const rows = qualifyingResults.map(row => ({
+
+        className: row.is_tied
+
+            ? 'tie-row'
+
+            : row.qualification_status === 'qualified'
+
+                ? 'qualified-row'
+
+                : '',
+
+        values: [
+
+            positionLabel(row.qualifying_position),
+
+            formatRaceNumber(row.race_number),
+
+            row.rider_name,
+
+            row.qualifying_group == null
+                ? '—'
+                : 'Group ' + row.qualifying_group,
+
+            resultLabel(
+                row.best_result,
+                row.highpoint_gate
+            ),
+
+            resultTime(row),
+
+            row.best_attempt_number ?? '—',
+
+            formatStatus(row.qualification_status),
+
+            row.is_tied ? 'Exact Tie' : '—'
+
+        ]
+    }));
+
+    content.appendChild(
+
+        makeTable(
+
+            [
+                'Position',
+                'Number',
+                'Rider',
+                'Group',
+                'Best Result',
+                'Time / Split',
+                'Attempt',
+                'Qualification',
+                'Tie'
+            ],
+
+            rows
+        )
+    );
+
+    const finalsSession = getFinalsSession();
+
+    if (!finalsSession) {
+
+        const buttons = element('div', 'button-row');
+
+        buttons.appendChild(
+
+            makeButton(
+
+                'Generate Finals Lineup',
+
+                generateFinals,
+
+                cutoffTie
+                    || qualifiedCount === 0
+                    || !eventIsEditable()
+            )
+        );
+
+        content.appendChild(buttons);
+
+    } else {
+
+        content.appendChild(
+
+            makeNotice(
+                'The finals lineup has been generated.',
+                'success'
+            )
+        );
+    }
+}
+
+
+// ============================================================
+// FINALS STARTING ORDER
+// ============================================================
+
+function recordFinalsChoice(registrationId, position) {
+
+    runAction(async () => {
+
+        await rpc(
+
+            'record_finals_order_choice',
+
+            {
+                p_event_id: eventId,
+
+                p_registration_id: registrationId,
+
+                p_starting_position: position
+            }
+        );
+
+        return 'Finals starting position recorded.';
+
+    });
+}
+
+function renderFinalsOrder() {
+
+    const content = get('finals-order-content');
+
+    content.replaceChildren();
+
+    const session = getFinalsSession();
+
+    if (!session) {
+
+        content.appendChild(
+
+            makeNotice(
+                'Generate the finals lineup after qualifying '
+                + 'results have been imported.'
+            )
+        );
+
+        return;
+    }
+
+    if (choicesError) {
+
+        content.appendChild(
+
+            makeNotice(
+                choicesError,
+                'error'
+            )
+        );
+
+        return;
+    }
+
+    if (!finalsChoices || finalsChoices.length === 0) {
+
+        content.appendChild(
+
+            makeNotice(
+                'No finals starting-order selections are available.'
+            )
+        );
+
+        return;
+    }
+
+    const completed = finalsChoices.filter(
+
+        row => row.selected_position != null
+
+    ).length;
+
+    const total = finalsChoices.length;
+
+    content.appendChild(
+
+        detailRow(
+
+            'Starting Positions Selected',
+
+            completed + ' / ' + total
+        )
+    );
+
+    content.appendChild(
+
+        element(
+
+            'p',
+
+            'help-text',
+
+            'Riders select their preferred finals starting position '
+            + 'in qualifying order. The Race Host records each selection.'
+        )
+    );
+
+    const next = finalsChoices.find(
+
+        row => row.is_next_to_choose
+            && row.selected_position == null
+
+    );
+
+    if (completed === total) {
+
+        content.appendChild(
+
+            makeNotice(
+                'All finals starting positions have been selected. '
+                + 'The finals registration file can now be exported.',
+                'success'
+            )
+        );
+
+    } else if (!next) {
+
+        content.appendChild(
+
+            makeNotice(
+                'Starting-order selection is currently blocked. '
+                + 'An unresolved qualifying tie may require review.',
+                'warning'
+            )
+        );
+
+    } else {
+
+        const box = element(
+            'div',
+            'next-rider'
+        );
+
+        box.appendChild(
+
+            element(
+                'h3',
+                '',
+                'Next Rider to Select'
+            )
+        );
+
+        box.appendChild(
+
+            element(
+
+                'p',
+
+                '',
+
+                formatRaceNumber(next.race_number)
+
+                + ' — '
+
+                + next.rider_name
+            )
+        );
+
+        if (
+            overview.permissions.is_host
+            && eventIsEditable()
+            && !session.package_issued
+        ) {
+
+            const occupied = new Set(
+
+                finalsChoices
+
+                    .filter(row =>
+                        row.selected_position != null
+                    )
+
+                    .map(row =>
+                        Number(row.selected_position)
+                    )
+            );
+
+            const selection = element(
+                'div',
+                'position-selection'
+            );
+
+            const label = element(
+                'label',
+                '',
+                'Available Starting Positions'
+            );
+
+            label.htmlFor = 'finals-position-select';
+
+            const select = document.createElement('select');
+
+            select.id = 'finals-position-select';
+
+            const placeholder = element(
+                'option',
+                '',
+                'Select a starting position'
+            );
+
+            placeholder.value = '';
+
+            select.appendChild(placeholder);
+
+            for (let position = 1; position <= total; position++) {
+
+                if (occupied.has(position)) continue;
+
+                const option = element(
+
+                    'option',
+
+                    '',
+
+                    'Position ' + position
+                );
+
+                option.value = position;
+
+                select.appendChild(option);
+            }
+
+            const button = makeButton(
+
+                'Confirm Starting Position',
+
+                () => {
+
+                    const position = Number(select.value);
+
+                    if (!Number.isInteger(position) || position < 1) {
+
+                        return;
+                    }
+
+                    if (
+
+                        !window.confirm(
+
+                            'Assign '
+
+                            + next.rider_name
+
+                            + ' to finals starting position '
+
+                            + position
+
+                            + '?'
+
+                        )
+
+                    ) {
+
+                        return;
+                    }
+
+                    recordFinalsChoice(
+
+                        next.registration_id,
+
+                        position
+                    );
+
+                },
+
+                true
+            );
+
+            select.addEventListener('change', () => {
+
+                button.disabled = !select.value;
+            });
+
+            const buttons = element('div', 'button-row');
+
+            buttons.appendChild(button);
+
+            selection.append(
+                label,
+                select,
+                buttons
+            );
+
+            box.appendChild(selection);
+
+        } else {
+
+            box.appendChild(
+
+                element(
+
+                    'p',
+
+                    'help-text',
+
+                    'Starting-order selections must be recorded '
+                    + 'by the assigned Race Host before the finals '
+                    + 'registration file is issued.'
+                )
+            );
+        }
+
+        content.appendChild(box);
+    }
+
+    const rows = finalsChoices.map(row => ({
+
+        className: row.is_next_to_choose
+            ? 'qualified-row'
+            : '',
+
+        values: [
+
+            positionLabel(row.qualifying_position),
+
+            formatRaceNumber(row.race_number),
+
+            row.rider_name,
+
+            positionLabel(row.selection_priority),
+
+            row.selected_position == null
+
+                ? 'Awaiting Selection'
+
+                : 'Position ' + row.selected_position,
+
+            row.is_next_to_choose
+
+                ? 'Next to Select'
+
+                : row.selected_position != null
+
+                    ? 'Confirmed'
+
+                    : row.selection_priority == null
+
+                        ? 'Tie Pending'
+
+                        : 'Waiting'
+
+        ]
+    }));
+
+    content.appendChild(
+
+        makeTable(
+
+            [
+                'Qualifying Position',
+                'Number',
+                'Rider',
+                'Selection Priority',
+                'Starting Position',
+                'Status'
+            ],
+
+            rows
+        )
+    );
+}
+
+
+// ============================================================
+// FINALS SESSION
+// ============================================================
+
+function renderFinalsSession() {
+
+    const content = get('finals-content');
+
+    content.replaceChildren();
+
+    const session = getFinalsSession();
+
+    if (!session) {
+
+        content.appendChild(
+
+            makeNotice(
+                'The finals registration file will become available '
+                + 'after the finals lineup and starting order are completed.'
+            )
+        );
+
+        return;
+    }
+
+    content.appendChild(
+
+        renderSessionCard(session)
+    );
+}
+
+
+// ============================================================
+// CHAMPIONSHIP FINAL RESULTS
+// ============================================================
+
+function finalizeChampionship() {
+
+    if (
+
+        !window.confirm(
+
+            'Finalize the official championship results '
+            + 'and award championship points?'
+
+        )
+
+    ) {
+
+        return;
+    }
+
+    runAction(async () => {
+
+        await rpc(
+
+            'finalize_championship_race_results',
+
+            {
+                p_event_id: eventId
+            }
+        );
+
+        return 'Official championship results finalized.';
+
+    });
+}
+
+function renderFinalResults() {
+
+    const content = get('final-results');
+
+    content.replaceChildren();
+
+    const session = getFinalsSession();
+
+    if (!session || !session.results_imported) {
+
+        content.appendChild(
+
+            makeNotice(
+                'Final results will become available after '
+                + 'the in-game finals results file has been imported.'
+            )
+        );
+
+        return;
+    }
+
+    if (overview.championship_finalized) {
+
+        content.appendChild(
+
+            makeNotice(
+
+                'Event completed. Official results have been finalized '
+                + 'and championship points awarded.',
+
+                'success'
+            )
+        );
+
+        if (officialError) {
+
+            content.appendChild(
+
+                makeNotice(
+                    officialError,
+                    'error'
+                )
+            );
+
+            return;
+        }
+
+        if (!officialResults || officialResults.length === 0) {
+
+            content.appendChild(
+
+                makeNotice(
+                    'No official result records are available.'
+                )
+            );
+
+            return;
+        }
+
+        const rows = officialResults.map(row => {
+
+            const qualifyingTime =
+
+                String(row.qualifying_result).toLowerCase()
+                    === 'highpoint'
+
+                ? formatTime(row.qualifying_highpoint_time_ms)
+
+                : formatTime(row.qualifying_time_ms);
+
+            const finalsTime =
+
+                String(row.finals_result).toLowerCase()
+                    === 'highpoint'
+
+                ? formatTime(row.finals_highpoint_time_ms)
+
+                : formatTime(row.finals_time_ms);
+
+            return {
+
+                className: row.qualified_for_finals
+
+                    ? 'qualified-row'
+
+                    : '',
+
+                values: [
+
+                    positionLabel(row.finals_position),
+
+                    formatRaceNumber(row.race_number),
+
+                    row.rider_name,
+
+                    positionLabel(row.qualifying_position),
+
+                    resultLabel(
+                        row.qualifying_result,
+                        row.qualifying_highpoint_gate
+                    ),
+
+                    qualifyingTime,
+
+                    row.qualified_for_finals
+
+                        ? resultLabel(
+                            row.finals_result,
+                            row.finals_highpoint_gate
+                        )
+
+                        : 'Did Not Qualify',
+
+                    finalsTime,
+
+                    {
+
+                        text: String(
+                            row.points_awarded ?? 0
+                        ),
+
+                        className: 'points'
+                    }
+
+                ]
+            };
+        });
+
+        content.appendChild(
+
+            makeTable(
+
+                [
+                    'Final Position',
+                    'Number',
+                    'Rider',
+                    'Qualifying Position',
+                    'Qualifying Result',
+                    'Qualifying Time',
+                    'Finals Result',
+                    'Finals Time',
+                    'Points'
+                ],
+
+                rows
+            )
+        );
+
+        return;
+    }
+
+    if (finalsError) {
+
+        content.appendChild(
+
+            makeNotice(
+                finalsError,
+                'error'
+            )
+        );
+
+        return;
+    }
+
+    if (!finalsResults || finalsResults.length === 0) {
+
+        content.appendChild(
+
+            makeNotice(
+                'Finals results have been imported, but no '
+                + 'ranked results are currently available.',
+                'warning'
+            )
+        );
+
+        return;
+    }
+
+    const hasTie = finalsResults.some(
+
+        row => row.is_tied
+
+    );
+
+    if (hasTie) {
+
+        content.appendChild(
+
+            makeNotice(
+
+                'An exact tie has been detected in the finals results. '
+                + 'Official championship points are being held '
+                + 'until the tie is resolved.',
+
+                'warning'
+            )
+        );
+
+    } else {
+
+        content.appendChild(
+
+            makeNotice(
+                'Finals results are available but championship '
+                + 'finalization is still pending.',
+                'warning'
+            )
+        );
+    }
+
+    const rows = finalsResults.map(row => ({
+
+        className: row.is_tied
+
+            ? 'tie-row'
+
+            : '',
+
+        values: [
+
+            positionLabel(row.finishing_position),
+
+            formatRaceNumber(row.race_number),
+
+            row.rider_name,
+
+            resultLabel(
+                row.best_result,
+                row.highpoint_gate
+            ),
+
+            resultTime(row),
+
+            row.best_attempt_number ?? '—',
+
+            row.is_tied ? 'Exact Tie' : '—'
+
+        ]
+    }));
+
+    content.appendChild(
+
+        makeTable(
+
+            [
+                'Position',
+                'Number',
+                'Rider',
+                'Best Result',
+                'Time / Split',
+                'Best Attempt',
+                'Tie'
+            ],
+
+            rows
+        )
+    );
+
+    if (!hasTie) {
+
+        const buttons = element(
+            'div',
+            'button-row'
+        );
+
+        buttons.appendChild(
+
+            makeButton(
+
+                'Finalize Championship Results',
+
+                finalizeChampionship,
+
+                !eventIsEditable()
+            )
+        );
+
+        content.appendChild(buttons);
+    }
+}
+
+
+// ============================================================
+// EVENT OVERVIEW
+// ============================================================
+
+function renderOverview() {
+
+    const event = overview.event;
+
+    document.title =
+        event.name + ' | VSHRA Race Control';
+
+    setText('event-name', event.name + ' · Season ' + event.season);
+
+    setText(
+
+        'event-course',
+
+        (event.map_name || 'Map not specified')
+
+        + ' / '
+
+        + (event.course_name || 'Course not specified')
+    );
+
+    setText(
+        'event-status',
+        formatStatus(event.status)
+    );
+
+    setText(
+
+        'host-name',
+
+        overview.host?.rider_name || 'Not Assigned'
+    );
+
+    setText(
+
+        'host-participation',
+
+        overview.host?.is_competing == null
+
+            ? 'Not Selected'
+
+            : overview.host.is_competing
+
+                ? 'Competing'
+
+                : 'Officiating Only'
+    );
+
+    setText(
+
+        'lineup-status',
+
+        event.lineup_locked
+
+            ? 'Locked'
+
+            : 'Unlocked'
+    );
+
+    setText(
+
+        'checked-in',
+
+        overview.checked_in_riders
+
+        + ' / '
+
+        + event.registration_limit
+    );
+
+    const completedGroups = getQualifyingSessions().filter(
+
+        session => session.results_imported
+
+            || (
+
+                Number(session.rider_count) === 0
+
+                && getQualifyingSessions().length === 2
+            )
+    ).length;
+
+    setText(
+        'qualifying-completed',
+        completedGroups + ' / 2'
+    );
+
+    const finalsSession = getFinalsSession();
+
+    setText(
+
+        'finalist-count',
+
+        (finalsSession?.rider_count ?? 0)
+
+        + ' / '
+
+        + event.finals_capacity
+    );
+
+    setText(
+
+        'championship-status',
+
+        overview.championship_finalized
+
+            ? 'Finalized'
+
+            : 'Pending'
+    );
+
+    get('back-button').href =
+
+        'admin-manage-event.html?id='
+
+        + encodeURIComponent(eventId);
+}
+
+
+// ============================================================
+// LOAD RACE CONTROL INFORMATION
+// ============================================================
+
+async function loadData() {
+
+    overview = await rpc(
+
+        'get_event_race_control_overview',
+
+        {
+            p_event_id: eventId
+        }
+    );
+
+    if (!overview || !overview.event) {
+
+        throw new Error(
+            'Race Control information is unavailable.'
+        );
+    }
+
+    qualifyingResults = null;
+    finalsChoices = null;
+    finalsResults = null;
+    officialResults = null;
+
+    qualifyingError = null;
+    choicesError = null;
+    finalsError = null;
+    officialError = null;
+
+    const requests = [];
+
+    if (qualifyingIsComplete()) {
+
+        requests.push(
+
+            rpc(
+
+                'get_qualifying_results',
+
+                {
+                    p_event_id: eventId
+                }
+
+            ).then(data => {
+
+                qualifyingResults = data || [];
+
+            }).catch(error => {
+
+                qualifyingError = error.message;
+            })
+        );
+    }
+
+    const finalsSession = getFinalsSession();
+
+    if (finalsSession) {
+
+        requests.push(
+
+            rpc(
+
+                'get_finals_order_choices',
+
+                {
+                    p_event_id: eventId
+                }
+
+            ).then(data => {
+
+                finalsChoices = data || [];
+
+            }).catch(error => {
+
+                choicesError = error.message;
+            })
+        );
+    }
+
+    if (
+
+        finalsSession?.results_imported
+
+        && !overview.championship_finalized
+
+    ) {
+
+        requests.push(
+
+            rpc(
+
+                'get_finals_results',
+
+                {
+                    p_event_id: eventId
+                }
+
+            ).then(data => {
+
+                finalsResults = data || [];
+
+            }).catch(error => {
+
+                finalsError = error.message;
+            })
+        );
+    }
+
+    if (overview.championship_finalized) {
+
+        requests.push(
+
+            rpc(
+
+                'get_official_championship_results',
+
+                {
+                    p_event_id: eventId
+                }
+
+            ).then(data => {
+
+                officialResults = data || [];
+
+            }).catch(error => {
+
+                officialError = error.message;
+            })
+        );
+    }
+
+    await Promise.all(requests);
+
+    renderOverview();
+
+    renderQualifyingGroups();
+
+    renderQualifyingResults();
+
+    renderFinalsOrder();
+
+    renderFinalsSession();
+
+    renderFinalResults();
+}
+
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+get('refresh-button').addEventListener(
+
+    'click',
+
+    () => {
+
+        runAction(async () => {
+
+            return 'Race Control refreshed.';
+
+        });
+    }
+);
+
+async function initialize() {
+
+    setBusy(true);
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error(
+                'No race event was selected.'
+            );
+        }
+
+        const {
+
+            data: { user },
+
+            error
+
+        } = await supabase.auth.getUser();
+
+        if (error || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+        }
+
+        await loadData();
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+    } catch (error) {
+
+        const loadingScreen = get('loading-screen');
+
+        loadingScreen.replaceChildren();
+
+        loadingScreen.appendChild(
+
+            makeNotice(
+                error.message || 'Unable to open Race Control.',
+                'error'
+            )
+        );
+
+        const back = element(
+
+            'a',
+
+            'secondary-button',
+
+            'Return to Event Administration'
+        );
+
+        back.href = eventId
+
+            ? 'admin-manage-event.html?id='
+                + encodeURIComponent(eventId)
+
+            : 'admin-events.html';
+
+        loadingScreen.appendChild(back);
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
