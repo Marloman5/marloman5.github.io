@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-
 :root {
     --yellow: #D4FF00;
     --black: #111111;
@@ -519,7 +518,6 @@ body {
         padding: 15px;
     }
 }
-
 </style>
 </head>
 
@@ -527,9 +525,7 @@ body {
 
 <header>
     <a href="index.html">
-        <img src="banner.png"
-             class="admin-banner"
-             alt="VSHRA">
+        <img src="banner.png" class="admin-banner" alt="VSHRA">
     </a>
 </header>
 
@@ -541,10 +537,7 @@ body {
 
     <div class="event-heading">
         <h1 id="event-name">Event</h1>
-
-        <span class="status-badge" id="event-status">
-            Loading
-        </span>
+        <span class="status-badge" id="event-status">Loading</span>
     </div>
 
     <div class="event-subtitle" id="event-subtitle"></div>
@@ -557,58 +550,44 @@ body {
         <button class="manage-card" data-action="edit">
             <span class="card-icon">✏️</span>
             <span class="card-title">Edit Event</span>
-            <span class="card-description">
-                Modify event information
-            </span>
+            <span class="card-description">Modify event information</span>
         </button>
 
         <button class="manage-card" data-action="officials">
             <span class="card-icon">🛡️</span>
-            <span class="card-title">Assign Officials</span>
-            <span class="card-description">
-                Manage Host and Co-Host
-            </span>
+            <span class="card-title">Assign Host</span>
+            <span class="card-description">Manage Host and Race Official</span>
         </button>
 
         <button class="manage-card" data-action="publish">
             <span class="card-icon">🌐</span>
             <span class="card-title">Publish Event</span>
-            <span class="card-description">
-                Make event publicly available
-            </span>
+            <span class="card-description">Make event publicly available</span>
         </button>
 
         <button class="manage-card" data-action="racers">
             <span class="card-icon">👥</span>
             <span class="card-title">Registered Racers</span>
-            <span class="card-description">
-                View confirmed entries
-            </span>
+            <span class="card-description">View confirmed entries</span>
         </button>
 
         <button class="manage-card" data-action="reserves">
             <span class="card-icon">📋</span>
             <span class="card-title">Reserve Riders</span>
-            <span class="card-description">
-                View reserve entries
-            </span>
+            <span class="card-description">View reserve entries</span>
         </button>
 
         <button class="manage-card" data-action="race-control">
             <span class="card-icon">⏱️</span>
             <span class="card-title">Race Control</span>
-            <span class="card-description">
-                Live timing and scoring
-            </span>
+            <span class="card-description">Qualifying groups, race files and results</span>
         </button>
 
         <button class="manage-card" data-action="registration">
             <span class="card-icon">🔒</span>
-
             <span class="card-title" id="registration-action-title">
                 Manage Registration
             </span>
-
             <span class="card-description">
                 Manage registration availability
             </span>
@@ -616,67 +595,45 @@ body {
 
         <button class="manage-card" data-action="schedule">
             <span class="card-icon">📅</span>
-
             <span class="card-title" id="schedule-action-title">
                 Postpone Event
             </span>
-
-            <span class="card-description">
-                Manage event scheduling
-            </span>
+            <span class="card-description">Manage event scheduling</span>
         </button>
 
         <button class="manage-card" data-action="cancel">
             <span class="card-icon">❌</span>
             <span class="card-title">Cancel Event</span>
-
-            <span class="card-description">
-                Cancel scheduled competition
-            </span>
+            <span class="card-description">Cancel scheduled competition</span>
         </button>
 
     </div>
 
-    <!-- Event status management form -->
-
     <section class="panel" id="status-form-panel" hidden>
 
-        <h2 id="status-form-title">
-            Event Status Management
-        </h2>
+        <h2 id="status-form-title">Event Status Management</h2>
 
-        <div id="status-form-message"
-             role="alert"
-             hidden>
-        </div>
+        <div id="status-form-message" role="alert" hidden></div>
 
-        <div id="status-warning"
-             class="warning-box">
-        </div>
+        <div id="status-warning" class="warning-box"></div>
 
         <form id="status-form">
 
             <div id="reschedule-fields" hidden>
 
                 <div class="form-field">
-
                     <label for="new-start">
                         New Event Date and Start Time
                     </label>
 
-                    <input type="datetime-local"
-                           id="new-start">
+                    <input type="datetime-local" id="new-start">
 
-                    <div class="form-help"
-                         id="local-timezone">
-                    </div>
-
+                    <div class="form-help" id="local-timezone"></div>
                 </div>
 
                 <div class="form-grid">
 
                     <div class="form-field">
-
                         <label for="new-registration-opens">
                             Registration Opens
                         </label>
@@ -688,11 +645,9 @@ body {
                             Leave blank to open registration
                             immediately when eligible.
                         </div>
-
                     </div>
 
                     <div class="form-field">
-
                         <label for="new-registration-closes">
                             Registration Closes
                         </label>
@@ -704,7 +659,6 @@ body {
                             Leave blank to close registration
                             when confirmed check-in opens.
                         </div>
-
                     </div>
 
                 </div>
@@ -739,9 +693,7 @@ body {
 
             <div class="form-field">
 
-                <label for="status-reason">
-                    Reason for Change
-                </label>
+                <label for="status-reason">Reason for Change</label>
 
                 <textarea id="status-reason"
                           minlength="3"
@@ -750,22 +702,17 @@ body {
                           placeholder="Enter the reason for this change..."></textarea>
 
                 <div class="form-help">
-                    This reason will be saved in the
-                    Event Status History.
+                    This reason will be saved in the Event Status History.
                 </div>
 
             </div>
 
             <label class="confirmation-row">
-
-                <input type="checkbox"
-                       id="status-confirmation"
-                       required>
+                <input type="checkbox" id="status-confirmation" required>
 
                 <span id="confirmation-text">
                     I confirm this event status change.
                 </span>
-
             </label>
 
             <div class="button-row">
@@ -787,8 +734,6 @@ body {
         </form>
 
     </section>
-
-    <!-- Event statistics -->
 
     <div class="statistics-grid">
 
@@ -813,7 +758,7 @@ body {
 
         <section class="panel" id="officials-panel">
 
-            <h2>Race Officials</h2>
+            <h2>Race Official</h2>
 
             <div class="detail-row">
                 <span>Race Host</span>
@@ -821,8 +766,8 @@ body {
             </div>
 
             <div class="detail-row">
-                <span>Co-Host</span>
-                <span id="race-cohost">Not Assigned</span>
+                <span>Host Participation</span>
+                <span id="host-participation">Not Selected</span>
             </div>
 
             <div class="detail-row">
@@ -986,8 +931,6 @@ body {
 
     </section>
 
-    <!-- Event status history -->
-
     <section class="panel" id="history-panel" hidden>
 
         <h2>Event Status History</h2>
@@ -1011,14 +954,11 @@ body {
 
         <div class="button-row">
 
-            <button class="secondary-button"
-                    id="history-refresh">
+            <button class="secondary-button" id="history-refresh">
                 Refresh History
             </button>
 
-            <button class="secondary-button"
-                    id="history-more"
-                    hidden>
+            <button class="secondary-button" id="history-more" hidden>
                 Load More History
             </button>
 
@@ -1034,8 +974,7 @@ body {
             Back to Event Administration
         </a>
 
-        <button class="secondary-button"
-                id="refresh-button">
+        <button class="secondary-button" id="refresh-button">
             Refresh Event
         </button>
 
@@ -1209,9 +1148,7 @@ function canPostpone() {
         currentEvent
         && isSeriesAdmin
         && !currentEvent.lineup_locked
-        && publishedStatuses.includes(
-            currentEvent.status
-        )
+        && publishedStatuses.includes(currentEvent.status)
         && !hasCheckInHistory()
     );
 }
@@ -1233,9 +1170,7 @@ function canCancel() {
         && isSeriesAdmin
         && !currentEvent.lineup_locked
         && (
-            publishedStatuses.includes(
-                currentEvent.status
-            )
+            publishedStatuses.includes(currentEvent.status)
             || currentEvent.status === 'postponed'
         )
     );
@@ -1284,9 +1219,19 @@ function updateActions() {
     enableAction('racers', true);
     enableAction('reserves', true);
 
-    // Race Control will be connected in a later step.
+    // Website Race Control handles race packages and imported results.
+    // Live timing takes place inside Sledders.
 
-    enableAction('race-control', false);
+    enableAction(
+        'race-control',
+        (isSeriesAdmin || isHost)
+            && event.event_type === 'championship'
+            && ![
+                'draft',
+                'cancelled',
+                'postponed'
+            ].includes(status)
+    );
 
     enableAction(
         'registration',
@@ -1336,31 +1281,16 @@ function renderEvent(seriesName, className) {
         + event.season
     );
 
-    setText(
-        'event-date',
-        formatTime(event.scheduled_start)
-    );
-
-    setText(
-        'event-status',
-        formatStatus(event.status)
-    );
+    setText('event-date', formatTime(event.scheduled_start));
+    setText('event-status', formatStatus(event.status));
 
     get('event-status').className =
         'status-badge status-' + event.status;
 
-    setText(
-        'map-name',
-        event.map_name || 'Not Specified'
-    );
+    setText('map-name', event.map_name || 'Not Specified');
+    setText('course-name', event.course_name || 'Not Specified');
 
-    setText(
-        'course-name',
-        event.course_name || 'Not Specified'
-    );
-
-    const isRCE =
-        event.event_type === 'classification';
+    const isRCE = event.event_type === 'classification';
 
     setText(
         'event-type',
@@ -1379,25 +1309,10 @@ function renderEvent(seriesName, className) {
         event.lineup_locked ? 'Locked' : 'Unlocked'
     );
 
-    setText(
-        'registration-limit',
-        event.registration_limit
-    );
-
-    setText(
-        'reserve-limit',
-        event.reserve_limit
-    );
-
-    setText(
-        'qualifying-attempts',
-        event.qualifying_attempts
-    );
-
-    setText(
-        'maximum-attempts',
-        event.maximum_qualifying_attempts
-    );
+    setText('registration-limit', event.registration_limit);
+    setText('reserve-limit', event.reserve_limit);
+    setText('qualifying-attempts', event.qualifying_attempts);
+    setText('maximum-attempts', event.maximum_qualifying_attempts);
 
     setText(
         'finals-capacity',
@@ -1474,9 +1389,7 @@ function renderEvent(seriesName, className) {
         formatTime(
             event.registration_closes
                 ? new Date(Math.min(
-                    new Date(
-                        event.registration_closes
-                    ).getTime(),
+                    new Date(event.registration_closes).getTime(),
                     checkinOpen.getTime()
                 ))
                 : checkinOpen
@@ -1510,10 +1423,6 @@ function renderEvent(seriesName, className) {
         item => item.official_role === 'host'
     );
 
-    const cohost = officials.find(
-        item => item.official_role === 'co_host'
-    );
-
     setText(
         'race-host',
         host
@@ -1522,16 +1431,17 @@ function renderEvent(seriesName, className) {
     );
 
     setText(
-        'race-cohost',
-        cohost
-            ? profileName(cohost.user_id)
-            : 'Not Assigned'
+        'host-participation',
+        !host || host.is_competing == null
+            ? 'Not Selected'
+            : host.is_competing
+                ? 'Competing'
+                : 'Officiating Only'
     );
 
     const confirmed = registrations.filter(
         rider => rider.registration_type === 'confirmed'
-            && ['registered', 'checked_in']
-                .includes(rider.status)
+            && ['registered', 'checked_in'].includes(rider.status)
     ).length;
 
     const reserves = registrations.filter(
@@ -1582,7 +1492,6 @@ function renderEvent(seriesName, className) {
     updateActions();
 
     if (activeRacerList) {
-
         renderRacerList(activeRacerList, false);
     }
 }
@@ -1606,12 +1515,10 @@ function renderRacerList(type, scroll = true) {
 
     const riders = registrations.filter(
         rider => rider.registration_type === type
-            && ['registered', 'checked_in']
-                .includes(rider.status)
+            && ['registered', 'checked_in'].includes(rider.status)
     );
 
-    get('racer-empty').hidden =
-        riders.length > 0;
+    get('racer-empty').hidden = riders.length > 0;
 
     for (const rider of riders) {
 
@@ -1644,8 +1551,6 @@ function renderRacerList(type, scroll = true) {
     }
 }
 
-// Load racer and administrator profile names.
-
 async function loadProfiles(userIds) {
 
     const ids = [...new Set(
@@ -1664,13 +1569,10 @@ async function loadProfiles(userIds) {
         if (error) throw error;
 
         for (const profile of data || []) {
-
             profiles.set(profile.id, profile);
         }
     }
 }
-
-// Event status management.
 
 function closeStatusForm() {
 
@@ -1679,11 +1581,8 @@ function closeStatusForm() {
     activeStatusAction = null;
 
     get('status-form').reset();
-
     get('status-form-panel').hidden = true;
-
     get('status-form-message').hidden = true;
-
     get('new-start').required = false;
 }
 
@@ -1717,7 +1616,6 @@ function openStatusForm(action) {
     activeStatusAction = action;
 
     get('status-form').reset();
-
     get('status-form-message').hidden = true;
 
     get('reschedule-fields').hidden =
@@ -1738,10 +1636,7 @@ function openStatusForm(action) {
 
     if (action === 'postpone') {
 
-        setText(
-            'status-form-title',
-            'Postpone Event'
-        );
+        setText('status-form-title', 'Postpone Event');
 
         setText(
             'status-warning',
@@ -1755,18 +1650,12 @@ function openStatusForm(action) {
             'I confirm that this event should be postponed.'
         );
 
-        setText(
-            'status-submit',
-            'Confirm Postponement'
-        );
+        setText('status-submit', 'Confirm Postponement');
     }
 
     if (action === 'reschedule') {
 
-        setText(
-            'status-form-title',
-            'Reschedule Event'
-        );
+        setText('status-form-title', 'Reschedule Event');
 
         setText(
             'status-warning',
@@ -1781,10 +1670,7 @@ function openStatusForm(action) {
             'I confirm the new event schedule.'
         );
 
-        setText(
-            'status-submit',
-            'Confirm New Schedule'
-        );
+        setText('status-submit', 'Confirm New Schedule');
 
         get('new-start').value = '';
 
@@ -1798,12 +1684,10 @@ function openStatusForm(action) {
         );
 
         get('new-registration-opens').value = '';
-
         get('new-registration-closes').value = '';
 
-        const timezone =
-            Intl.DateTimeFormat()
-                .resolvedOptions().timeZone;
+        const timezone = Intl.DateTimeFormat()
+            .resolvedOptions().timeZone;
 
         setText(
             'local-timezone',
@@ -1816,10 +1700,7 @@ function openStatusForm(action) {
 
     if (action === 'cancel') {
 
-        setText(
-            'status-form-title',
-            'Cancel Event'
-        );
+        setText('status-form-title', 'Cancel Event');
 
         setText(
             'status-warning',
@@ -1837,10 +1718,7 @@ function openStatusForm(action) {
             + 'reopened through the current cancellation system.'
         );
 
-        setText(
-            'status-submit',
-            'Confirm Cancellation'
-        );
+        setText('status-submit', 'Confirm Cancellation');
     }
 
     get('status-form-panel').hidden = false;
@@ -2000,7 +1878,6 @@ function setStatusSaving(saving) {
     savingStatus = saving;
 
     get('status-submit').disabled = saving;
-
     get('status-dismiss').disabled = saving;
 
     get('refresh-button').disabled =
@@ -2009,7 +1886,6 @@ function setStatusSaving(saving) {
     get('status-form')
         .querySelectorAll('input, textarea')
         .forEach(element => {
-
             element.disabled = saving;
         });
 
@@ -2035,8 +1911,7 @@ get('status-form').addEventListener(
 
         const action = activeStatusAction;
 
-        const reason =
-            get('status-reason').value.trim();
+        const reason = get('status-reason').value.trim();
 
         if (reason.length < 3) {
 
@@ -2080,9 +1955,8 @@ get('status-form').addEventListener(
 
                 successMessage =
                     'Event successfully postponed.';
-            }
 
-            else if (action === 'reschedule') {
+            } else if (action === 'reschedule') {
 
                 if (!canReschedule()) {
 
@@ -2098,9 +1972,8 @@ get('status-form').addEventListener(
 
                 successMessage =
                     'Event successfully rescheduled.';
-            }
 
-            else if (action === 'cancel') {
+            } else if (action === 'cancel') {
 
                 if (!canCancel()) {
 
@@ -2118,9 +1991,8 @@ get('status-form').addEventListener(
 
                 successMessage =
                     'Event successfully cancelled.';
-            }
 
-            else {
+            } else {
 
                 throw new Error(
                     'No valid status action was selected.'
@@ -2173,10 +2045,7 @@ get('status-form').addEventListener(
 
             setStatusSaving(false);
 
-            setText(
-                'status-submit',
-                originalLabel
-            );
+            setText('status-submit', originalLabel);
         }
 
         if (changeSaved) {
@@ -2215,8 +2084,6 @@ get('new-start').addEventListener(
     updateSchedulePreview
 );
 
-// Event status history.
-
 function renderHistoryRecord(record) {
 
     const card = document.createElement('article');
@@ -2245,7 +2112,6 @@ function renderHistoryRecord(record) {
         formatTime(record.created_at);
 
     heading.appendChild(transition);
-
     heading.appendChild(date);
 
     card.appendChild(heading);
@@ -2275,13 +2141,11 @@ function renderHistoryRecord(record) {
 
     if (previousTime !== newTime) {
 
-        const schedule =
-            document.createElement('div');
+        const schedule = document.createElement('div');
 
         schedule.className = 'history-schedule';
 
-        const oldDate =
-            document.createElement('div');
+        const oldDate = document.createElement('div');
 
         oldDate.textContent =
             'Previous Schedule: '
@@ -2289,8 +2153,7 @@ function renderHistoryRecord(record) {
                 record.previous_scheduled_start
             );
 
-        const newDate =
-            document.createElement('div');
+        const newDate = document.createElement('div');
 
         newDate.textContent =
             'New Schedule: '
@@ -2299,7 +2162,6 @@ function renderHistoryRecord(record) {
             );
 
         schedule.appendChild(oldDate);
-
         schedule.appendChild(newDate);
 
         card.appendChild(schedule);
@@ -2326,8 +2188,7 @@ async function loadHistory(reset = true) {
 
     if (historyLoading) return;
 
-    get('history-panel').hidden =
-        !isSeriesAdmin;
+    get('history-panel').hidden = !isSeriesAdmin;
 
     if (!isSeriesAdmin) {
 
@@ -2339,11 +2200,8 @@ async function loadHistory(reset = true) {
     historyLoading = true;
 
     get('history-refresh').disabled = true;
-
     get('history-more').disabled = true;
-
     get('history-error').hidden = true;
-
     get('history-empty').hidden = true;
 
     if (reset) {
@@ -2351,7 +2209,6 @@ async function loadHistory(reset = true) {
         historyOffset = 0;
 
         get('history-list').replaceChildren();
-
         get('history-more').hidden = true;
     }
 
@@ -2422,7 +2279,6 @@ async function loadHistory(reset = true) {
         historyLoading = false;
 
         get('history-refresh').disabled = false;
-
         get('history-more').disabled = false;
     }
 }
@@ -2436,8 +2292,6 @@ get('history-more').addEventListener(
     'click',
     () => loadHistory(false)
 );
-
-// Load event administration.
 
 async function loadEvent() {
 
@@ -2496,6 +2350,7 @@ async function loadEvent() {
             supabase.rpc('is_event_host', {
                 p_event_id: eventId
             })
+
         ]);
 
         if (adminResult.error) {
@@ -2510,14 +2365,9 @@ async function loadEvent() {
             throw hostResult.error;
         }
 
-        isSeriesAdmin =
-            Boolean(adminResult.data);
-
-        isEventOfficial =
-            Boolean(officialResult.data);
-
-        isHost =
-            Boolean(hostResult.data);
+        isSeriesAdmin = Boolean(adminResult.data);
+        isEventOfficial = Boolean(officialResult.data);
+        isHost = Boolean(hostResult.data);
 
         if (!isSeriesAdmin && !isEventOfficial) {
 
@@ -2526,8 +2376,6 @@ async function loadEvent() {
                 + 'permissions required.'
             );
         }
-
-        // Draft events do not require a status refresh.
 
         if (publishedStatuses.includes(event.status)) {
 
@@ -2541,8 +2389,6 @@ async function loadEvent() {
 
             if (refreshError) throw refreshError;
         }
-
-        // Reload the event after refreshing its status.
 
         const {
             data: refreshedEvent,
@@ -2587,8 +2433,9 @@ async function loadEvent() {
 
             supabase
                 .from('race_event_officials')
-                .select('user_id, official_role')
+                .select('user_id, official_role, is_competing')
                 .eq('event_id', eventId)
+
         ]);
 
         if (seriesResult.error) {
@@ -2637,18 +2484,16 @@ async function loadEvent() {
             ...registrationRows.map(
                 item => item.racer_id
             )
+
         ]);
 
         currentEvent = refreshedEvent;
-
         officials = officialsResult.data;
-
         registrations = registrationRows;
 
         closeStatusForm();
 
         get('loading-screen').hidden = true;
-
         get('main-content').hidden = false;
 
         renderEvent(
@@ -2683,7 +2528,6 @@ async function loadEvent() {
             document
                 .querySelectorAll('[data-action]')
                 .forEach(button => {
-
                     button.disabled = true;
                 });
         }
@@ -2724,9 +2568,7 @@ document.querySelectorAll('[data-action]')
 
                     window.location.href =
                         'admin-create-event.html?id='
-                        + encodeURIComponent(
-                            currentEvent.id
-                        );
+                        + encodeURIComponent(currentEvent.id);
 
                     break;
 
@@ -2744,15 +2586,21 @@ document.querySelectorAll('[data-action]')
 
                 case 'officials':
 
-                    if (!isSeriesAdmin && !isHost) {
-                        return;
-                    }
+                    if (!isSeriesAdmin && !isHost) return;
 
                     window.location.href =
                         'admin-event-officials.html?id='
-                        + encodeURIComponent(
-                            currentEvent.id
-                        );
+                        + encodeURIComponent(currentEvent.id);
+
+                    break;
+
+                case 'race-control':
+
+                    if (!isSeriesAdmin && !isHost) return;
+
+                    window.location.href =
+                        'admin-race-control.html?id='
+                        + encodeURIComponent(currentEvent.id);
 
                     break;
 
@@ -2762,9 +2610,7 @@ document.querySelectorAll('[data-action]')
 
                     window.location.href =
                         'admin-publish-event.html?id='
-                        + encodeURIComponent(
-                            currentEvent.id
-                        );
+                        + encodeURIComponent(currentEvent.id);
 
                     break;
 
@@ -2774,17 +2620,13 @@ document.querySelectorAll('[data-action]')
 
                     window.location.href =
                         'admin-event-registration.html?id='
-                        + encodeURIComponent(
-                            currentEvent.id
-                        );
+                        + encodeURIComponent(currentEvent.id);
 
                     break;
 
                 case 'schedule':
 
-                    if (
-                        currentEvent.status === 'postponed'
-                    ) {
+                    if (currentEvent.status === 'postponed') {
 
                         openStatusForm('reschedule');
 
