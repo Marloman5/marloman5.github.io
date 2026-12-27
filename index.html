@@ -3,17 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>VSHRA | Official Racing Website</title>
 
     <link rel="stylesheet" href="style.css">
 
     <style>
-        header nav[hidden] {
+
+        header nav[hidden],
+        .homepage-spotlight [hidden] {
             display: none !important;
         }
-    </style>
 
+        .homepage-spotlight {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .spotlight-section {
+            min-width: 0;
+        }
+
+        .spotlight-section .card {
+            box-sizing: border-box;
+        }
+
+        .spotlight-media {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #080808;
+            overflow: hidden;
+            border: 1px solid #333;
+            box-sizing: border-box;
+        }
+
+        .spotlight-media img,
+        .spotlight-media video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .spotlight-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .spotlight-controls button {
+            background: #111;
+            border: 1px solid #D4FF00;
+            color: #D4FF00;
+            padding: 9px 13px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .spotlight-controls button:hover:not(:disabled) {
+            background: #D4FF00;
+            color: #111;
+        }
+
+        .spotlight-controls button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .spotlight-caption {
+            color: #DDD;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+
+        .featured-rider-number {
+            color: #D4FF00;
+            font-size: 34px;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        .featured-rider-name {
+            font-size: 24px;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .featured-award {
+            color: #D4FF00;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        #highlight-counter {
+            color: #BBB;
+            font-size: 13px;
+        }
+
+        @media (max-width: 800px) {
+
+            .homepage-spotlight {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
 </head>
 
 <body>
@@ -72,6 +171,109 @@
 </section>
 
 <main class="container">
+
+    <!-- EVENT HIGHLIGHTS AND FEATURED RIDER -->
+
+    <div class="homepage-spotlight">
+
+        <section class="spotlight-section">
+
+            <h2 class="section-title">Event Highlights</h2>
+
+            <div class="card">
+
+                <p id="highlights-status" role="status">
+                    Loading event highlights...
+                </p>
+
+                <div
+                    id="highlight-media"
+                    class="spotlight-media"
+                    hidden>
+                </div>
+
+                <p
+                    id="highlight-caption"
+                    class="spotlight-caption"
+                    hidden>
+                </p>
+
+                <div
+                    id="highlight-controls"
+                    class="spotlight-controls"
+                    hidden>
+
+                    <button id="highlight-previous">
+                        Previous
+                    </button>
+
+                    <button id="highlight-play">
+                        Pause
+                    </button>
+
+                    <button id="highlight-sound" hidden>
+                        Unmute
+                    </button>
+
+                    <button id="highlight-next">
+                        Next
+                    </button>
+
+                    <span id="highlight-counter"></span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="spotlight-section">
+
+            <h2 class="section-title">Featured Rider</h2>
+
+            <div class="card">
+
+                <p id="featured-status" role="status">
+                    Loading featured rider...
+                </p>
+
+                <div id="featured-rider-content" hidden>
+
+                    <div
+                        id="featured-rider-media"
+                        class="spotlight-media"
+                        hidden>
+                    </div>
+
+                    <div
+                        id="featured-rider-number"
+                        class="featured-rider-number">
+                    </div>
+
+                    <h3
+                        id="featured-rider-name"
+                        class="featured-rider-name">
+                    </h3>
+
+                    <p
+                        id="featured-award-title"
+                        class="featured-award">
+                    </p>
+
+                    <p id="featured-award-event" hidden></p>
+
+                    <p id="featured-award-reason"></p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- REST OF HOMEPAGE -->
 
     <div class="content-layout">
 
@@ -259,6 +461,421 @@
 </footer>
 
 <script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+    import { supabase } from './supabase.js';
+
+    const bucket = supabase.storage.from('vshra-highlights');
+
+    const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const mediaBox = document.getElementById('highlight-media');
+    const captionBox = document.getElementById('highlight-caption');
+    const controls = document.getElementById('highlight-controls');
+    const status = document.getElementById('highlights-status');
+
+    const previous = document.getElementById('highlight-previous');
+    const next = document.getElementById('highlight-next');
+    const play = document.getElementById('highlight-play');
+    const sound = document.getElementById('highlight-sound');
+    const counter = document.getElementById('highlight-counter');
+
+    let highlights = [];
+    let currentIndex = 0;
+    let currentMedia = null;
+    let timer = null;
+    let playing = !reducedMotion;
+
+    function clearSlideTimer() {
+
+        clearTimeout(timer);
+
+        timer = null;
+
+    }
+
+    function updateControls() {
+
+        const isVideo =
+            currentMedia instanceof HTMLVideoElement;
+
+        previous.disabled = highlights.length < 2;
+        next.disabled = highlights.length < 2;
+
+        play.disabled =
+            highlights.length < 2 && !isVideo;
+
+        play.textContent = playing
+            ? 'Pause'
+            : 'Play';
+
+        sound.hidden = !isVideo;
+
+        if (isVideo) {
+
+            sound.textContent = currentMedia.muted
+                ? 'Unmute'
+                : 'Mute';
+
+        }
+
+        counter.textContent =
+            `${currentIndex + 1} / ${highlights.length}`;
+
+    }
+
+    function startPlayback() {
+
+        clearSlideTimer();
+
+        if (!playing || !currentMedia) return;
+
+        if (currentMedia instanceof HTMLVideoElement) {
+
+            const video = currentMedia;
+
+            video.play().catch(() => {
+
+                if (currentMedia !== video || !playing) return;
+
+                playing = false;
+
+                status.textContent =
+                    'Select Play to start the video.';
+
+                status.hidden = false;
+
+                updateControls();
+
+            });
+
+        } else if (highlights.length > 1) {
+
+            timer = setTimeout(() => {
+
+                showHighlight(currentIndex + 1);
+
+            }, 5000);
+
+        }
+
+    }
+
+    function showHighlight(index) {
+
+        if (!highlights.length) return;
+
+        clearSlideTimer();
+
+        if (currentMedia instanceof HTMLVideoElement) {
+
+            currentMedia.pause();
+
+        }
+
+        currentMedia = null;
+
+        currentIndex =
+            (index + highlights.length) % highlights.length;
+
+        const item = highlights[currentIndex];
+
+        const { data } = bucket.getPublicUrl(item.storage_path);
+
+        mediaBox.replaceChildren();
+
+        status.hidden = true;
+
+        captionBox.textContent = item.caption || '';
+        captionBox.hidden = !item.caption;
+
+        let media;
+
+        if (item.media_type === 'video') {
+
+            media = document.createElement('video');
+
+            media.src = data.publicUrl;
+            media.muted = true;
+            media.defaultMuted = true;
+            media.playsInline = true;
+            media.preload = 'metadata';
+            media.loop = highlights.length === 1;
+
+            media.setAttribute(
+                'aria-label',
+                item.caption || 'VSHRA event highlight video'
+            );
+
+            media.addEventListener('ended', () => {
+
+                if (currentMedia === media && playing) {
+
+                    showHighlight(currentIndex + 1);
+
+                }
+
+            });
+
+        } else {
+
+            media = document.createElement('img');
+
+            media.src = data.publicUrl;
+
+            media.alt =
+                item.alt_text ||
+                item.caption ||
+                'VSHRA event photograph';
+
+        }
+
+        media.addEventListener('error', () => {
+
+            if (currentMedia !== media) return;
+
+            clearSlideTimer();
+
+            playing = false;
+
+            status.textContent =
+                'This highlight could not be loaded.';
+
+            status.hidden = false;
+
+            updateControls();
+
+        });
+
+        currentMedia = media;
+
+        mediaBox.appendChild(media);
+        mediaBox.hidden = false;
+
+        controls.hidden = false;
+
+        updateControls();
+        startPlayback();
+
+    }
+
+    previous.addEventListener('click', () => {
+
+        showHighlight(currentIndex - 1);
+
+    });
+
+    next.addEventListener('click', () => {
+
+        showHighlight(currentIndex + 1);
+
+    });
+
+    play.addEventListener('click', () => {
+
+        playing = !playing;
+
+        if (playing) {
+
+            status.hidden = true;
+
+            startPlayback();
+
+        } else {
+
+            clearSlideTimer();
+
+            if (currentMedia instanceof HTMLVideoElement) {
+
+                currentMedia.pause();
+
+            }
+
+        }
+
+        updateControls();
+
+    });
+
+    sound.addEventListener('click', () => {
+
+        if (!(currentMedia instanceof HTMLVideoElement)) return;
+
+        currentMedia.muted = !currentMedia.muted;
+
+        updateControls();
+
+    });
+
+    async function loadHighlights() {
+
+        const { data, error } = await supabase
+            .from('homepage_highlights')
+            .select(
+                'id, media_type, storage_path, caption, alt_text'
+            )
+            .eq('is_published', true)
+            .order('display_order', { ascending: true })
+            .order('created_at', { ascending: true });
+
+        if (error) throw error;
+
+        highlights = data || [];
+
+        if (!highlights.length) {
+
+            status.textContent =
+                'Event highlights will appear here after racing begins.';
+
+            return;
+
+        }
+
+        showHighlight(0);
+
+    }
+
+    async function loadFeaturedRider() {
+
+        const featuredStatus =
+            document.getElementById('featured-status');
+
+        const content =
+            document.getElementById('featured-rider-content');
+
+        const { data: rider, error } = await supabase
+            .from('featured_riders')
+            .select('*')
+            .eq('is_featured', true)
+            .eq('is_published', true)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!rider) {
+
+            featuredStatus.textContent =
+                'The first featured rider has not been announced.';
+
+            return;
+
+        }
+
+        document.getElementById(
+            'featured-rider-number'
+        ).textContent = '#' + rider.racer_number;
+
+        document.getElementById(
+            'featured-rider-name'
+        ).textContent = rider.rider_name;
+
+        document.getElementById(
+            'featured-award-title'
+        ).textContent = rider.award_title;
+
+        document.getElementById(
+            'featured-award-reason'
+        ).textContent = rider.recognition_reason;
+
+        if (rider.storage_path) {
+
+            const { data } = bucket.getPublicUrl(
+                rider.storage_path
+            );
+
+            const riderMediaBox = document.getElementById(
+                'featured-rider-media'
+            );
+
+            let media;
+
+            if (rider.media_type === 'video') {
+
+                media = document.createElement('video');
+
+                media.src = data.publicUrl;
+                media.muted = true;
+                media.defaultMuted = true;
+                media.autoplay = !reducedMotion;
+                media.playsInline = true;
+                media.loop = true;
+                media.controls = true;
+
+            } else {
+
+                media = document.createElement('img');
+
+                media.src = data.publicUrl;
+                media.alt = rider.rider_name;
+
+            }
+
+            media.addEventListener('error', () => {
+
+                riderMediaBox.hidden = true;
+
+            });
+
+            riderMediaBox.replaceChildren(media);
+            riderMediaBox.hidden = false;
+
+        }
+
+        featuredStatus.hidden = true;
+        content.hidden = false;
+
+        if (rider.event_id) {
+
+            const { data: event } = await supabase
+                .from('race_events')
+                .select('name')
+                .eq('id', rider.event_id)
+                .maybeSingle();
+
+            if (event) {
+
+                const eventLabel = document.getElementById(
+                    'featured-award-event'
+                );
+
+                eventLabel.textContent = event.name;
+                eventLabel.hidden = false;
+
+            }
+
+        }
+
+    }
+
+    loadHighlights().catch((error) => {
+
+        console.error(error);
+
+        status.textContent =
+            'Event highlights are currently unavailable.';
+
+        status.hidden = false;
+
+    });
+
+    loadFeaturedRider().catch((error) => {
+
+        console.error(error);
+
+        const featuredStatus =
+            document.getElementById('featured-status');
+
+        featuredStatus.textContent =
+            'Featured rider information is currently unavailable.';
+
+        featuredStatus.hidden = false;
+
+    });
+
+</script>
 
 </body>
 </html>
