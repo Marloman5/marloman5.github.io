@@ -1,18 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administration | VSHRA</title>
-
     <link rel="stylesheet" href="style.css">
 
     <style>
-
         [hidden] {
             display: none !important;
         }
@@ -270,771 +264,542 @@
             .admin-stat-label {
                 font-size: 10px;
             }
-
         }
-
     </style>
-
 </head>
 
 <body>
 
-    <header>
+<header>
+    <a href="index.html">
+        <img src="banner.png"
+             alt="VSHRA"
+             style="width:100%; display:block;">
+    </a>
+</header>
 
-        <a href="index.html">
+<main class="admin-container">
 
-            <img src="banner.png"
-                 alt="VSHRA"
-                 style="width:100%; display:block;">
+    <p id="loading-message">
+        Verifying administrator permissions...
+    </p>
 
+    <div id="access-denied" class="admin-error" hidden>
+
+        <h2>Access Denied</h2>
+
+        <p>
+            You do not have permission to access
+            VSHRA Administration.
+        </p>
+
+        <a href="index.html" class="admin-home">
+            Return Home
         </a>
 
-    </header>
+    </div>
 
-    <main class="admin-container">
+    <div id="admin-content" hidden>
 
-        <p id="loading-message">
-            Verifying administrator permissions...
-        </p>
+        <section class="admin-header" id="admin-header">
 
-        <div id="access-denied"
-             class="admin-error" hidden>
+            <h1 id="admin-title">
+                VSHRA ADMINISTRATION
+            </h1>
 
-            <h2>Access Denied</h2>
-
-            <p>
-                You do not have permission to access
-                VSHRA Administration.
+            <p class="admin-subtitle" id="admin-subtitle">
+                Association Control Panel
             </p>
 
-            <a href="index.html"
-               class="admin-home">
-                Return Home
-            </a>
-
-        </div>
-
-        <div id="admin-content" hidden>
-
-            <section class="admin-header"
-                     id="admin-header">
-
-                <h1 id="admin-title">
-                    VSHRA ADMINISTRATION
-                </h1>
-
-                <p class="admin-subtitle"
-                   id="admin-subtitle">
-                    Association Control Panel
-                </p>
-
-                <div class="admin-welcome"
-                     id="admin-welcome">
-                    Welcome, Administrator
-                </div>
-
-            </section>
-
-            <section class="admin-stats">
-
-                <div class="admin-stat">
-
-                    <span class="admin-stat-value"
-                          id="racer-count">—</span>
-
-                    <span class="admin-stat-label">
-                        Approved Racers
-                    </span>
-
-                </div>
-
-                <div class="admin-stat">
-
-                    <span class="admin-stat-value"
-                          id="unclassified-count">—</span>
-
-                    <span class="admin-stat-label">
-                        Unclassified Racers
-                    </span>
-
-                </div>
-
-                <div class="admin-stat">
-
-                    <span class="admin-stat-value"
-                          id="series-count">—</span>
-
-                    <span class="admin-stat-label">
-                        Approved Series
-                    </span>
-
-                </div>
-
-            </section>
-
-            <div id="statistics-warning"
-                 class="admin-warning"
-                 hidden>
+            <div class="admin-welcome" id="admin-welcome">
+                Welcome, Administrator
             </div>
 
-            <h2 class="admin-section-title">
-                Management Center
-            </h2>
+        </section>
 
-            <section class="admin-grid">
+        <section class="admin-stats">
 
-                <!-- Manage Racers -->
-
-                <a class="admin-tile"
-                   href="admin-racers.html">
-
-                    <span class="admin-icon">👥</span>
-
-                    <span class="admin-tile-title">
-                        Manage Racers
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Manage racer accounts, race numbers,
-                        classifications and classification settings.
-                    </span>
-
-                    <span class="admin-available">
-                        AVAILABLE
-                    </span>
-
-                </a>
-
-                <!-- Manage Registrations -->
-
-                <a class="admin-tile"
-                   href="admin-racers.html">
-
-                    <span class="admin-icon">📋</span>
-
-                    <span class="admin-tile-title">
-                        Manage Registrations
-                    </span>
-
-                    <span class="admin-tile-description">
-                        View series registrations and
-                        manage racer registration status.
-                    </span>
-
-                    <span class="admin-available">
-                        AVAILABLE
-                    </span>
-
-                </a>
-
-                <!-- Manage Events -->
-
-                <a class="admin-tile"
-                   href="admin-events.html">
-
-                    <span class="admin-icon">📅</span>
-
-                    <span class="admin-tile-title">
-                        Manage Events
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Create races, manage schedules,
-                        registrations and event officials.
-                    </span>
-
-                    <span class="admin-available">
-                        AVAILABLE
-                    </span>
-
-                </a>
-
-                <!-- Championships -->
-
-                <button class="admin-tile"
-                        type="button"
-                        data-feature="Championships">
-
-                    <span class="admin-icon">🏆</span>
-
-                    <span class="admin-tile-title">
-                        Championships
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Manage seasons, points
-                        and championship titles.
-                    </span>
-
-                    <span class="admin-coming-soon">
-                        COMING SOON
-                    </span>
-
-                </button>
-
-                <!-- Race Control -->
-
-                <button class="admin-tile"
-                        type="button"
-                        data-feature="Race Control">
-
-                    <span class="admin-icon">⏱️</span>
-
-                    <span class="admin-tile-title">
-                        Race Control
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Live timing, scoring
-                        and official results.
-                    </span>
-
-                    <span class="admin-coming-soon">
-                        COMING SOON
-                    </span>
-
-                </button>
-
-                <!-- Manage Officials -->
-
-                <button class="admin-tile"
-                        type="button"
-                        data-feature="Manage Officials">
-
-                    <span class="admin-icon">🛡️</span>
-
-                    <span class="admin-tile-title">
-                        Manage Officials
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Assign administrators,
-                        hosts and co-hosts.
-                    </span>
-
-                    <span class="admin-coming-soon">
-                        COMING SOON
-                    </span>
-
-                </button>
-
-                <!-- Manage Series -->
-
-                <button class="admin-tile"
-                        type="button"
-                        data-feature="Manage Series">
-
-                    <span class="admin-icon">🏁</span>
-
-                    <span class="admin-tile-title">
-                        Manage Series
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Manage official and future
-                        community racing series.
-                    </span>
-
-                    <span class="admin-coming-soon">
-                        COMING SOON
-                    </span>
-
-                </button>
-
-                <!-- Manage News -->
-
-                <button class="admin-tile"
-                        type="button"
-                        data-feature="Manage News">
-
-                    <span class="admin-icon">📰</span>
-
-                    <span class="admin-tile-title">
-                        Manage News
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Publish announcements
-                        and racing news.
-                    </span>
-
-                    <span class="admin-coming-soon">
-                        COMING SOON
-                    </span>
-
-                </button>
-
-                <!-- Site Settings -->
-
-                <button class="admin-tile"
-                        type="button"
-                        data-feature="Site Settings">
-
-                    <span class="admin-icon">⚙️</span>
-
-                    <span class="admin-tile-title">
-                        Site Settings
-                    </span>
-
-                    <span class="admin-tile-description">
-                        Manage association-wide
-                        website settings.
-                    </span>
-
-                    <span class="admin-coming-soon">
-                        COMING SOON
-                    </span>
-
-                </button>
-
-            </section>
-
-            <div class="admin-security"
-                 id="admin-security">
-
-                Authorized Administrator Access
-
+            <div class="admin-stat">
+                <span class="admin-stat-value" id="racer-count">—</span>
+                <span class="admin-stat-label">Approved Racers</span>
             </div>
 
-            <a href="index.html"
-               class="admin-home">
-                Return Home
+            <div class="admin-stat">
+                <span class="admin-stat-value" id="unclassified-count">—</span>
+                <span class="admin-stat-label">Unclassified Racers</span>
+            </div>
+
+            <div class="admin-stat">
+                <span class="admin-stat-value" id="series-count">—</span>
+                <span class="admin-stat-label">Approved Series</span>
+            </div>
+
+        </section>
+
+        <div id="statistics-warning" class="admin-warning" hidden></div>
+
+        <h2 class="admin-section-title">
+            Management Center
+        </h2>
+
+        <section class="admin-grid">
+
+            <a class="admin-tile" href="admin-racers.html">
+
+                <span class="admin-icon">👥</span>
+
+                <span class="admin-tile-title">
+                    Manage Racers
+                </span>
+
+                <span class="admin-tile-description">
+                    Manage racer accounts, race numbers,
+                    classifications and classification settings.
+                </span>
+
+                <span class="admin-available">AVAILABLE</span>
+
             </a>
 
+            <a class="admin-tile" href="admin-racers.html">
+
+                <span class="admin-icon">📋</span>
+
+                <span class="admin-tile-title">
+                    Manage Registrations
+                </span>
+
+                <span class="admin-tile-description">
+                    View series registrations and manage
+                    racer registration status.
+                </span>
+
+                <span class="admin-available">AVAILABLE</span>
+
+            </a>
+
+            <a class="admin-tile" href="admin-events.html">
+
+                <span class="admin-icon">📅</span>
+
+                <span class="admin-tile-title">
+                    Manage Events
+                </span>
+
+                <span class="admin-tile-description">
+                    Create races, manage schedules,
+                    registrations and event officials.
+                </span>
+
+                <span class="admin-available">AVAILABLE</span>
+
+            </a>
+
+            <a class="admin-tile"
+               href="admin-highlights.html"
+               id="founder-homepage-media"
+               hidden>
+
+                <span class="admin-icon">🎬</span>
+
+                <span class="admin-tile-title">
+                    Homepage Media
+                </span>
+
+                <span class="admin-tile-description">
+                    Manage event highlights, photos,
+                    clips and Featured Rider awards.
+                </span>
+
+                <span class="admin-available">AVAILABLE</span>
+
+            </a>
+
+            <button class="admin-tile"
+                    type="button"
+                    data-feature="Championships">
+
+                <span class="admin-icon">🏆</span>
+
+                <span class="admin-tile-title">
+                    Championships
+                </span>
+
+                <span class="admin-tile-description">
+                    Manage seasons, points and championship titles.
+                </span>
+
+                <span class="admin-coming-soon">COMING SOON</span>
+
+            </button>
+
+            <button class="admin-tile"
+                    type="button"
+                    data-feature="Race Control">
+
+                <span class="admin-icon">⏱️</span>
+
+                <span class="admin-tile-title">
+                    Race Control
+                </span>
+
+                <span class="admin-tile-description">
+                    Live timing, scoring and official results.
+                </span>
+
+                <span class="admin-coming-soon">COMING SOON</span>
+
+            </button>
+
+            <button class="admin-tile"
+                    type="button"
+                    data-feature="Manage Officials">
+
+                <span class="admin-icon">🛡️</span>
+
+                <span class="admin-tile-title">
+                    Manage Officials
+                </span>
+
+                <span class="admin-tile-description">
+                    Assign administrators, hosts and co-hosts.
+                </span>
+
+                <span class="admin-coming-soon">COMING SOON</span>
+
+            </button>
+
+            <button class="admin-tile"
+                    type="button"
+                    data-feature="Manage Series">
+
+                <span class="admin-icon">🏁</span>
+
+                <span class="admin-tile-title">
+                    Manage Series
+                </span>
+
+                <span class="admin-tile-description">
+                    Manage official and future community racing series.
+                </span>
+
+                <span class="admin-coming-soon">COMING SOON</span>
+
+            </button>
+
+            <button class="admin-tile"
+                    type="button"
+                    data-feature="Manage News">
+
+                <span class="admin-icon">📰</span>
+
+                <span class="admin-tile-title">
+                    Manage News
+                </span>
+
+                <span class="admin-tile-description">
+                    Publish announcements and racing news.
+                </span>
+
+                <span class="admin-coming-soon">COMING SOON</span>
+
+            </button>
+
+            <button class="admin-tile"
+                    type="button"
+                    data-feature="Site Settings">
+
+                <span class="admin-icon">⚙️</span>
+
+                <span class="admin-tile-title">
+                    Site Settings
+                </span>
+
+                <span class="admin-tile-description">
+                    Manage association-wide website settings.
+                </span>
+
+                <span class="admin-coming-soon">COMING SOON</span>
+
+            </button>
+
+        </section>
+
+        <div class="admin-security" id="admin-security">
+            Authorized Administrator Access
         </div>
 
-    </main>
+        <a href="index.html" class="admin-home">
+            Return Home
+        </a>
 
-    <footer>
+    </div>
 
-        <p>
-            VSHRA | Virtual Snowmobile Hillclimb
-            Racing Association
-        </p>
+</main>
 
-        <p>
-            Independent virtual racing organization.
-        </p>
+<footer>
 
-    </footer>
+    <p>
+        VSHRA | Virtual Snowmobile Hillclimb Racing Association
+    </p>
 
-    <script type="module"
-            src="account.js?v=5"></script>
+    <p>
+        Independent virtual racing organization.
+    </p>
 
-    <script type="module">
+</footer>
 
-        import { supabase } from './supabase.js';
+<script type="module" src="account.js?v=5"></script>
 
+<script type="module">
 
-        const get = id => document.getElementById(id);
+    import { supabase } from './supabase.js';
 
+    const get = id => document.getElementById(id);
 
-        function setText(id, value) {
+    function setText(id, value) {
 
-            get(id).textContent = value;
+        get(id).textContent = value;
+
+    }
+
+    function showStatisticsWarning(message) {
+
+        const warning = get('statistics-warning');
+
+        if (warning.hidden) {
+
+            warning.textContent = message;
+
+        } else {
+
+            warning.textContent += ' ' + message;
 
         }
 
+        warning.hidden = false;
 
-        function showStatisticsWarning(message) {
+    }
 
-            const warning = get('statistics-warning');
+    async function loadRacerStatistics() {
 
-            if (warning.hidden) {
+        const pageSize = 500;
+        let offset = 0;
 
-                warning.textContent = message;
+        const approvedRacers = new Set();
+        const unclassifiedRacers = new Set();
 
-            } else {
+        while (true) {
 
-                warning.textContent += ' ' + message;
+            const result = await supabase
+                .from('series_memberships')
+                .select(`
+                    id,
+                    racer_id,
+                    classification_id,
+                    series!inner(status)
+                `)
+                .eq('status', 'approved')
+                .eq('series.status', 'approved')
+                .order('id', { ascending: true })
+                .range(offset, offset + pageSize - 1);
+
+            if (result.error) {
+
+                throw result.error;
 
             }
 
-            warning.hidden = false;
+            const memberships = result.data || [];
 
-        }
+            for (const membership of memberships) {
 
+                approvedRacers.add(membership.racer_id);
 
-        async function loadRacerStatistics() {
+                if (!membership.classification_id) {
 
-            const pageSize = 500;
-
-            let offset = 0;
-
-            const approvedRacers = new Set();
-
-            const unclassifiedRacers = new Set();
-
-
-            while (true) {
-
-                const result = await supabase
-
-                    .from('series_memberships')
-
-                    .select(`
-
-                        id,
-
-                        racer_id,
-
-                        classification_id,
-
-                        series!inner(status)
-
-                    `)
-
-                    .eq('status', 'approved')
-
-                    .eq('series.status', 'approved')
-
-                    .order('id', { ascending: true })
-
-                    .range(
-
-                        offset,
-
-                        offset + pageSize - 1
-
-                    );
-
-
-                if (result.error) {
-
-                    throw result.error;
+                    unclassifiedRacers.add(membership.racer_id);
 
                 }
 
-
-                const memberships = result.data || [];
-
-
-                for (const membership of memberships) {
-
-                    approvedRacers.add(
-
-                        membership.racer_id
-
-                    );
-
-
-                    if (!membership.classification_id) {
-
-                        unclassifiedRacers.add(
-
-                            membership.racer_id
-
-                        );
-
-                    }
-
-                }
-
-
-                if (memberships.length < pageSize) {
-
-                    break;
-
-                }
-
-
-                offset += memberships.length;
-
             }
 
+            if (memberships.length < pageSize) break;
 
-            return {
-
-                approved: approvedRacers.size,
-
-                unclassified: unclassifiedRacers.size
-
-            };
+            offset += memberships.length;
 
         }
 
+        return {
 
-        async function loadStatistics() {
+            approved: approvedRacers.size,
+            unclassified: unclassifiedRacers.size
 
-            const results = await Promise.allSettled([
+        };
 
-                loadRacerStatistics(),
+    }
 
-                supabase
+    async function loadStatistics() {
 
-                    .from('series')
+        const results = await Promise.allSettled([
 
-                    .select('id', {
+            loadRacerStatistics(),
 
-                        count: 'exact',
+            supabase
+                .from('series')
+                .select('id', {
+                    count: 'exact',
+                    head: true
+                })
+                .eq('status', 'approved')
 
-                        head: true
+        ]);
 
-                    })
+        const racerResult = results[0];
+        const seriesResult = results[1];
 
-                    .eq('status', 'approved')
+        if (racerResult.status === 'fulfilled') {
 
-            ]);
+            setText('racer-count', racerResult.value.approved);
+            setText('unclassified-count', racerResult.value.unclassified);
 
+        } else {
 
-            const racerResult = results[0];
+            setText('racer-count', '—');
+            setText('unclassified-count', '—');
 
-            const seriesResult = results[1];
-
-
-            if (racerResult.status === 'fulfilled') {
-
-                setText(
-
-                    'racer-count',
-
-                    racerResult.value.approved
-
-                );
-
-
-                setText(
-
-                    'unclassified-count',
-
-                    racerResult.value.unclassified
-
-                );
-
-            } else {
-
-                setText('racer-count', '—');
-
-                setText('unclassified-count', '—');
-
-                showStatisticsWarning(
-
-                    'Unable to load racer statistics. '
-
-                    + (
-
-                        racerResult.reason?.message
-
-                        || ''
-
-                    )
-
-                );
-
-            }
-
-
-            if (
-
-                seriesResult.status === 'fulfilled'
-
-                && !seriesResult.value.error
-
-            ) {
-
-                setText(
-
-                    'series-count',
-
-                    seriesResult.value.count ?? '—'
-
-                );
-
-            } else {
-
-                setText('series-count', '—');
-
-                showStatisticsWarning(
-
-                    'Unable to load the approved series count.'
-
-                );
-
-            }
-
-        }
-
-
-        async function loadAdmin() {
-
-            const {
-
-                data: { user },
-
-                error: authError
-
-            } = await supabase.auth.getUser();
-
-
-            if (authError || !user) {
-
-                window.location.replace('login.html');
-
-                return;
-
-            }
-
-
-            const adminResult = await supabase.rpc(
-
-                'is_admin'
-
+            showStatisticsWarning(
+                'Unable to load racer statistics. ' +
+                (racerResult.reason?.message || '')
             );
 
+        }
 
-            if (adminResult.error) {
+        if (
+            seriesResult.status === 'fulfilled' &&
+            !seriesResult.value.error
+        ) {
 
-                throw adminResult.error;
+            setText('series-count', seriesResult.value.count ?? '—');
 
-            }
+        } else {
 
+            setText('series-count', '—');
 
-            if (adminResult.data !== true) {
-
-                get('loading-message').hidden = true;
-
-                get('access-denied').hidden = false;
-
-                return;
-
-            }
-
-
-            const [
-
-                founderResult,
-
-                profileResult
-
-            ] = await Promise.all([
-
-                supabase.rpc('is_founder'),
-
-                supabase
-
-                    .from('profiles')
-
-                    .select('display_name')
-
-                    .eq('id', user.id)
-
-                    .maybeSingle()
-
-            ]);
-
-
-            const isFounder =
-
-                !founderResult.error
-
-                && founderResult.data === true;
-
-
-            const name =
-
-                profileResult.data?.display_name
-
-                || 'Administrator';
-
-
-            setText(
-
-                'admin-welcome',
-
-                'Welcome, ' + name
-
+            showStatisticsWarning(
+                'Unable to load the approved series count.'
             );
 
+        }
 
-            if (isFounder) {
+    }
 
-                get('admin-header')
+    async function loadAdmin() {
 
-                    .classList.add('founder');
+        const {
+            data: { user },
+            error: authError
+        } = await supabase.auth.getUser();
 
+        if (authError || !user) {
 
-                get('admin-security')
+            window.location.replace('login.html');
+            return;
 
-                    .classList.add('founder');
+        }
 
+        const adminResult = await supabase.rpc('is_admin');
 
-                setText(
+        if (adminResult.error) throw adminResult.error;
 
-                    'admin-title',
-
-                    '♛ VSHRA ADMINISTRATION'
-
-                );
-
-
-                setText(
-
-                    'admin-subtitle',
-
-                    'Owner & Creator Control Panel'
-
-                );
-
-
-                setText(
-
-                    'admin-security',
-
-                    '♛ Authorized Founder Access'
-
-                );
-
-            }
-
+        if (adminResult.data !== true) {
 
             get('loading-message').hidden = true;
+            get('access-denied').hidden = false;
 
-            get('admin-content').hidden = false;
-
-
-            await loadStatistics();
+            return;
 
         }
 
+        const [founderResult, profileResult] = await Promise.all([
 
-        document
+            supabase.rpc('is_founder'),
 
-            .querySelectorAll('.admin-tile[data-feature]')
+            supabase
+                .from('profiles')
+                .select('display_name')
+                .eq('id', user.id)
+                .maybeSingle()
 
-            .forEach(tile => {
+        ]);
 
-                tile.addEventListener('click', () => {
+        const isFounder =
+            !founderResult.error &&
+            founderResult.data === true;
 
-                    alert(
+        const name =
+            profileResult.data?.display_name || 'Administrator';
 
-                        tile.dataset.feature
+        setText('admin-welcome', 'Welcome, ' + name);
 
-                        + ' is currently under development.'
+        if (isFounder) {
 
-                    );
+            get('founder-homepage-media').hidden = false;
 
-                });
+            get('admin-header').classList.add('founder');
+            get('admin-security').classList.add('founder');
+
+            setText(
+                'admin-title',
+                '♛ VSHRA ADMINISTRATION'
+            );
+
+            setText(
+                'admin-subtitle',
+                'Owner & Creator Control Panel'
+            );
+
+            setText(
+                'admin-security',
+                '♛ Authorized Founder Access'
+            );
+
+        }
+
+        get('loading-message').hidden = true;
+        get('admin-content').hidden = false;
+
+        await loadStatistics();
+
+    }
+
+    document
+        .querySelectorAll('.admin-tile[data-feature]')
+        .forEach(tile => {
+
+            tile.addEventListener('click', () => {
+
+                alert(
+                    tile.dataset.feature +
+                    ' is currently under development.'
+                );
 
             });
 
-
-        loadAdmin().catch(error => {
-
-            setText(
-
-                'loading-message',
-
-                'Unable to load administration: '
-
-                + error.message
-
-            );
-
-            get('loading-message').hidden = false;
-
         });
 
-    </script>
+    loadAdmin().catch(error => {
+
+        setText(
+            'loading-message',
+            'Unable to load administration: ' + error.message
+        );
+
+        get('loading-message').hidden = false;
+
+    });
+
+</script>
 
 </body>
 </html>
