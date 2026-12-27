@@ -1,273 +1,257 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Event Editor | VSHRA</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Editor | VSHRA</title>
+    <link rel="stylesheet" href="style.css">
 
-<link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --yellow: #D4FF00;
+            --black: #111111;
+            --panel: #1C1C1C;
+            --border: #383838;
+            --muted: #AAAAAA;
+        }
 
-<style>
-:root {
-    --yellow: #D4FF00;
-    --black: #111111;
-    --panel: #1C1C1C;
-    --border: #383838;
-    --muted: #AAAAAA;
-}
+        * { box-sizing: border-box; }
 
-* {
-    box-sizing: border-box;
-}
+        body {
+            margin: 0;
+            background: var(--black);
+            color: white;
+            font-family: Arial, sans-serif;
+            color-scheme: dark;
+        }
 
-body {
-    margin: 0;
-    background: var(--black);
-    color: white;
-    font-family: Arial, sans-serif;
-    color-scheme: dark;
-}
+        [hidden] { display: none !important; }
 
-[hidden] {
-    display: none !important;
-}
+        .admin-banner {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
 
-.admin-banner {
-    display: block;
-    width: 100%;
-    height: auto;
-}
+        .editor {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
 
-.editor {
-    max-width: 1100px;
-    margin: 30px auto;
-    padding: 0 20px;
-}
+        h1, h2 {
+            color: var(--yellow);
+            text-transform: uppercase;
+        }
 
-h1, h2 {
-    color: var(--yellow);
-    text-transform: uppercase;
-}
+        h1 { margin-bottom: 8px; }
 
-h1 {
-    margin-bottom: 8px;
-}
+        h2 {
+            font-size: 18px;
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
 
-h2 {
-    font-size: 18px;
-    margin-top: 0;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-}
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 25px;
+        }
 
-.subtitle {
-    color: var(--muted);
-    margin-bottom: 25px;
-}
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
 
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 25px;
-    margin-bottom: 20px;
-}
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-}
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+        .full-width { grid-column: 1 / -1; }
 
-.full-width {
-    grid-column: 1 / -1;
-}
+        label {
+            font-size: 14px;
+            font-weight: bold;
+        }
 
-label {
-    font-size: 14px;
-    font-weight: bold;
-}
+        input, select, textarea {
+            width: 100%;
+            background: #111111;
+            border: 1px solid #444444;
+            border-radius: 4px;
+            padding: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+        }
 
-input, select, textarea {
-    width: 100%;
-    background: #111111;
-    border: 1px solid #444444;
-    border-radius: 4px;
-    padding: 12px;
-    color: white;
-    font-family: inherit;
-    font-size: 15px;
-}
+        input:focus, select:focus, textarea:focus {
+            outline: 1px solid var(--yellow);
+            border-color: var(--yellow);
+        }
 
-input:focus, select:focus, textarea:focus {
-    outline: 1px solid var(--yellow);
-    border-color: var(--yellow);
-}
+        input:disabled,
+        select:disabled,
+        textarea:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
 
-input:disabled,
-select:disabled,
-textarea:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
 
-textarea {
-    min-height: 120px;
-    resize: vertical;
-}
+        .help {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
 
-.help {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.5;
-}
+        .notice {
+            background: #242819;
+            border: 1px solid #59652B;
+            border-radius: 4px;
+            padding: 15px;
+            color: var(--yellow);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
 
-.notice {
-    background: #242819;
-    border: 1px solid #59652B;
-    border-radius: 4px;
-    padding: 15px;
-    color: var(--yellow);
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 20px;
-}
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+        }
 
-.checkbox-field {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 0;
-}
+        .checkbox-field input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--yellow);
+        }
 
-.checkbox-field input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--yellow);
-}
+        .schedule-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
 
-.schedule-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
-}
+        .schedule-row:last-child {
+            border-bottom: none;
+        }
 
-.schedule-row:last-child {
-    border-bottom: none;
-}
+        .schedule-row span:first-child {
+            color: var(--muted);
+        }
 
-.schedule-row span:first-child {
-    color: var(--muted);
-}
+        .schedule-row span:last-child {
+            text-align: right;
+        }
 
-.schedule-row span:last-child {
-    text-align: right;
-}
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
 
-.button-row {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 30px;
-}
+        .primary-button,
+        .secondary-button {
+            display: inline-block;
+            padding: 14px 22px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            font-family: inherit;
+            cursor: pointer;
+        }
 
-.primary-button,
-.secondary-button {
-    display: inline-block;
-    padding: 14px 22px;
-    border-radius: 4px;
-    font-size: 14px;
-    font-weight: bold;
-    text-decoration: none;
-    font-family: inherit;
-    cursor: pointer;
-}
+        .primary-button {
+            background: var(--yellow);
+            color: black;
+            border: 1px solid var(--yellow);
+        }
 
-.primary-button {
-    background: var(--yellow);
-    color: black;
-    border: 1px solid var(--yellow);
-}
+        .primary-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
-.primary-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
+        .secondary-button {
+            background: #222222;
+            color: white;
+            border: 1px solid #444444;
+        }
 
-.secondary-button {
-    background: #222222;
-    color: white;
-    border: 1px solid #444444;
-}
+        #loading-screen {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--yellow);
+        }
 
-#loading-screen {
-    text-align: center;
-    padding: 80px 20px;
-    color: var(--yellow);
-}
+        #message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            line-height: 1.5;
+        }
 
-#message {
-    padding: 15px;
-    margin-bottom: 20px;
-    border-radius: 4px;
-    line-height: 1.5;
-}
+        #message.error {
+            background: #301515;
+            color: #FFAAAA;
+            border: 1px solid #A33A3A;
+        }
 
-#message.error {
-    background: #301515;
-    color: #FFAAAA;
-    border: 1px solid #A33A3A;
-}
+        #message.success {
+            background: #17250D;
+            color: var(--yellow);
+            border: 1px solid #669933;
+        }
 
-#message.success {
-    background: #17250D;
-    color: var(--yellow);
-    border: 1px solid #669933;
-}
+        @media (max-width: 600px) {
+            .editor {
+                padding: 0 10px;
+                margin-top: 20px;
+            }
 
-@media (max-width: 600px) {
-    .editor {
-        padding: 0 10px;
-        margin-top: 20px;
-    }
+            .panel { padding: 15px; }
 
-    .panel {
-        padding: 15px;
-    }
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
 
-    .form-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
+            h1 { font-size: 24px; }
 
-    h1 {
-        font-size: 24px;
-    }
-
-    .schedule-row {
-        font-size: 12px;
-    }
-}
-</style>
+            .schedule-row {
+                font-size: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
 <header>
     <a href="index.html">
-        <img src="banner.png"
-             class="admin-banner"
-             alt="VSHRA">
+        <img src="banner.png" class="admin-banner" alt="VSHRA">
     </a>
 </header>
 
@@ -327,12 +311,8 @@ textarea {
 
                 <div class="field">
                     <label for="season">Season</label>
-                    <input id="season"
-                           type="number"
-                           min="1"
-                           step="1"
-                           value="1"
-                           required>
+                    <input id="season" type="number"
+                           min="1" step="1" value="1" required>
                 </div>
 
                 <div class="field">
@@ -359,8 +339,7 @@ textarea {
             <h2>Event Schedule</h2>
 
             <div class="notice">
-                All dates and times are entered in your
-                current local time zone.
+                All dates and times are entered in your current local time zone.
                 <strong id="timezone"></strong>
             </div>
 
@@ -371,8 +350,7 @@ textarea {
                         Scheduled Event Start
                     </label>
                     <input id="event-start"
-                           type="datetime-local"
-                           required>
+                           type="datetime-local" required>
                 </div>
 
                 <div class="field">
@@ -382,8 +360,7 @@ textarea {
                     <input id="registration-opens"
                            type="datetime-local">
                     <span class="help">
-                        Leave blank to open registration
-                        upon publishing.
+                        Leave blank to open registration upon publishing.
                     </span>
                 </div>
 
@@ -394,8 +371,8 @@ textarea {
                     <input id="registration-closes"
                            type="datetime-local">
                     <span class="help">
-                        Leave blank to close registration
-                        when confirmed check-in opens.
+                        Leave blank to close registration when
+                        confirmed check-in opens.
                     </span>
                 </div>
 
@@ -408,8 +385,9 @@ textarea {
             <h2>Competition Settings</h2>
 
             <div class="notice" id="official-rules" hidden>
-                Official VSHRA championship competition
-                settings are locked to the official rules.
+                Official VSHRA championship settings are locked.
+                Two qualifying groups, up to 31 racers, 15 finalists,
+                and two attempts per rider in qualifying and finals.
             </div>
 
             <div class="form-grid">
@@ -418,12 +396,20 @@ textarea {
                     <label for="registration-limit">
                         Confirmed Racer Capacity
                     </label>
+
                     <input id="registration-limit"
                            type="number"
                            min="1"
+                           max="31"
                            step="1"
-                           value="60"
+                           value="31"
                            required>
+
+                    <span class="help" id="registration-capacity-note">
+                        Maximum 31 across both qualifying groups.
+                        An officiating-only Host reduces capacity
+                        to 30 racers when the event is published.
+                    </span>
                 </div>
 
                 <div class="field">
@@ -469,8 +455,9 @@ textarea {
                     <input id="finals-capacity"
                            type="number"
                            min="1"
+                           max="15"
                            step="1"
-                           value="20">
+                           value="15">
                 </div>
 
                 <div class="field finals-field">
@@ -481,13 +468,14 @@ textarea {
                            type="number"
                            min="1"
                            step="1"
-                           value="1">
+                           value="2">
                 </div>
 
                 <div class="field full-width finals-field">
                     <label for="finals-order">
                         Finals Starting Order
                     </label>
+
                     <select id="finals-order">
                         <option value="qualifier_choice">
                             Qualifier Position Selection
@@ -506,16 +494,14 @@ textarea {
 
                 <div class="checkbox-field full-width">
                     <input id="qualifying-snow-reset"
-                           type="checkbox"
-                           checked>
+                           type="checkbox" checked>
                     <label for="qualifying-snow-reset">
                         Reset snow before each qualifying attempt
                     </label>
                 </div>
 
                 <div class="checkbox-field full-width finals-field">
-                    <input id="finals-snow-reset"
-                           type="checkbox">
+                    <input id="finals-snow-reset" type="checkbox">
                     <label for="finals-snow-reset">
                         Reset snow between finals riders
                     </label>
@@ -537,12 +523,10 @@ textarea {
                     </label>
                     <input id="checkin-opens"
                            type="number"
-                           min="1"
-                           step="1"
-                           value="60"
-                           required>
+                           min="1" step="1"
+                           value="60" required>
                     <span class="help">
-                        Minutes before event start
+                        Minutes before event start.
                     </span>
                 </div>
 
@@ -552,10 +536,8 @@ textarea {
                     </label>
                     <input id="checkin-closes"
                            type="number"
-                           min="1"
-                           step="1"
-                           value="30"
-                           required>
+                           min="1" step="1"
+                           value="30" required>
                     <span class="help">
                         Minutes before event start.
                         Reserve claims open at this time.
@@ -568,12 +550,10 @@ textarea {
                     </label>
                     <input id="reserve-closes"
                            type="number"
-                           min="0"
-                           step="1"
-                           value="10"
-                           required>
+                           min="0" step="1"
+                           value="10" required>
                     <span class="help">
-                        Minutes before event start
+                        Minutes before event start.
                     </span>
                 </div>
 
@@ -657,6 +637,7 @@ const eventId = params.get('id');
 const editing = Boolean(eventId);
 
 let authorizedSeries = [];
+
 let existingEvent = null;
 let hasRegistrations = false;
 let saving = false;
@@ -682,12 +663,12 @@ const competitionFields = [
 
 const defaults = {
 
-    'registration-limit': 60,
+    'registration-limit': 31,
     'reserve-limit': 20,
     'qualifying-attempts': 2,
     'maximum-attempts': 3,
-    'finals-capacity': 20,
-    'finals-attempts': 1,
+    'finals-capacity': 15,
+    'finals-attempts': 2,
     'finals-order': 'qualifier_choice',
     'checkin-opens': 60,
     'checkin-closes': 30,
@@ -730,7 +711,11 @@ function numberValue(id) {
     const number = Number(value);
 
     if (!Number.isSafeInteger(number)) {
-        throw new Error('Competition settings must use whole numbers.');
+
+        throw new Error(
+            'Competition settings must use whole numbers.'
+        );
+
     }
 
     return number;
@@ -744,7 +729,8 @@ function localInputValue(timestamp) {
 
     const date = new Date(timestamp);
 
-    const pad = value => String(value).padStart(2, '0');
+    const pad = value =>
+        String(value).padStart(2, '0');
 
     return date.getFullYear()
 
@@ -789,14 +775,14 @@ function datePayload(id, originalKey) {
 
     const value = get(id).value;
 
-    // Preserve the exact stored timestamp when unchanged.
-    // This also protects existing daylight saving offsets.
-
     if (
+
         existingEvent
+
         && value === localInputValue(
             existingEvent[originalKey]
         )
+
     ) {
 
         return existingEvent[originalKey];
@@ -847,6 +833,7 @@ function updatePreview() {
             'registration_closes'
         );
 
+
         get('preview-registration-open').textContent =
 
             opensValue
@@ -859,15 +846,18 @@ function updatePreview() {
 
                     : 'Upon Publishing';
 
+
         if (!startValue) {
 
             [
+
                 'preview-registration-close',
                 'preview-checkin-open',
                 'preview-checkin-close',
                 'preview-reserve-open',
                 'preview-reserve-close',
                 'preview-event-start'
+
             ].forEach(id => {
 
                 get(id).textContent = '—';
@@ -878,7 +868,9 @@ function updatePreview() {
 
         }
 
+
         const start = new Date(startValue);
+
 
         const checkinOpen = new Date(
 
@@ -888,6 +880,7 @@ function updatePreview() {
 
         );
 
+
         const checkinClose = new Date(
 
             start.getTime()
@@ -896,6 +889,7 @@ function updatePreview() {
 
         );
 
+
         const reserveClose = new Date(
 
             start.getTime()
@@ -903,6 +897,7 @@ function updatePreview() {
             - numberValue('reserve-closes') * 60000
 
         );
+
 
         get('preview-registration-close').textContent =
 
@@ -922,6 +917,7 @@ function updatePreview() {
 
             );
 
+
         get('preview-checkin-open').textContent =
             formatTime(checkinOpen);
 
@@ -937,9 +933,11 @@ function updatePreview() {
         get('preview-event-start').textContent =
             formatTime(start);
 
+
     } catch (error) {
 
         [
+
             'preview-registration-open',
             'preview-registration-close',
             'preview-checkin-open',
@@ -947,6 +945,7 @@ function updatePreview() {
             'preview-reserve-open',
             'preview-reserve-close',
             'preview-event-start'
+
         ].forEach(id => {
 
             get(id).textContent = 'Invalid schedule';
@@ -968,6 +967,7 @@ async function loadClassifications(selectedId = null) {
 
     get('save-button').disabled = true;
 
+
     const { data, error } = await supabase
 
         .from('series_classifications')
@@ -978,13 +978,16 @@ async function loadClassifications(selectedId = null) {
 
         .order('skill_level');
 
+
     if (version !== classLoadVersion) return;
 
     if (error) throw error;
 
+
     const select = get('classification');
 
     select.replaceChildren();
+
 
     for (const item of data) {
 
@@ -1006,11 +1009,13 @@ async function loadClassifications(selectedId = null) {
 
     }
 
+
     if (selectedId) {
 
         select.value = selectedId;
 
     }
+
 
     updateCompetitionSettings(false);
 
@@ -1029,9 +1034,11 @@ function updateCompetitionSettings(applyDefaults = false) {
 
         Boolean(selectedSeries()?.isOfficial) && !isRCE;
 
+
     get('classification-field').hidden = isRCE;
 
     get('classification').required = !isRCE;
+
 
     document.querySelectorAll('.finals-field')
 
@@ -1041,7 +1048,22 @@ function updateCompetitionSettings(applyDefaults = false) {
 
         });
 
+
     get('official-rules').hidden = !official;
+
+    get('registration-capacity-note').hidden = isRCE;
+
+
+    if (isRCE) {
+
+        get('registration-limit').removeAttribute('max');
+
+    } else {
+
+        get('registration-limit').max = '31';
+
+    }
+
 
     if (official && applyDefaults && !hasRegistrations) {
 
@@ -1057,11 +1079,13 @@ function updateCompetitionSettings(applyDefaults = false) {
 
     }
 
+
     for (const id of competitionFields) {
 
         get(id).disabled = official || hasRegistrations;
 
     }
+
 
     for (const id of [
 
@@ -1076,21 +1100,25 @@ function updateCompetitionSettings(applyDefaults = false) {
 
     }
 
-    get('classification').disabled =
 
+    get('classification').disabled =
         isRCE || hasRegistrations;
 
     get('series').disabled = editing;
 
+
     if (hasRegistrations) {
 
         document.querySelectorAll(
+
             '#event-form input, #event-form select, #event-form textarea'
+
         ).forEach(field => {
 
             field.disabled = ![
 
                 'event-name',
+
                 'description'
 
             ].includes(field.id);
@@ -1098,6 +1126,7 @@ function updateCompetitionSettings(applyDefaults = false) {
         });
 
     }
+
 
     updatePreview();
 
@@ -1155,18 +1184,19 @@ function populateEvent(event) {
 
     };
 
+
     for (const [id, value] of Object.entries(fields)) {
 
         get(id).value = value ?? '';
 
     }
 
-    get('qualifying-snow-reset').checked =
 
+    get('qualifying-snow-reset').checked =
         event.qualifying_snow_reset;
 
-    get('finals-snow-reset').checked =
 
+    get('finals-snow-reset').checked =
         event.finals_snow_reset;
 
 }
@@ -1177,6 +1207,7 @@ function buildPayload() {
     const isRCE =
 
         get('event-type').value === 'classification';
+
 
     const payload = {
 
@@ -1204,7 +1235,10 @@ function buildPayload() {
 
         scheduled_start:
 
-            datePayload('event-start', 'scheduled_start'),
+            datePayload(
+                'event-start',
+                'scheduled_start'
+            ),
 
         registration_opens:
 
@@ -1271,8 +1305,9 @@ function buildPayload() {
 
     };
 
-    // Preserve all protected database values exactly
-    // when an event already has registrations.
+
+    // Preserve protected settings when
+    // registrations already exist.
 
     if (hasRegistrations && existingEvent) {
 
@@ -1287,6 +1322,7 @@ function buildPayload() {
         }
 
     }
+
 
     return payload;
 
@@ -1303,6 +1339,7 @@ function validatePayload(data) {
 
     }
 
+
     if (
 
         !data.scheduled_start
@@ -1318,6 +1355,7 @@ function validatePayload(data) {
 
     }
 
+
     if (
 
         data.event_type === 'championship'
@@ -1330,11 +1368,13 @@ function validatePayload(data) {
 
     }
 
+
     if (data.season < 1) {
 
         throw new Error('Season must be at least 1.');
 
     }
+
 
     if (
 
@@ -1348,6 +1388,7 @@ function validatePayload(data) {
 
     }
 
+
     if (
 
         data.qualifying_attempts < 1
@@ -1358,17 +1399,36 @@ function validatePayload(data) {
     ) {
 
         throw new Error(
+
             'Maximum qualifying attempts cannot be '
+
             + 'less than standard qualifying attempts.'
+
         );
 
     }
 
+
     if (data.event_type === 'championship') {
+
+        if (data.registration_limit > 31) {
+
+            throw new Error(
+
+                'Championship events support a maximum '
+
+                + 'of 31 registered racers.'
+
+            );
+
+        }
+
 
         if (
 
             data.finals_capacity < 1
+
+            || data.finals_capacity > 15
 
             || data.finals_capacity > data.registration_limit
 
@@ -1381,6 +1441,7 @@ function validatePayload(data) {
         }
 
     }
+
 
     if (!(
 
@@ -1398,11 +1459,13 @@ function validatePayload(data) {
 
     }
 
+
     const checkinStart =
 
         new Date(data.scheduled_start).getTime()
 
         - data.check_in_opens_minutes * 60000;
+
 
     if (
 
@@ -1414,10 +1477,13 @@ function validatePayload(data) {
     ) {
 
         throw new Error(
+
             'Registration must open before check-in begins.'
+
         );
 
     }
+
 
     if (
 
@@ -1429,11 +1495,15 @@ function validatePayload(data) {
     ) {
 
         throw new Error(
+
             'Registration must close before or when '
+
             + 'check-in begins.'
+
         );
 
     }
+
 
     if (
 
@@ -1441,13 +1511,15 @@ function validatePayload(data) {
 
         && data.registration_closes
 
-        && new Date(data.registration_closes)
-            <= new Date(data.registration_opens)
+        && new Date(data.registration_closes).getTime()
+            <= new Date(data.registration_opens).getTime()
 
     ) {
 
         throw new Error(
+
             'Registration must close after it opens.'
+
         );
 
     }
@@ -1467,6 +1539,7 @@ async function initialize() {
 
         } = await supabase.auth.getUser();
 
+
         if (userError || !user) {
 
             window.location.href = 'login.html';
@@ -1475,10 +1548,13 @@ async function initialize() {
 
         }
 
+
         get('timezone').textContent =
 
             Intl.DateTimeFormat()
+
                 .resolvedOptions().timeZone;
+
 
         const [seriesResult, founderResult] =
 
@@ -1494,6 +1570,7 @@ async function initialize() {
 
                     .order('name'),
 
+
                 supabase
 
                     .from('founder')
@@ -1504,9 +1581,20 @@ async function initialize() {
 
             ]);
 
-        if (seriesResult.error) throw seriesResult.error;
 
-        if (founderResult.error) throw founderResult.error;
+        if (seriesResult.error) {
+
+            throw seriesResult.error;
+
+        }
+
+
+        if (founderResult.error) {
+
+            throw founderResult.error;
+
+        }
+
 
         for (const series of seriesResult.data) {
 
@@ -1518,7 +1606,9 @@ async function initialize() {
 
             );
 
+
             if (error) throw error;
+
 
             if (data) {
 
@@ -1539,13 +1629,17 @@ async function initialize() {
 
         }
 
+
         if (!authorizedSeries.length) {
 
             throw new Error(
+
                 'Access denied. Series Administration required.'
+
             );
 
         }
+
 
         for (const series of authorizedSeries) {
 
@@ -1558,6 +1652,7 @@ async function initialize() {
             get('series').appendChild(option);
 
         }
+
 
         if (editing) {
 
@@ -1573,7 +1668,9 @@ async function initialize() {
 
                     .single();
 
+
             if (eventError) throw eventError;
+
 
             if (!authorizedSeries.some(
 
@@ -1585,6 +1682,7 @@ async function initialize() {
 
             }
 
+
             if (
 
                 event.lineup_locked
@@ -1592,9 +1690,13 @@ async function initialize() {
                 || ![
 
                     'draft',
+
                     'published',
+
                     'registration_open',
+
                     'registration_closed',
+
                     'postponed'
 
                 ].includes(event.status)
@@ -1602,10 +1704,13 @@ async function initialize() {
             ) {
 
                 throw new Error(
+
                     'This event can no longer be edited.'
+
                 );
 
             }
+
 
             const { count, error: countError } =
 
@@ -1623,11 +1728,14 @@ async function initialize() {
 
                     .eq('event_id', eventId);
 
+
             if (countError) throw countError;
+
 
             hasRegistrations = count > 0;
 
             existingEvent = event;
+
 
             document.title = 'Edit Event | VSHRA';
 
@@ -1637,33 +1745,55 @@ async function initialize() {
 
             get('save-button').textContent = 'Save Changes';
 
+
             get('back-button').href =
 
                 'admin-manage-event.html?id='
 
                 + encodeURIComponent(eventId);
 
+
             get('edit-notice').hidden = false;
+
 
             get('edit-notice').textContent =
 
                 hasRegistrations
 
                     ? 'This event has registration history. '
+
                       + 'Only its name and description can '
+
                       + 'be edited here.'
 
                     : 'You are editing an existing event. '
+
                       + 'Saving changes will not create a '
+
                       + 'duplicate event or publish a draft.';
+
 
             populateEvent(event);
 
+
             await loadClassifications(
+
                 event.classification_id
+
             );
 
-            updateCompetitionSettings(false);
+
+            // Update the rules for unsaved
+            // or unregistered Official VSHRA drafts.
+
+            updateCompetitionSettings(
+
+                event.status === 'draft'
+
+                && !hasRegistrations
+
+            );
+
 
         } else {
 
@@ -1683,11 +1813,15 @@ async function initialize() {
 
                 || authorizedSeries[0];
 
+
             get('series').value = preferredSeries.id;
+
 
             await loadClassifications();
 
+
             updateCompetitionSettings(true);
+
 
             get('back-button').href =
 
@@ -1697,6 +1831,7 @@ async function initialize() {
 
         }
 
+
         ready = true;
 
         get('loading-screen').hidden = true;
@@ -1704,6 +1839,7 @@ async function initialize() {
         get('main-content').hidden = false;
 
         updatePreview();
+
 
     } catch (error) {
 
@@ -1726,11 +1862,13 @@ get('series').addEventListener('change', async () => {
 
         updateCompetitionSettings(true);
 
+
         get('back-button').href =
 
             'admin-events.html?series='
 
             + encodeURIComponent(get('series').value);
+
 
     } catch (error) {
 
@@ -1742,6 +1880,29 @@ get('series').addEventListener('change', async () => {
 
 
 get('event-type').addEventListener('change', () => {
+
+    if (!hasRegistrations) {
+
+        const isRCE =
+
+            get('event-type').value === 'classification';
+
+
+        // Keep the existing default RCE capacity.
+
+        get('registration-limit').value = isRCE ? 60 : 31;
+
+
+        if (!isRCE) {
+
+            get('finals-capacity').value = 15;
+
+            get('finals-attempts').value = 2;
+
+        }
+
+    }
+
 
     updateCompetitionSettings(true);
 
@@ -1755,9 +1916,11 @@ get('event-form').addEventListener('submit', async event => {
 
     event.preventDefault();
 
+
     if (!ready || saving) return;
 
     get('message').hidden = true;
+
 
     try {
 
@@ -1765,11 +1928,13 @@ get('event-form').addEventListener('submit', async event => {
 
         validatePayload(payload);
 
+
         saving = true;
 
         get('save-button').disabled = true;
 
         get('save-button').textContent = 'Saving...';
+
 
         const { data, error } = await supabase.rpc(
 
@@ -1787,16 +1952,21 @@ get('event-form').addEventListener('submit', async event => {
 
         );
 
+
         if (error) throw error;
+
 
         const savedId = editing ? eventId : data;
 
         ready = false;
 
+
         document.querySelectorAll(
 
             '#event-form input, '
+
             + '#event-form select, '
+
             + '#event-form textarea'
 
         ).forEach(field => {
@@ -1805,9 +1975,11 @@ get('event-form').addEventListener('submit', async event => {
 
         });
 
+
         get('save-button').textContent =
 
             editing ? 'Changes Saved' : 'Event Saved';
+
 
         get('back-button').href =
 
@@ -1815,9 +1987,11 @@ get('event-form').addEventListener('submit', async event => {
 
             + encodeURIComponent(savedId);
 
+
         get('back-button').textContent =
 
             'Return to Event Management';
+
 
         showMessage(
 
@@ -1831,6 +2005,7 @@ get('event-form').addEventListener('submit', async event => {
 
         );
 
+
     } catch (error) {
 
         console.error(error);
@@ -1839,9 +2014,11 @@ get('event-form').addEventListener('submit', async event => {
 
         get('save-button').disabled = false;
 
+
         get('save-button').textContent =
 
             editing ? 'Save Changes' : 'Save Draft Event';
+
 
     } finally {
 
