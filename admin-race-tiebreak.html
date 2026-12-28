@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tiebreak Control | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+    --yellow: #D4FF00;
+    --background: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+    --green: #80D890;
+    --orange: #FFB347;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] { display: none !important; }
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.control-container {
+    max-width: 1350px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.page-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: var(--yellow);
+    font-size: 30px;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--yellow);
+    padding: 22px;
+    border-radius: 5px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.section-heading {
+    color: white;
+    font-style: italic;
+    font-size: 21px;
+    text-transform: uppercase;
+    border-left: 5px solid var(--yellow);
+    padding-left: 12px;
+    margin: 30px 0 18px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 22px 10px;
+    border-radius: 4px;
+    text-align: center;
+}
+
+.stat-value {
+    color: var(--yellow);
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-top: 10px;
+}
+
+.notice {
+    background: #222222;
+    border: 1px solid #555555;
+    padding: 15px;
+    border-radius: 4px;
+    line-height: 1.6;
+    color: #DDDDDD;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.notice-success {
+    background: #17250D;
+    border-color: #669933;
+    color: var(--green);
+}
+
+.notice-warning {
+    background: #302411;
+    border-color: #80602A;
+    color: #FFCF80;
+}
+
+.notice-error {
+    background: #301515;
+    border-color: #A33A3A;
+    color: #FFAAAA;
+}
+
+.tie-card {
+    background: #191919;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--orange);
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+.tie-card h3 {
+    margin-top: 0;
+    color: var(--orange);
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+.round-card {
+    background: #191919;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 20px;
+    padding: 20px;
+}
+
+.round-heading,
+.session-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.round-heading h3,
+.session-heading h4 {
+    margin: 0;
+    color: var(--yellow);
+    text-transform: uppercase;
+}
+
+.status {
+    color: var(--muted);
+    border: 1px solid #555555;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-success {
+    color: var(--green);
+    border-color: #447744;
+}
+
+.status-warning {
+    color: var(--orange);
+    border-color: #80602A;
+}
+
+.status-ready {
+    color: var(--yellow);
+    border-color: var(--yellow);
+}
+
+.session-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.session-card {
+    background: #111111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 15px;
+    min-width: 0;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.detail-row span:first-child {
+    color: var(--muted);
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.button-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.primary-button,
+.secondary-button {
+    padding: 12px 18px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-family: inherit;
+    font-size: 13px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.primary-button {
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+    color: #111111;
+}
+
+.secondary-button {
+    background: transparent;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+}
+
+button:disabled,
+fieldset:disabled button,
+fieldset:disabled input {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.control-fieldset {
+    border: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.file-section {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 18px;
+}
+
+.file-section label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+input[type="file"] {
+    width: 100%;
+    box-sizing: border-box;
+    background: #191919;
+    border: 1px solid #555555;
+    color: white;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+input[type="file"]::file-selector-button {
+    color: white;
+    background: #303030;
+    border: 1px solid #555555;
+    padding: 8px;
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+    margin: 15px 0;
+}
+
+.results-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.results-table th {
+    color: var(--yellow);
+    font-size: 11px;
+    text-transform: uppercase;
+    background: #222222;
+    padding: 10px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.results-table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+#loading-screen {
+    padding: 80px 20px;
+    text-align: center;
+    color: var(--yellow);
+}
+
+@media (max-width: 700px) {
+    .control-container { padding: 0 10px; }
+    .page-heading h1 { font-size: 23px; }
+    .session-grid { grid-template-columns: 1fr; }
+    .stats-grid { gap: 6px; }
+    .stat-value { font-size: 20px; }
+    .stat-label { font-size: 10px; }
+    .panel, .tie-card, .round-card { padding: 15px; }
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">
+        <img src="banner.png" class="admin-banner" alt="VSHRA">
+    </a>
+</header>
+
+<div id="loading-screen">
+    Loading Tiebreak Control...
+</div>
+
+<main id="main-content" class="control-container" hidden>
+
+    <div class="page-heading">
+
+        <div>
+            <h1>Tiebreak Control</h1>
+            <div class="subtitle" id="event-name"></div>
+            <div class="subtitle" id="event-course"></div>
+        </div>
+
+        <div class="button-row">
+
+            <button id="refresh-button" class="secondary-button">
+                Refresh
+            </button>
+
+            <a id="back-button"
+               class="secondary-button"
+               href="admin-events.html">
+
+                Back to Race Control
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div id="message" role="alert" hidden></div>
+
+    <div class="stats-grid">
+
+        <div class="stat">
+
+            <div class="stat-value" id="unresolved-count">—</div>
+
+            <div class="stat-label">Unresolved Ties</div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-value" id="pending-count">—</div>
+
+            <div class="stat-label">Pending Runoffs</div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-value" id="completed-count">—</div>
+
+            <div class="stat-label">Completed Runoffs</div>
+
+        </div>
+
+    </div>
+
+    <fieldset id="controls" class="control-fieldset">
+
+        <h2 class="section-heading">Unresolved Ties</h2>
+
+        <section class="panel">
+
+            <div id="ties-content"></div>
+
+        </section>
+
+        <h2 class="section-heading">Official Runoff Sessions</h2>
+
+        <section class="panel">
+
+            <div id="rounds-content"></div>
+
+        </section>
+
+    </fieldset>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+let overview = null;
+let busy = false;
+
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+function element(tag, className = '', text = null) {
+
+    const node = document.createElement(tag);
+
+    if (className) node.className = className;
+
+    if (text !== null && text !== undefined) {
+
+        node.textContent = text;
+    }
+
+    return node;
+}
+
+function setText(id, value) {
+
+    get(id).textContent = value ?? '—';
+}
+
+function formatStatus(value) {
+
+    if (!value) return '—';
+
+    return String(value)
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+function formatDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+
+        ? '—'
+
+        : date.toLocaleString();
+}
+
+function formatTime(value) {
+
+    if (value === null || value === undefined || value === '') {
+
+        return '—';
+    }
+
+    const ms = Math.round(Number(value));
+
+    if (!Number.isFinite(ms) || ms < 0) return '—';
+
+    const minutes = Math.floor(ms / 60000);
+
+    const seconds = Math.floor((ms % 60000) / 1000);
+
+    return String(minutes)
+
+        + ':'
+
+        + String(seconds).padStart(2, '0')
+
+        + '.'
+
+        + String(ms % 1000).padStart(3, '0');
+}
+
+function resultLabel(status, gate) {
+
+    if (!status) return '—';
+
+    if (status === 'highpoint') {
+
+        return 'Highpoint — Gate ' + (gate ?? '—');
+    }
+
+    if (status === 'dns') return 'Did Not Start';
+
+    if (status === 'dsq') return 'Disqualified';
+
+    return formatStatus(status);
+}
+
+function resultTime(status, time, highpointTime) {
+
+    if (status === 'highpoint') {
+
+        return formatTime(highpointTime);
+    }
+
+    if (status === 'finished') {
+
+        return formatTime(time);
+    }
+
+    return '—';
+}
+
+function notice(message, type = 'info') {
+
+    const node = element('div', 'notice', message);
+
+    if (type !== 'info') {
+
+        node.classList.add('notice-' + type);
+    }
+
+    return node;
+}
+
+function showMessage(message, type = 'info') {
+
+    const box = get('message');
+
+    box.className = 'notice';
+
+    if (type !== 'info') {
+
+        box.classList.add('notice-' + type);
+    }
+
+    box.textContent = message;
+
+    box.hidden = false;
+
+    box.scrollIntoView({
+
+        behavior: 'smooth',
+
+        block: 'nearest'
+
+    });
+}
+
+function button(label, handler, disabled = false, secondary = false) {
+
+    const node = element(
+
+        'button',
+
+        secondary ? 'secondary-button' : 'primary-button',
+
+        label
+    );
+
+    node.type = 'button';
+
+    node.disabled = disabled;
+
+    node.addEventListener('click', handler);
+
+    return node;
+}
+
+function detailRow(label, value) {
+
+    const row = element('div', 'detail-row');
+
+    row.append(
+
+        element('span', '', label),
+
+        element('span', '', value ?? '—')
+    );
+
+    return row;
+}
+
+function table(headers, rows) {
+
+    const wrapper = element('div', 'table-wrapper');
+
+    const result = element('table', 'results-table');
+
+    const head = document.createElement('thead');
+
+    const heading = document.createElement('tr');
+
+    for (const item of headers) {
+
+        heading.appendChild(element('th', '', item));
+    }
+
+    head.appendChild(heading);
+
+    result.appendChild(head);
+
+    const body = document.createElement('tbody');
+
+    for (const values of rows) {
+
+        const row = document.createElement('tr');
+
+        for (const value of values) {
+
+            row.appendChild(element('td', '', value ?? '—'));
+        }
+
+        body.appendChild(row);
+    }
+
+    result.appendChild(body);
+
+    wrapper.appendChild(result);
+
+    return wrapper;
+}
+
+async function rpc(name, parameters) {
+
+    const { data, error } = await supabase.rpc(name, parameters);
+
+    if (error) {
+
+        throw new Error(error.message || 'Database request failed.');
+    }
+
+    return data;
+}
+
+function eventIsEditable() {
+
+    return Boolean(
+
+        overview
+
+        && overview.event.lineup_locked
+
+        && !overview.championship_finalized
+
+        && ![
+
+            'draft',
+
+            'postponed',
+
+            'cancelled',
+
+            'completed'
+
+        ].includes(overview.event.status)
+    );
+}
+
+function setBusy(value) {
+
+    busy = value;
+
+    get('controls').disabled = value;
+
+    get('refresh-button').disabled = value;
+
+    get('refresh-button').textContent =
+
+        value ? 'Please Wait...' : 'Refresh';
+}
+
+async function runAction(action) {
+
+    if (busy) return;
+
+    get('message').hidden = true;
+
+    setBusy(true);
+
+    try {
+
+        const message = await action();
+
+        if (message === null) return;
+
+        try {
+
+            await loadData();
+
+            if (message) showMessage(message, 'success');
+
+        } catch (refreshError) {
+
+            showMessage(
+
+                (message || 'The request completed.')
+
+                + ' Unable to refresh: '
+
+                + refreshError.message,
+
+                'warning'
+            );
+        }
+
+    } catch (error) {
+
+        showMessage(
+
+            error.message || 'Unable to complete the request.',
+
+            'error'
+        );
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+
+// ============================================================
+// GENERATE TIEBREAK ROUNDS
+// ============================================================
+
+function generateRound(tie) {
+
+    if (!window.confirm(
+
+        'Generate a '
+
+        + formatStatus(tie.source_phase)
+
+        + ' tiebreak for '
+
+        + tie.rider_count
+
+        + ' riders tied at position '
+
+        + tie.tied_rank
+
+        + '?'
+
+    )) {
+
+        return;
+    }
+
+    runAction(async () => {
+
+        await rpc(
+
+            'generate_championship_tiebreak',
+
+            {
+
+                p_event_id: eventId,
+
+                p_source_phase: tie.source_phase,
+
+                p_rank_position: Number(tie.tied_rank)
+
+            }
+        );
+
+        return 'Official tiebreak round generated.';
+
+    });
+}
+
+
+// ============================================================
+// REGISTRATION FILE EXPORT
+// ============================================================
+
+function matchingId(left, right) {
+
+    return typeof left === 'string'
+
+        && typeof right === 'string'
+
+        && left.toLowerCase() === right.toLowerCase();
+}
+
+function safeFilename(value) {
+
+    return String(value || 'championship')
+
+        .toLowerCase()
+
+        .replace(/[^a-z0-9_-]+/g, '-')
+
+        .replace(/^-+|-+$/g, '')
+
+        .slice(0, 70) || 'championship';
+}
+
+function downloadJson(payload, name) {
+
+    const blob = new Blob(
+
+        [JSON.stringify(payload, null, 2)],
+
+        {
+            type: 'application/json;charset=utf-8'
+        }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+
+    link.download = name;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportSession(round, session) {
+
+    runAction(async () => {
+
+        const packageData = await rpc(
+
+            'export_race_session_package',
+
+            {
+                p_session_id: session.session_id
+            }
+        );
+
+        if (
+
+            packageData?.format !== 'vshra.race_session'
+
+            || packageData?.session?.phase !== 'tiebreak'
+
+            || !matchingId(
+
+                packageData.session_id,
+
+                session.session_id
+
+            )
+
+            || !matchingId(
+
+                packageData.session.tiebreak_round_id,
+
+                round.round_id
+
+            )
+
+        ) {
+
+            throw new Error(
+
+                'The exported package is not a valid runoff file.'
+            );
+        }
+
+        const filename =
+
+            'VSHRA-'
+
+            + safeFilename(overview.event.name)
+
+            + '-'
+
+            + eventId.slice(0, 8)
+
+            + '-'
+
+            + round.source_phase
+
+            + '-tiebreak-round-'
+
+            + round.round_number
+
+            + '-group-'
+
+            + session.group_number
+
+            + '.json';
+
+        downloadJson(packageData, filename);
+
+        return 'Tiebreak registration file prepared for download.';
+
+    });
+}
+
+
+// ============================================================
+// RESULTS FILE IMPORT
+// ============================================================
+
+function importSession(round, session, input) {
+
+    if (busy) return;
+
+    const file = input.files?.[0];
+
+    if (!file) {
+
+        showMessage('Select a runoff results file first.', 'error');
+
+        return;
+    }
+
+    runAction(async () => {
+
+        let payload;
+
+        try {
+
+            payload = JSON.parse(await file.text());
+
+        } catch {
+
+            throw new Error('The selected file is not valid JSON.');
+        }
+
+        if (
+
+            !payload
+
+            || typeof payload !== 'object'
+
+            || Array.isArray(payload)
+
+            || payload.format !== 'vshra.race_results'
+
+            || payload.schema_version !== 1
+
+        ) {
+
+            throw new Error('Unsupported runoff results file.');
+        }
+
+        if (!matchingId(payload.event_id, eventId)) {
+
+            throw new Error('This file belongs to another event.');
+        }
+
+        if (!matchingId(payload.session_id, session.session_id)) {
+
+            throw new Error('This file belongs to another runoff group.');
+        }
+
+        if (!matchingId(payload.package_id, session.package_id)) {
+
+            throw new Error('This file does not match the original package.');
+        }
+
+        if (payload.finalized !== true) {
+
+            throw new Error('The in-game runoff must be finalized first.');
+        }
+
+        if (!Array.isArray(payload.runs)) {
+
+            throw new Error('The file does not contain valid run records.');
+        }
+
+        if (!window.confirm(
+
+            'Import official results for '
+
+            + formatStatus(round.source_phase)
+
+            + ' Tiebreak Round '
+
+            + round.round_number
+
+            + ', Group '
+
+            + session.group_number
+
+            + '?\n\n'
+
+            + 'Imported results cannot be replaced through this page.'
+
+        )) {
+
+            return null;
+        }
+
+        await rpc(
+
+            'import_race_session_results',
+
+            {
+                p_result: payload
+            }
+        );
+
+        return 'Official runoff results imported successfully.';
+
+    });
+}
+
+
+// ============================================================
+// RENDER UNRESOLVED TIES
+// ============================================================
+
+function renderTies() {
+
+    const content = get('ties-content');
+
+    content.replaceChildren();
+
+    const ties = overview.unresolved_ties || [];
+
+    if (overview.championship_finalized) {
+
+        content.appendChild(
+
+            notice(
+
+                'Championship results have been finalized.',
+
+                'success'
+            )
+        );
+
+        return;
+    }
+
+    if (ties.length === 0) {
+
+        if (
+
+            !overview.finals_generated
+
+            && !overview.qualifying_ready
+
+        ) {
+
+            content.appendChild(
+
+                notice(
+
+                    'Qualifying results must be imported before '
+
+                    + 'unresolved ties can be identified.'
+                )
+            );
+
+        } else if (
+
+            overview.finals_generated
+
+            && !overview.finals_ready
+
+        ) {
+
+            content.appendChild(
+
+                notice(
+
+                    'Finals results must be imported before '
+
+                    + 'finals ties can be identified.'
+                )
+            );
+
+        } else {
+
+            content.appendChild(
+
+                notice(
+
+                    'No unresolved ties remain. Return to Race Control '
+
+                    + 'to continue the event.',
+
+                    'success'
+                )
+            );
+        }
+
+        return;
+    }
+
+    for (const tie of ties) {
+
+        const card = element('div', 'tie-card');
+
+        card.appendChild(
+
+            element(
+
+                'h3',
+
+                '',
+
+                formatStatus(tie.source_phase)
+
+                + ' Tie — Position '
+
+                + tie.tied_rank
+            )
+        );
+
+        card.appendChild(
+
+            element(
+
+                'p',
+
+                'help-text',
+
+                tie.rider_count
+
+                + ' riders remain tied after their original '
+
+                + 'scoring runs and any completed runoff rounds.'
+            )
+        );
+
+        const rows = (tie.riders || []).map(rider => [
+
+            '#' + rider.race_number,
+
+            rider.rider_name,
+
+            resultLabel(
+
+                rider.best_result,
+
+                rider.highpoint_gate
+
+            ),
+
+            resultTime(
+
+                rider.best_result,
+
+                rider.official_time_ms,
+
+                rider.highpoint_time_ms
+
+            )
+
+        ]);
+
+        card.appendChild(
+
+            table(
+
+                ['Number', 'Rider', 'Original Best Result', 'Time / Split'],
+
+                rows
+
+            )
+        );
+
+        if (tie.pending_round_id) {
+
+            const link = element(
+
+                'a',
+
+                'secondary-button',
+
+                'View Pending Runoff'
+            );
+
+            link.href = '#round-' + tie.pending_round_id;
+
+            card.appendChild(link);
+
+        } else {
+
+            card.appendChild(
+
+                button(
+
+                    'Generate Tiebreak Runoff',
+
+                    () => generateRound(tie),
+
+                    !eventIsEditable()
+
+                )
+            );
+        }
+
+        content.appendChild(card);
+    }
+}
+
+
+// ============================================================
+// RENDER INDIVIDUAL RUNOFF SERVER GROUPS
+// ============================================================
+
+function renderSession(round, session) {
+
+    const card = element('div', 'session-card');
+
+    const heading = element('div', 'session-heading');
+
+    heading.appendChild(
+
+        element('h4', '', 'Group ' + session.group_number)
+    );
+
+    const statusLabel = session.results_imported
+
+        ? 'Results Imported'
+
+        : session.package_issued
+
+            ? 'Awaiting Results'
+
+            : 'Awaiting Export';
+
+    const statusClass = session.results_imported
+
+        ? 'status-success'
+
+        : session.package_issued
+
+            ? 'status-warning'
+
+            : 'status-ready';
+
+    heading.appendChild(
+
+        element('span', 'status ' + statusClass, statusLabel)
+    );
+
+    card.appendChild(heading);
+
+    card.append(
+
+        detailRow('Assigned Racers', session.rider_count),
+
+        detailRow('Course Gates', round.gate_count),
+
+        detailRow('Session Status', formatStatus(session.status))
+
+    );
+
+    const rows = (session.riders || []).map(rider => [
+
+        rider.starting_position,
+
+        '#' + rider.race_number,
+
+        rider.rider_name,
+
+        session.results_imported
+
+            ? resultLabel(rider.run_status, rider.highpoint_gate)
+
+            : 'Awaiting Run',
+
+        resultTime(
+
+            rider.run_status,
+
+            rider.official_time_ms,
+
+            rider.highpoint_time_ms
+
+        ),
+
+        rider.runoff_rank ?? '—'
+
+    ]);
+
+    card.appendChild(
+
+        table(
+
+            ['Start', 'Number', 'Rider', 'Result', 'Time / Split', 'Runoff Rank'],
+
+            rows
+
+        )
+    );
+
+    if (session.results_imported) {
+
+        card.appendChild(
+
+            detailRow(
+
+                'Imported',
+
+                formatDate(session.results_imported_at)
+
+            )
+        );
+
+        return card;
+    }
+
+    const canExport =
+
+        eventIsEditable()
+
+        && round.status === 'pending'
+
+        && session.status === 'draft';
+
+    const actions = element('div', 'button-row');
+
+    actions.appendChild(
+
+        button(
+
+            session.package_issued
+
+                ? 'Download Registration File Again'
+
+                : 'Export Registration File',
+
+            () => exportSession(round, session),
+
+            !canExport
+
+        )
+    );
+
+    card.appendChild(actions);
+
+    if (session.package_issued) {
+
+        const section = element('div', 'file-section');
+
+        const input = document.createElement('input');
+
+        input.type = 'file';
+
+        input.id = 'file-' + session.session_id;
+
+        input.accept = '.json,application/json';
+
+        input.disabled = !eventIsEditable();
+
+        const label = element('label', '', 'Import Runoff Results');
+
+        label.htmlFor = input.id;
+
+        const importButton = button(
+
+            'Import Results',
+
+            () => importSession(round, session, input),
+
+            true,
+
+            true
+
+        );
+
+        input.addEventListener('change', () => {
+
+            importButton.disabled =
+
+                !eventIsEditable()
+
+                || !input.files?.length;
+        });
+
+        const importActions = element('div', 'button-row');
+
+        importActions.appendChild(importButton);
+
+        section.append(
+
+            label,
+
+            input,
+
+            importActions
+
+        );
+
+        card.appendChild(section);
+    }
+
+    return card;
+}
+
+
+// ============================================================
+// RENDER RUNOFF ROUNDS
+// ============================================================
+
+function renderRounds() {
+
+    const content = get('rounds-content');
+
+    content.replaceChildren();
+
+    const rounds = [...(overview.rounds || [])].sort((a, b) => {
+
+        if (a.status !== b.status) {
+
+            return a.status === 'pending' ? -1 : 1;
+        }
+
+        return new Date(b.created_at) - new Date(a.created_at);
+    });
+
+    if (rounds.length === 0) {
+
+        content.appendChild(
+
+            notice('No runoff rounds have been generated.')
+        );
+
+        return;
+    }
+
+    for (const round of rounds) {
+
+        const card = element('div', 'round-card');
+
+        card.id = 'round-' + round.round_id;
+
+        const heading = element('div', 'round-heading');
+
+        heading.appendChild(
+
+            element(
+
+                'h3',
+
+                '',
+
+                formatStatus(round.source_phase)
+
+                + ' Tiebreak Round '
+
+                + round.round_number
+
+            )
+        );
+
+        heading.appendChild(
+
+            element(
+
+                'span',
+
+                'status '
+
+                    + (
+
+                        round.status === 'completed'
+
+                            ? 'status-success'
+
+                            : 'status-warning'
+
+                    ),
+
+                formatStatus(round.status)
+            )
+        );
+
+        card.appendChild(heading);
+
+        const sessions = round.sessions || [];
+
+        const completed = sessions.filter(
+
+            session => session.results_imported
+
+        ).length;
+
+        card.append(
+
+            detailRow('Original Tied Position', round.tied_rank),
+
+            detailRow(
+
+                'Groups Imported',
+
+                completed + ' / ' + sessions.length
+
+            ),
+
+            detailRow('Required Attempts', '1 Per Rider')
+
+        );
+
+        if (round.status === 'completed') {
+
+            card.appendChild(
+
+                notice(
+
+                    'Runoff ranking completed. Any remaining exact '
+
+                    + 'ties appear in the Unresolved Ties section.',
+
+                    'success'
+                )
+            );
+        }
+
+        const grid = element('div', 'session-grid');
+
+        for (const session of sessions) {
+
+            grid.appendChild(renderSession(round, session));
+        }
+
+        card.appendChild(grid);
+
+        content.appendChild(card);
+    }
+}
+
+
+// ============================================================
+// LOAD AND RENDER THE EVENT
+// ============================================================
+
+async function loadData() {
+
+    overview = await rpc(
+
+        'get_championship_tiebreak_overview',
+
+        {
+            p_event_id: eventId
+        }
+    );
+
+    if (!overview?.event) {
+
+        throw new Error('Tiebreak information is unavailable.');
+    }
+
+    const event = overview.event;
+
+    document.title = event.name + ' | VSHRA Tiebreak Control';
+
+    setText(
+
+        'event-name',
+
+        event.name
+
+        + ' · Season '
+
+        + event.season
+
+        + ' · '
+
+        + formatStatus(event.status)
+
+    );
+
+    setText(
+
+        'event-course',
+
+        (event.map_name || 'Map not specified')
+
+        + ' / '
+
+        + (event.course_name || 'Course not specified')
+
+    );
+
+    const rounds = overview.rounds || [];
+
+    setText('unresolved-count', (overview.unresolved_ties || []).length);
+
+    setText(
+
+        'pending-count',
+
+        rounds.filter(round => round.status === 'pending').length
+
+    );
+
+    setText(
+
+        'completed-count',
+
+        rounds.filter(round => round.status === 'completed').length
+
+    );
+
+    get('back-button').href =
+
+        'admin-race-control.html?id='
+
+        + encodeURIComponent(eventId);
+
+    renderTies();
+
+    renderRounds();
+}
+
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+get('refresh-button').addEventListener('click', () => {
+
+    runAction(async () => 'Tiebreak Control refreshed.');
+});
+
+async function initialize() {
+
+    setBusy(true);
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error('No championship event was selected.');
+        }
+
+        const {
+
+            data: { user },
+
+            error
+
+        } = await supabase.auth.getUser();
+
+        if (error || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+        }
+
+        await loadData();
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+    } catch (error) {
+
+        const loading = get('loading-screen');
+
+        loading.replaceChildren();
+
+        loading.appendChild(
+
+            notice(
+
+                error.message || 'Unable to load Tiebreak Control.',
+
+                'error'
+
+            )
+        );
+
+        const back = element(
+
+            'a',
+
+            'secondary-button',
+
+            'Back to Race Control'
+        );
+
+        back.href = eventId
+
+            ? 'admin-race-control.html?id=' + encodeURIComponent(eventId)
+
+            : 'admin-events.html';
+
+        loading.appendChild(back);
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
