@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Manage Event | VSHRA</title>
-
 <link rel="stylesheet" href="style.css">
 
 <style>
@@ -25,15 +23,9 @@ body {
     color-scheme: dark;
 }
 
-[hidden] {
-    display: none !important;
-}
+[hidden] { display: none !important; }
 
-.admin-banner {
-    display: block;
-    width: 100%;
-    height: auto;
-}
+.admin-banner { display: block; width: 100%; height: auto; }
 
 .manage-container {
     max-width: 1250px;
@@ -55,15 +47,8 @@ body {
     margin: 0;
 }
 
-.event-subtitle {
-    color: var(--muted);
-    margin: 10px 0;
-}
-
-.event-date {
-    font-size: 17px;
-    margin-bottom: 25px;
-}
+.event-subtitle { color: var(--muted); margin: 10px 0; }
+.event-date { font-size: 17px; margin-bottom: 25px; }
 
 .status-badge {
     display: inline-block;
@@ -76,26 +61,12 @@ body {
     font-weight: bold;
 }
 
-.status-registration_open {
-    color: var(--yellow);
-}
+.status-registration_open { color: var(--yellow); }
+.status-qualifying, .status-finals, .status-cancelled { color: #FF6666; }
+.status-postponed { color: #FFB347; }
+.status-completed { color: #80D890; }
 
-.status-qualifying,
-.status-finals,
-.status-cancelled {
-    color: #FF6666;
-}
-
-.status-postponed {
-    color: #FFB347;
-}
-
-.status-completed {
-    color: #80D890;
-}
-
-.manage-grid,
-.statistics-grid {
+.manage-grid, .statistics-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
@@ -125,14 +96,8 @@ body {
     transform: translateY(-2px);
 }
 
-.manage-card:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-}
-
-.card-icon {
-    font-size: 30px;
-}
+.manage-card:disabled { opacity: 0.35; cursor: not-allowed; }
+.card-icon { font-size: 30px; }
 
 .card-title {
     font-size: 16px;
@@ -140,10 +105,7 @@ body {
     text-transform: uppercase;
 }
 
-.card-description {
-    font-size: 12px;
-    color: var(--muted);
-}
+.card-description { font-size: 12px; color: var(--muted); }
 
 .stat-box {
     background: var(--panel);
@@ -199,18 +161,9 @@ body {
     font-size: 14px;
 }
 
-.detail-row:last-child {
-    border-bottom: none;
-}
-
-.detail-row span:first-child {
-    color: var(--muted);
-}
-
-.detail-row span:last-child {
-    text-align: right;
-    overflow-wrap: anywhere;
-}
+.detail-row:last-child { border-bottom: none; }
+.detail-row span:first-child { color: var(--muted); }
+.detail-row span:last-child { text-align: right; overflow-wrap: anywhere; }
 
 .event-description {
     white-space: pre-wrap;
@@ -226,9 +179,7 @@ body {
     margin-bottom: 30px;
 }
 
-.primary-button,
-.secondary-button,
-.danger-button {
+.primary-button, .secondary-button, .danger-button {
     display: inline-block;
     padding: 12px 20px;
     border-radius: 4px;
@@ -270,8 +221,7 @@ body {
     padding: 80px 20px;
 }
 
-#message,
-#status-form-message {
+#message, #status-form-message {
     padding: 15px;
     border-radius: 4px;
     margin-bottom: 20px;
@@ -295,14 +245,8 @@ body {
     border: 1px solid #555555;
 }
 
-.table-wrapper {
-    overflow-x: auto;
-}
-
-.racer-table {
-    width: 100%;
-    border-collapse: collapse;
-}
+.table-wrapper { overflow-x: auto; }
+.racer-table { width: 100%; border-collapse: collapse; }
 
 .racer-table th {
     background: #111111;
@@ -326,9 +270,7 @@ body {
     text-align: center;
 }
 
-.form-field {
-    margin-bottom: 20px;
-}
+.form-field { margin-bottom: 20px; }
 
 .form-field label {
     display: block;
@@ -338,8 +280,7 @@ body {
     margin-bottom: 8px;
 }
 
-.form-field input,
-.form-field textarea {
+.form-field input, .form-field textarea {
     width: 100%;
     box-sizing: border-box;
     background: #111111;
@@ -351,8 +292,7 @@ body {
     font-size: 15px;
 }
 
-.form-field input:focus,
-.form-field textarea:focus {
+.form-field input:focus, .form-field textarea:focus {
     outline: none;
     border-color: var(--yellow);
 }
@@ -417,13 +357,8 @@ body {
     margin-bottom: 12px;
 }
 
-.history-card.cancelled {
-    border-left-color: #FF5555;
-}
-
-.history-card.postponed {
-    border-left-color: #FFB347;
-}
+.history-card.cancelled { border-left-color: #FF5555; }
+.history-card.postponed { border-left-color: #FFB347; }
 
 .history-heading {
     display: flex;
@@ -440,10 +375,7 @@ body {
     font-size: 15px;
 }
 
-.history-date {
-    color: var(--muted);
-    font-size: 12px;
-}
+.history-date { color: var(--muted); font-size: 12px; }
 
 .history-reason {
     white-space: pre-wrap;
@@ -453,10 +385,7 @@ body {
     margin: 10px 0;
 }
 
-.history-actor {
-    color: var(--muted);
-    font-size: 13px;
-}
+.history-actor { color: var(--muted); font-size: 13px; }
 
 .history-schedule {
     background: #1C1C1C;
@@ -468,55 +397,17 @@ body {
 }
 
 @media (max-width: 600px) {
-
-    .manage-container {
-        padding: 0 10px;
-        margin-top: 20px;
-    }
-
-    .event-heading h1 {
-        font-size: 23px;
-    }
-
-    .manage-grid,
-    .statistics-grid {
-        gap: 7px;
-    }
-
-    .manage-card {
-        min-height: 105px;
-        padding: 10px 5px;
-    }
-
-    .card-icon {
-        font-size: 24px;
-    }
-
-    .card-title {
-        font-size: 10px;
-    }
-
-    .card-description {
-        display: none;
-    }
-
-    .stat-number {
-        font-size: 21px;
-    }
-
-    .stat-label {
-        font-size: 10px;
-    }
-
-    .details-grid,
-    .form-grid {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .panel {
-        padding: 15px;
-    }
+    .manage-container { padding: 0 10px; margin-top: 20px; }
+    .event-heading h1 { font-size: 23px; }
+    .manage-grid, .statistics-grid { gap: 7px; }
+    .manage-card { min-height: 105px; padding: 10px 5px; }
+    .card-icon { font-size: 24px; }
+    .card-title { font-size: 10px; }
+    .card-description { display: none; }
+    .stat-number { font-size: 21px; }
+    .stat-label { font-size: 10px; }
+    .details-grid, .form-grid { grid-template-columns: 1fr; gap: 0; }
+    .panel { padding: 15px; }
 }
 </style>
 </head>
@@ -529,9 +420,7 @@ body {
     </a>
 </header>
 
-<div id="loading-screen">
-    Loading event administration...
-</div>
+<div id="loading-screen">Loading event administration...</div>
 
 <main class="manage-container" id="main-content" hidden>
 
@@ -579,8 +468,10 @@ body {
 
         <button class="manage-card" data-action="race-control">
             <span class="card-icon">⏱️</span>
-            <span class="card-title">Race Control</span>
-            <span class="card-description">Qualifying groups, race files and results</span>
+            <span class="card-title" id="race-control-title">Race Control</span>
+            <span class="card-description">
+                Race groups, registration files and results
+            </span>
         </button>
 
         <button class="manage-card" data-action="registration">
@@ -625,9 +516,7 @@ body {
                     <label for="new-start">
                         New Event Date and Start Time
                     </label>
-
                     <input type="datetime-local" id="new-start">
-
                     <div class="form-help" id="local-timezone"></div>
                 </div>
 
@@ -637,10 +526,8 @@ body {
                         <label for="new-registration-opens">
                             Registration Opens
                         </label>
-
                         <input type="datetime-local"
                                id="new-registration-opens">
-
                         <div class="form-help">
                             Leave blank to open registration
                             immediately when eligible.
@@ -651,10 +538,8 @@ body {
                         <label for="new-registration-closes">
                             Registration Closes
                         </label>
-
                         <input type="datetime-local"
                                id="new-registration-closes">
-
                         <div class="form-help">
                             Leave blank to close registration
                             when confirmed check-in opens.
@@ -708,11 +593,15 @@ body {
             </div>
 
             <label class="confirmation-row">
-                <input type="checkbox" id="status-confirmation" required>
+
+                <input type="checkbox"
+                       id="status-confirmation"
+                       required>
 
                 <span id="confirmation-text">
                     I confirm this event status change.
                 </span>
+
             </label>
 
             <div class="button-row">
@@ -813,12 +702,14 @@ body {
             </div>
 
             <div class="detail-row">
-                <span>Qualifying Attempts</span>
+                <span id="attempts-label">Qualifying Attempts</span>
                 <span id="qualifying-attempts">—</span>
             </div>
 
             <div class="detail-row">
-                <span>Maximum Qualifying Attempts</span>
+                <span id="maximum-attempts-label">
+                    Maximum Qualifying Attempts
+                </span>
                 <span id="maximum-attempts">—</span>
             </div>
 
@@ -838,7 +729,7 @@ body {
             </div>
 
             <div class="detail-row">
-                <span>Qualifying Snow Reset</span>
+                <span id="snow-reset-label">Qualifying Snow Reset</span>
                 <span id="qualifying-reset">—</span>
             </div>
 
@@ -1053,9 +944,7 @@ function formatTime(value) {
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-        return '—';
-    }
+    if (Number.isNaN(date.getTime())) return '—';
 
     return new Intl.DateTimeFormat(undefined, {
         year: 'numeric',
@@ -1084,9 +973,7 @@ function toLocalInput(value) {
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) {
-        return '';
-    }
+    if (Number.isNaN(date.getTime())) return '';
 
     const localDate = new Date(
         date.getTime()
@@ -1106,6 +993,7 @@ function inputToISO(value) {
         Number.isNaN(date.getTime())
         || toLocalInput(date) !== value
     ) {
+
         throw new Error(
             'Please enter a valid local date and time.'
         );
@@ -1184,11 +1072,17 @@ function updateActions() {
     const status = event.status;
 
     const preRace = [
+
         'draft',
+
         'published',
+
         'registration_open',
+
         'registration_closed',
+
         'postponed'
+
     ].includes(status);
 
     const unlocked = !event.lineup_locked;
@@ -1204,8 +1098,7 @@ function updateActions() {
 
     enableAction(
         'officials',
-        (isSeriesAdmin || isHost)
-            && preRace && unlocked
+        (isSeriesAdmin || isHost) && preRace && unlocked
     );
 
     enableAction(
@@ -1219,18 +1112,44 @@ function updateActions() {
     enableAction('racers', true);
     enableAction('reserves', true);
 
-    // Website Race Control handles race packages and imported results.
-    // Live timing takes place inside Sledders.
+    // Support both championship and RCE control pages.
 
     enableAction(
+
         'race-control',
+
         (isSeriesAdmin || isHost)
-            && event.event_type === 'championship'
+
+            && [
+
+                'championship',
+
+                'classification'
+
+            ].includes(event.event_type)
+
             && ![
+
                 'draft',
+
                 'cancelled',
+
                 'postponed'
+
             ].includes(status)
+
+    );
+
+    setText(
+
+        'race-control-title',
+
+        event.event_type === 'classification'
+
+            ? 'RCE Control'
+
+            : 'Race Control'
+
     );
 
     enableAction(
@@ -1282,21 +1201,28 @@ function renderEvent(seriesName, className) {
     );
 
     setText('event-date', formatTime(event.scheduled_start));
+
     setText('event-status', formatStatus(event.status));
 
     get('event-status').className =
         'status-badge status-' + event.status;
 
     setText('map-name', event.map_name || 'Not Specified');
+
     setText('course-name', event.course_name || 'Not Specified');
 
     const isRCE = event.event_type === 'classification';
 
     setText(
+
         'event-type',
+
         isRCE
+
             ? 'Rider Classification Event'
+
             : 'Championship Event'
+
     );
 
     setText(
@@ -1310,9 +1236,56 @@ function renderEvent(seriesName, className) {
     );
 
     setText('registration-limit', event.registration_limit);
+
     setText('reserve-limit', event.reserve_limit);
-    setText('qualifying-attempts', event.qualifying_attempts);
-    setText('maximum-attempts', event.maximum_qualifying_attempts);
+
+    setText(
+
+        'attempts-label',
+
+        isRCE
+
+            ? 'RCE Attempts'
+
+            : 'Qualifying Attempts'
+
+    );
+
+    setText(
+
+        'qualifying-attempts',
+
+        isRCE
+
+            ? 2
+
+            : event.qualifying_attempts
+
+    );
+
+    setText(
+
+        'maximum-attempts-label',
+
+        isRCE
+
+            ? 'Maximum RCE Attempts'
+
+            : 'Maximum Qualifying Attempts'
+
+    );
+
+    setText(
+
+        'maximum-attempts',
+
+        isRCE
+
+            ? Math.max(2, event.maximum_qualifying_attempts)
+
+            : event.maximum_qualifying_attempts
+
+    );
 
     setText(
         'finals-capacity',
@@ -1340,6 +1313,13 @@ function renderEvent(seriesName, className) {
         isRCE
             ? 'Not Applicable'
             : orderLabels[event.finals_order_method]
+    );
+
+    setText(
+        'snow-reset-label',
+        isRCE
+            ? 'RCE Snow Reset'
+            : 'Qualifying Snow Reset'
     );
 
     setText(
@@ -1431,12 +1411,27 @@ function renderEvent(seriesName, className) {
     );
 
     setText(
+
         'host-participation',
-        !host || host.is_competing == null
-            ? 'Not Selected'
-            : host.is_competing
-                ? 'Competing'
-                : 'Officiating Only'
+
+        !host
+
+            ? 'Not Assigned'
+
+            : isRCE
+
+                ? 'Officiating Only'
+
+                : host.is_competing == null
+
+                    ? 'Not Selected'
+
+                    : host.is_competing
+
+                        ? 'Competing'
+
+                        : 'Officiating Only'
+
     );
 
     const confirmed = registrations.filter(
@@ -1569,6 +1564,7 @@ async function loadProfiles(userIds) {
         if (error) throw error;
 
         for (const profile of data || []) {
+
             profiles.set(profile.id, profile);
         }
     }
@@ -1581,8 +1577,11 @@ function closeStatusForm() {
     activeStatusAction = null;
 
     get('status-form').reset();
+
     get('status-form-panel').hidden = true;
+
     get('status-form-message').hidden = true;
+
     get('new-start').required = false;
 }
 
@@ -1594,6 +1593,7 @@ function openStatusForm(action) {
         || !isSeriesAdmin
         || !currentEvent
     ) {
+
         return;
     }
 
@@ -1616,6 +1616,7 @@ function openStatusForm(action) {
     activeStatusAction = action;
 
     get('status-form').reset();
+
     get('status-form-message').hidden = true;
 
     get('reschedule-fields').hidden =
@@ -1684,6 +1685,7 @@ function openStatusForm(action) {
         );
 
         get('new-registration-opens').value = '';
+
         get('new-registration-closes').value = '';
 
         const timezone = Intl.DateTimeFormat()
@@ -1771,25 +1773,13 @@ function updateSchedulePreview() {
         - currentEvent.reserve_check_in_closes_minutes * 60000
     );
 
-    setText(
-        'preview-checkin-opens',
-        formatTime(checkinOpen)
-    );
+    setText('preview-checkin-opens', formatTime(checkinOpen));
 
-    setText(
-        'preview-checkin-closes',
-        formatTime(checkinClose)
-    );
+    setText('preview-checkin-closes', formatTime(checkinClose));
 
-    setText(
-        'preview-reserve-opens',
-        formatTime(checkinClose)
-    );
+    setText('preview-reserve-opens', formatTime(checkinClose));
 
-    setText(
-        'preview-reserve-closes',
-        formatTime(reserveClose)
-    );
+    setText('preview-reserve-closes', formatTime(reserveClose));
 
     get('new-registration-opens').max =
         toLocalInput(checkinOpen);
@@ -1865,11 +1855,17 @@ function getRescheduleParameters(reason) {
     }
 
     return {
+
         p_event_id: eventId,
+
         p_scheduled_start: start,
+
         p_registration_opens: opens,
+
         p_registration_closes: closes,
+
         p_reason: reason
+
     };
 }
 
@@ -1878,6 +1874,7 @@ function setStatusSaving(saving) {
     savingStatus = saving;
 
     get('status-submit').disabled = saving;
+
     get('status-dismiss').disabled = saving;
 
     get('refresh-button').disabled =
@@ -1893,7 +1890,9 @@ function setStatusSaving(saving) {
 }
 
 get('status-form').addEventListener(
+
     'submit',
+
     async event => {
 
         event.preventDefault();
@@ -1904,6 +1903,7 @@ get('status-form').addEventListener(
             || !isSeriesAdmin
             || !currentEvent
         ) {
+
             return;
         }
 
@@ -1911,7 +1911,8 @@ get('status-form').addEventListener(
 
         const action = activeStatusAction;
 
-        const reason = get('status-reason').value.trim();
+        const reason =
+            get('status-reason').value.trim();
 
         if (reason.length < 3) {
 
@@ -1932,7 +1933,9 @@ get('status-form').addEventListener(
         }
 
         let functionName;
+
         let parameters;
+
         let successMessage;
 
         try {
@@ -2075,12 +2078,16 @@ get('status-form').addEventListener(
 );
 
 get('status-dismiss').addEventListener(
+
     'click',
+
     closeStatusForm
 );
 
 get('new-start').addEventListener(
+
     'input',
+
     updateSchedulePreview
 );
 
@@ -2108,10 +2115,10 @@ function renderHistoryRecord(record) {
 
     date.className = 'history-date';
 
-    date.textContent =
-        formatTime(record.created_at);
+    date.textContent = formatTime(record.created_at);
 
     heading.appendChild(transition);
+
     heading.appendChild(date);
 
     card.appendChild(heading);
@@ -2162,6 +2169,7 @@ function renderHistoryRecord(record) {
             );
 
         schedule.appendChild(oldDate);
+
         schedule.appendChild(newDate);
 
         card.appendChild(schedule);
@@ -2200,8 +2208,11 @@ async function loadHistory(reset = true) {
     historyLoading = true;
 
     get('history-refresh').disabled = true;
+
     get('history-more').disabled = true;
+
     get('history-error').hidden = true;
+
     get('history-empty').hidden = true;
 
     if (reset) {
@@ -2209,6 +2220,7 @@ async function loadHistory(reset = true) {
         historyOffset = 0;
 
         get('history-list').replaceChildren();
+
         get('history-more').hidden = true;
     }
 
@@ -2279,17 +2291,22 @@ async function loadHistory(reset = true) {
         historyLoading = false;
 
         get('history-refresh').disabled = false;
+
         get('history-more').disabled = false;
     }
 }
 
 get('history-refresh').addEventListener(
+
     'click',
+
     () => loadHistory(true)
 );
 
 get('history-more').addEventListener(
+
     'click',
+
     () => loadHistory(false)
 );
 
@@ -2334,9 +2351,13 @@ async function loadEvent() {
         if (eventError) throw eventError;
 
         const [
+
             adminResult,
+
             officialResult,
+
             hostResult
+
         ] = await Promise.all([
 
             supabase.rpc('is_series_admin', {
@@ -2366,7 +2387,9 @@ async function loadEvent() {
         }
 
         isSeriesAdmin = Boolean(adminResult.data);
+
         isEventOfficial = Boolean(officialResult.data);
+
         isHost = Boolean(hostResult.data);
 
         if (!isSeriesAdmin && !isEventOfficial) {
@@ -2404,9 +2427,13 @@ async function loadEvent() {
         }
 
         const [
+
             seriesResult,
+
             classResult,
+
             officialsResult
+
         ] = await Promise.all([
 
             supabase
@@ -2488,17 +2515,23 @@ async function loadEvent() {
         ]);
 
         currentEvent = refreshedEvent;
+
         officials = officialsResult.data;
+
         registrations = registrationRows;
 
         closeStatusForm();
 
         get('loading-screen').hidden = true;
+
         get('main-content').hidden = false;
 
         renderEvent(
+
             seriesResult.data.name,
+
             classResult.data.name
+
         );
 
         await loadHistory(true);
@@ -2542,7 +2575,10 @@ async function loadEvent() {
     }
 }
 
-// Dashboard navigation.
+
+// ============================================================
+// DASHBOARD NAVIGATION
+// ============================================================
 
 document.querySelectorAll('[data-action]')
     .forEach(button => {
@@ -2550,11 +2586,17 @@ document.querySelectorAll('[data-action]')
         button.addEventListener('click', () => {
 
             if (
+
                 loading
+
                 || savingStatus
+
                 || !currentEvent
+
                 || button.disabled
+
             ) {
+
                 return;
             }
 
@@ -2598,9 +2640,23 @@ document.querySelectorAll('[data-action]')
 
                     if (!isSeriesAdmin && !isHost) return;
 
-                    window.location.href =
-                        'admin-race-control.html?id='
-                        + encodeURIComponent(currentEvent.id);
+                    if (currentEvent.event_type === 'classification') {
+
+                        window.location.href =
+
+                            'admin-rce-control.html?id='
+
+                            + encodeURIComponent(currentEvent.id);
+
+                    } else if (currentEvent.event_type === 'championship') {
+
+                        window.location.href =
+
+                            'admin-race-control.html?id='
+
+                            + encodeURIComponent(currentEvent.id);
+
+                    }
 
                     break;
 
@@ -2647,7 +2703,9 @@ document.querySelectorAll('[data-action]')
     });
 
 get('refresh-button').addEventListener(
+
     'click',
+
     () => {
 
         if (savingStatus) return;
@@ -2657,8 +2715,6 @@ get('refresh-button').addEventListener(
         loadEvent();
     }
 );
-
-// Initialize event administration.
 
 loadEvent();
 
