@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Manage Officials | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background: #111;
+    color: white;
+}
+
+.official-container {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.official-banner {
+    display: block;
+    width: 100%;
+    max-width: 1400px;
+    margin: auto;
+}
+
+.official-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.official-header h1 {
+    color: #D4FF00;
+    font-style: italic;
+    margin: 0;
+}
+
+.official-panel {
+    background: #1C1C1C;
+    border: 1px solid #383838;
+    border-top: 3px solid #D4FF00;
+    border-radius: 5px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.official-panel h2,
+.official-panel h3 {
+    color: #D4FF00;
+    margin-top: 0;
+}
+
+.official-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.official-button {
+    display: inline-block;
+    padding: 12px 18px;
+    background: #D4FF00;
+    color: #111;
+    border: 1px solid #D4FF00;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 13px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.official-button.secondary {
+    color: #D4FF00;
+    background: transparent;
+}
+
+.official-button.danger {
+    color: #FF7777;
+    background: transparent;
+    border-color: #FF7777;
+}
+
+.official-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.official-label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.official-input {
+    width: 100%;
+    box-sizing: border-box;
+    color: white;
+    background: #111;
+    border: 1px solid #444;
+    border-radius: 4px;
+    font-size: 15px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.official-input:focus {
+    outline: none;
+    border-color: #D4FF00;
+}
+
+.official-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.official-founder {
+    background: #252118;
+    color: #D6B568;
+    border: 1px solid #D6B568;
+    border-top: 3px solid #D6B568;
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.official-founder strong {
+    display: block;
+    font-size: 22px;
+    margin: 8px 0;
+}
+
+.official-notice {
+    background: #222;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 15px;
+    margin: 15px 0;
+    line-height: 1.6;
+}
+
+.official-notice.success {
+    color: #D4FF00;
+    border-color: #667A20;
+    background: #222A15;
+}
+
+.official-notice.error {
+    color: #FF7777;
+    border-color: #8A3737;
+    background: #2A1818;
+}
+
+.official-muted {
+    color: #AAA;
+    font-size: 13px;
+}
+
+.official-table-wrap {
+    overflow-x: auto;
+    margin: 15px 0;
+}
+
+.official-table {
+    width: 100%;
+    min-width: 500px;
+    border-collapse: collapse;
+}
+
+.official-table th,
+.official-table td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #383838;
+}
+
+.official-table th {
+    background: #151515;
+    color: #D4FF00;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.official-table td {
+    font-size: 14px;
+}
+
+fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+@media (max-width: 650px) {
+
+    .official-container {
+        padding: 12px;
+    }
+
+    .official-panel {
+        padding: 15px;
+    }
+
+    .official-header h1 {
+        font-size: 23px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html">
+
+    <img src="banner.png"
+         class="official-banner"
+         alt="VSHRA">
+
+</a>
+
+<main class="official-container">
+
+    <div class="official-header">
+
+        <h1>MANAGE OFFICIALS</h1>
+
+        <div class="official-actions">
+
+            <button id="refresh-button"
+                    class="official-button secondary">
+
+                Refresh
+
+            </button>
+
+            <a href="admin.html"
+               class="official-button secondary">
+
+                Administration
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div id="message"
+         class="official-notice"
+         role="status"
+         hidden>
+    </div>
+
+    <div id="loading"
+         class="official-notice">
+
+        Loading officials...
+
+    </div>
+
+    <fieldset id="content" hidden>
+
+        <section id="global-section"
+                 class="official-panel"
+                 hidden>
+
+            <h2>VSHRA Administration</h2>
+
+            <div id="founder-card"></div>
+
+            <h3>Association Administrators</h3>
+
+            <div id="global-admins"></div>
+
+        </section>
+
+        <section class="official-panel">
+
+            <h2>Series Administration</h2>
+
+            <label class="official-label"
+                   for="series-select">
+
+                Racing Series
+
+            </label>
+
+            <select id="series-select"
+                    class="official-input">
+            </select>
+
+            <div id="series-officials"></div>
+
+        </section>
+
+        <section id="assignment-section"
+                 class="official-panel">
+
+            <h2>Assign Administrator</h2>
+
+            <form id="search-form">
+
+                <label class="official-label"
+                       for="role-select">
+
+                    Permission Level
+
+                </label>
+
+                <select id="role-select"
+                        class="official-input">
+                </select>
+
+                <label class="official-label"
+                       for="search-input">
+
+                    Search User
+
+                </label>
+
+                <input type="search"
+                       id="search-input"
+                       class="official-input"
+                       placeholder="Enter username or display name"
+                       minlength="2"
+                       maxlength="80"
+                       required>
+
+                <button type="submit"
+                        class="official-button">
+
+                    Search Users
+
+                </button>
+
+            </form>
+
+            <div id="search-results"></div>
+
+        </section>
+
+        <section class="official-panel">
+
+            <h2>Race Hosts</h2>
+
+            <p>
+
+                Race Hosts are assigned individually
+                through Event Management.
+
+            </p>
+
+            <a href="admin-events.html"
+               class="official-button secondary">
+
+                Manage Events
+
+            </a>
+
+        </section>
+
+    </fieldset>
+
+</main>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+let overview = null;
+
+let candidates = null;
+
+let busy = false;
+
+
+// Interface helpers
+
+function element(tag, text = '', className = '') {
+
+    const node = document.createElement(tag);
+
+    node.textContent = text;
+
+    if (className) node.className = className;
+
+    return node;
+
+}
+
+function notice(parent, text, type = '') {
+
+    parent.appendChild(
+
+        element(
+            'div',
+            text,
+            'official-notice ' + type
+        )
+
+    );
+
+}
+
+function showMessage(text, type = 'success') {
+
+    const message = get('message');
+
+    message.textContent = text;
+
+    message.className =
+        'official-notice ' + type;
+
+    message.hidden = false;
+
+}
+
+function createButton(
+    text,
+    callback,
+    type = '',
+    disabled = false
+) {
+
+    const button = element(
+
+        'button',
+        text,
+        'official-button ' + type
+
+    );
+
+    button.type = 'button';
+
+    button.disabled = disabled;
+
+    button.addEventListener('click', callback);
+
+    return button;
+
+}
+
+function addOption(select, value, name) {
+
+    const option = element('option', name);
+
+    option.value = value;
+
+    select.appendChild(option);
+
+}
+
+function formatDate(value) {
+
+    return value
+        ? new Date(value).toLocaleString()
+        : '—';
+
+}
+
+function makeTable(parent, headings, rows) {
+
+    const wrapper = element(
+        'div', '', 'official-table-wrap'
+    );
+
+    const table = element(
+        'table', '', 'official-table'
+    );
+
+    const head = document.createElement('thead');
+
+    const header = document.createElement('tr');
+
+    headings.forEach(heading => {
+
+        header.appendChild(
+            element('th', heading)
+        );
+
+    });
+
+    head.appendChild(header);
+
+    table.appendChild(head);
+
+    const body = document.createElement('tbody');
+
+    rows.forEach(values => {
+
+        const tr = document.createElement('tr');
+
+        values.forEach(value => {
+
+            const td = document.createElement('td');
+
+            if (value instanceof Node) {
+
+                td.appendChild(value);
+
+            } else {
+
+                td.textContent =
+                    value == null ? '—' : String(value);
+
+            }
+
+            tr.appendChild(td);
+
+        });
+
+        body.appendChild(tr);
+
+    });
+
+    table.appendChild(body);
+
+    wrapper.appendChild(table);
+
+    parent.appendChild(wrapper);
+
+}
+
+
+// Supabase
+
+async function rpc(name, args = {}) {
+
+    const { data, error } =
+        await supabase.rpc(name, args);
+
+    if (error) throw error;
+
+    return data;
+
+}
+
+async function runAction(callback, success = '') {
+
+    if (busy) return;
+
+    busy = true;
+
+    get('content').disabled = true;
+
+    get('refresh-button').disabled = true;
+
+    get('message').hidden = true;
+
+    try {
+
+        await callback();
+
+        if (success) showMessage(success);
+
+    } catch (error) {
+
+        showMessage(
+
+            error.message || 'Unable to complete action.',
+
+            'error'
+
+        );
+
+    } finally {
+
+        busy = false;
+
+        get('content').disabled = false;
+
+        get('refresh-button').disabled = false;
+
+    }
+
+}
+
+function selectedSeries() {
+
+    return overview?.series?.find(
+
+        series =>
+
+            series.series_id === get('series-select').value
+
+    );
+
+}
+
+
+// Load management data
+
+async function loadOverview() {
+
+    const oldSeries = get('series-select').value;
+
+    const oldRole = get('role-select').value;
+
+    overview = await rpc(
+
+        'get_officials_management_overview'
+
+    );
+
+
+    renderGlobalAdministrators();
+
+
+    const seriesSelect = get('series-select');
+
+    seriesSelect.replaceChildren();
+
+    (overview.series || []).forEach(series => {
+
+        addOption(
+
+            seriesSelect,
+
+            series.series_id,
+
+            series.series_name
+
+        );
+
+    });
+
+
+    if (!overview.series?.length) {
+
+        addOption(
+            seriesSelect,
+            '',
+            'No Available Series'
+        );
+
+        seriesSelect.disabled = true;
+
+    } else {
+
+        seriesSelect.disabled = false;
+
+        if (overview.series.some(
+
+            series => series.series_id === oldSeries
+
+        )) {
+
+            seriesSelect.value = oldSeries;
+
+        }
+
+    }
+
+
+    const roleSelect = get('role-select');
+
+    roleSelect.replaceChildren();
+
+
+    if (overview.permissions.is_founder) {
+
+        addOption(
+
+            roleSelect,
+
+            'global',
+
+            'VSHRA Administrator'
+
+        );
+
+    }
+
+
+    if (overview.series?.length) {
+
+        addOption(
+
+            roleSelect,
+
+            'series',
+
+            'Series Administrator'
+
+        );
+
+    }
+
+
+    if ([...roleSelect.options].some(
+
+        option => option.value === oldRole
+
+    )) {
+
+        roleSelect.value = oldRole;
+
+    }
+
+
+    get('assignment-section').hidden =
+
+        roleSelect.options.length === 0;
+
+
+    renderSeriesAdministrators();
+
+    renderCandidates();
+
+
+    get('loading').hidden = true;
+
+    get('content').hidden = false;
+
+}
+
+
+// Association-wide administrators
+
+function renderGlobalAdministrators() {
+
+    const section = get('global-section');
+
+    section.hidden = !overview.permissions.is_admin;
+
+    const founderCard = get('founder-card');
+
+    founderCard.replaceChildren();
+
+    const founder = overview.founder;
+
+
+    if (founder) {
+
+        const card = element(
+
+            'div', '', 'official-founder'
+
+        );
+
+        card.appendChild(
+
+            element('span', '♛ OWNER & CREATOR')
+
+        );
+
+        card.appendChild(
+
+            element('strong', founder.rider_name)
+
+        );
+
+        card.appendChild(
+
+            element(
+                'span',
+                'Permanent Founder Access'
+            )
+
+        );
+
+        founderCard.appendChild(card);
+
+    }
+
+
+    const parent = get('global-admins');
+
+    parent.replaceChildren();
+
+    const admins = overview.global_administrators || [];
+
+
+    if (!admins.length) {
+
+        notice(
+
+            parent,
+
+            'No additional VSHRA Administrators have been appointed.'
+
+        );
+
+        return;
+
+    }
+
+
+    makeTable(
+
+        parent,
+
+        ['Administrator', 'Username', 'Appointed', 'Action'],
+
+        admins.map(admin => [
+
+            admin.rider_name,
+
+            admin.username,
+
+            formatDate(admin.created_at),
+
+            overview.permissions.is_founder
+
+                ? createButton(
+
+                    'Remove',
+
+                    () => removeGlobalAdmin(admin),
+
+                    'danger'
+
+                )
+
+                : 'Founder Only'
+
+        ])
+
+    );
+
+}
+
+function removeGlobalAdmin(admin) {
+
+    if (!window.confirm(
+
+        'Remove association-wide administrator access from ' +
+
+        admin.rider_name +
+
+        '?\n\nAny separately assigned series access will remain.'
+
+    )) return;
+
+
+    runAction(async () => {
+
+        await rpc(
+
+            'set_vshra_administrator',
+
+            {
+
+                p_user_id: admin.user_id,
+
+                p_enabled: false
+
+            }
+
+        );
+
+        await loadOverview();
+
+    }, 'VSHRA Administrator removed.');
+
+}
+
+
+// Series administrators
+
+function renderSeriesAdministrators() {
+
+    const parent = get('series-officials');
+
+    parent.replaceChildren();
+
+    const series = selectedSeries();
+
+
+    if (!series) {
+
+        notice(
+            parent,
+            'No series is available to manage.'
+        );
+
+        return;
+
+    }
+
+
+    parent.appendChild(
+
+        element(
+            'h3',
+            'Series Owner: ' + series.owner_name
+        )
+
+    );
+
+
+    const admins = series.administrators || [];
+
+
+    if (!admins.length) {
+
+        notice(
+
+            parent,
+
+            'No additional Series Administrators have been assigned.'
+
+        );
+
+        return;
+
+    }
+
+
+    makeTable(
+
+        parent,
+
+        ['Administrator', 'Username', 'Assigned', 'Action'],
+
+        admins.map(admin => [
+
+            admin.rider_name,
+
+            admin.username,
+
+            formatDate(admin.created_at),
+
+            createButton(
+
+                'Remove',
+
+                () => removeSeriesAdmin(series, admin),
+
+                'danger'
+
+            )
+
+        ])
+
+    );
+
+}
+
+function removeSeriesAdmin(series, admin) {
+
+    if (!window.confirm(
+
+        'Remove ' + admin.rider_name +
+
+        ' as a Series Administrator for ' +
+
+        series.series_name + '?'
+
+    )) return;
+
+
+    runAction(async () => {
+
+        await rpc(
+
+            'remove_series_admin',
+
+            {
+
+                p_series_id: series.series_id,
+
+                p_user_id: admin.user_id
+
+            }
+
+        );
+
+        await loadOverview();
+
+    }, 'Series Administrator removed.');
+
+}
+
+
+// Search and assign users
+
+function renderCandidates() {
+
+    const parent = get('search-results');
+
+    parent.replaceChildren();
+
+    if (candidates === null) return;
+
+
+    if (!candidates.length) {
+
+        notice(
+            parent,
+            'No matching users found.'
+        );
+
+        return;
+
+    }
+
+
+    const role = get('role-select').value;
+
+    const series = selectedSeries();
+
+
+    makeTable(
+
+        parent,
+
+        ['Name', 'Username', 'Action'],
+
+        candidates.map(candidate => {
+
+            let action;
+
+            const founder =
+                overview.founder?.user_id === candidate.user_id;
+
+
+            if (founder) {
+
+                action = 'Founder Access';
+
+            } else if (role === 'global') {
+
+                const assigned = (
+
+                    overview.global_administrators || []
+
+                ).some(
+
+                    admin => admin.user_id === candidate.user_id
+
+                );
+
+
+                action = assigned
+
+                    ? 'Already Appointed'
+
+                    : createButton(
+
+                        'Appoint',
+
+                        () => assignOfficial(candidate, 'global')
+
+                    );
+
+            } else if (role === 'series' && series) {
+
+                const assigned = (
+
+                    series.administrators || []
+
+                ).some(
+
+                    admin => admin.user_id === candidate.user_id
+
+                );
+
+
+                if (candidate.user_id === series.owner_id) {
+
+                    action = 'Series Owner';
+
+                } else {
+
+                    action = assigned
+
+                        ? 'Already Assigned'
+
+                        : createButton(
+
+                            'Assign',
+
+                            () => assignOfficial(
+
+                                candidate,
+
+                                'series',
+
+                                series
+
+                            )
+
+                        );
+
+                }
+
+            } else {
+
+                action = 'Unavailable';
+
+            }
+
+
+            return [
+
+                candidate.rider_name,
+
+                candidate.username,
+
+                action
+
+            ];
+
+        })
+
+    );
+
+}
+
+function assignOfficial(candidate, role, series = null) {
+
+    const description = role === 'global'
+
+        ? 'VSHRA Administrator'
+
+        : 'Series Administrator for ' + series.series_name;
+
+
+    if (!window.confirm(
+
+        'Appoint ' + candidate.rider_name +
+
+        ' as ' + description + '?'
+
+    )) return;
+
+
+    runAction(async () => {
+
+        if (role === 'global') {
+
+            await rpc(
+
+                'set_vshra_administrator',
+
+                {
+
+                    p_user_id: candidate.user_id,
+
+                    p_enabled: true
+
+                }
+
+            );
+
+        } else {
+
+            await rpc(
+
+                'assign_series_admin',
+
+                {
+
+                    p_series_id: series.series_id,
+
+                    p_user_id: candidate.user_id
+
+                }
+
+            );
+
+        }
+
+        await loadOverview();
+
+    }, 'Administrator assigned successfully.');
+
+}
+
+
+get('search-form').addEventListener(
+
+    'submit',
+
+    event => {
+
+        event.preventDefault();
+
+        const query = get('search-input')
+            .value.trim();
+
+        if (query.length < 2) return;
+
+
+        runAction(async () => {
+
+            candidates = await rpc(
+
+                'search_official_profiles',
+
+                {
+                    p_query: query
+                }
+
+            ) || [];
+
+
+            renderCandidates();
+
+        });
+
+    }
+
+);
+
+
+get('series-select').addEventListener(
+
+    'change',
+
+    () => {
+
+        renderSeriesAdministrators();
+
+        renderCandidates();
+
+    }
+
+);
+
+
+get('role-select').addEventListener(
+
+    'change',
+
+    renderCandidates
+
+);
+
+
+get('refresh-button').addEventListener(
+
+    'click',
+
+    () => runAction(
+
+        loadOverview,
+
+        'Officials refreshed.'
+
+    )
+
+);
+
+
+// Initialize
+
+try {
+
+    const { data, error } =
+        await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+
+        window.location.replace('login.html');
+
+    } else {
+
+        await loadOverview();
+
+    }
+
+} catch (error) {
+
+    get('loading').hidden = true;
+
+    showMessage(
+
+        error.message || 'Unable to load officials.',
+
+        'error'
+
+    );
+
+}
+
+</script>
+
+<script type="module" src="account.js?v=5"></script>
+
+</body>
+</html>
