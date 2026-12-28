@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Championship Management | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background: #111;
+    color: white;
+}
+
+.champ-container {
+    max-width: 1250px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.champ-banner {
+    width: 100%;
+    max-width: 1400px;
+    display: block;
+    margin: auto;
+}
+
+.champ-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.champ-header h1 {
+    color: #D4FF00;
+    font-style: italic;
+    margin: 0;
+}
+
+.champ-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.champ-panel {
+    background: #1C1C1C;
+    border: 1px solid #383838;
+    border-top: 3px solid #D4FF00;
+    border-radius: 5px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.champ-panel h2,
+.champ-panel h3 {
+    color: #D4FF00;
+    margin-top: 0;
+}
+
+.champ-button {
+    display: inline-block;
+    background: #D4FF00;
+    color: #111;
+    border: 1px solid #D4FF00;
+    border-radius: 3px;
+    padding: 12px 18px;
+    font-weight: bold;
+    font-size: 13px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.champ-button.secondary {
+    background: transparent;
+    color: #D4FF00;
+}
+
+.champ-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.champ-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.champ-stat {
+    background: #151515;
+    border: 1px solid #383838;
+    padding: 20px;
+}
+
+.champ-stat strong {
+    display: block;
+    color: #D4FF00;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.champ-stat span {
+    color: #AAA;
+    font-size: 13px;
+}
+
+.champ-label {
+    display: block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.champ-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #111;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.champ-input:focus {
+    border-color: #D4FF00;
+    outline: none;
+}
+
+.champ-notice {
+    padding: 15px;
+    border: 1px solid #444;
+    background: #222;
+    border-radius: 4px;
+    margin: 15px 0;
+    line-height: 1.6;
+}
+
+.champ-notice.success {
+    color: #D4FF00;
+    border-color: #667A20;
+    background: #222A15;
+}
+
+.champ-notice.warning {
+    color: #FFD071;
+    border-color: #8D7136;
+    background: #2A2418;
+}
+
+.champ-notice.error {
+    color: #FF7777;
+    border-color: #8A3737;
+    background: #2A1818;
+}
+
+.champ-table-wrap {
+    overflow-x: auto;
+    margin: 15px 0;
+}
+
+.champ-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.champ-table th,
+.champ-table td {
+    padding: 12px;
+    border-bottom: 1px solid #383838;
+    text-align: left;
+}
+
+.champ-table th {
+    background: #151515;
+    color: #D4FF00;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.champ-table td {
+    font-size: 14px;
+}
+
+.champ-table tr.champion {
+    background: #302818;
+    color: #D6B568;
+}
+
+.champ-table tr.tied {
+    background: #302719;
+    color: #FFD071;
+}
+
+.champ-table a {
+    color: #D4FF00;
+}
+
+.champ-classification {
+    margin-top: 25px;
+    padding-top: 10px;
+}
+
+.champ-winner {
+    border: 1px solid #D6B568;
+    border-top: 3px solid #D6B568;
+    background: #252118;
+    color: #D6B568;
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+}
+
+.champ-winner strong {
+    font-size: 22px;
+    display: block;
+    margin: 8px 0;
+}
+
+.champ-muted {
+    color: #AAA;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+@media (max-width: 650px) {
+
+    .champ-container {
+        padding: 12px;
+    }
+
+    .champ-header h1 {
+        font-size: 23px;
+    }
+
+    .champ-panel {
+        padding: 15px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html">
+
+    <img src="banner.png"
+         class="champ-banner"
+         alt="VSHRA">
+
+</a>
+
+<main class="champ-container">
+
+    <div class="champ-header">
+
+        <h1>CHAMPIONSHIP MANAGEMENT</h1>
+
+        <div class="champ-actions">
+
+            <button id="refresh-button"
+                    class="champ-button secondary">
+
+                Refresh
+
+            </button>
+
+            <a href="admin.html"
+               class="champ-button secondary">
+
+                Administration
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div id="message"
+         class="champ-notice"
+         role="status"
+         hidden>
+    </div>
+
+    <div id="loading"
+         class="champ-notice">
+
+        Loading championship seasons...
+
+    </div>
+
+    <fieldset id="content" hidden>
+
+        <section class="champ-panel">
+
+            <h2>Select Championship Season</h2>
+
+            <div class="champ-grid">
+
+                <div>
+
+                    <label class="champ-label"
+                           for="series-select">
+
+                        Racing Series
+
+                    </label>
+
+                    <select id="series-select"
+                            class="champ-input">
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label class="champ-label"
+                           for="season-select">
+
+                        Championship Season
+
+                    </label>
+
+                    <select id="season-select"
+                            class="champ-input">
+                    </select>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="champ-panel">
+
+            <h2>Create or Rename Season</h2>
+
+            <form id="season-form">
+
+                <div class="champ-grid">
+
+                    <div>
+
+                        <label class="champ-label"
+                               for="season-number">
+
+                            Season Number
+
+                        </label>
+
+                        <input id="season-number"
+                               class="champ-input"
+                               type="number"
+                               min="1"
+                               max="2147483647"
+                               step="1"
+                               placeholder="2027"
+                               required>
+
+                    </div>
+
+                    <div>
+
+                        <label class="champ-label"
+                               for="season-name">
+
+                            Season Name
+
+                        </label>
+
+                        <input id="season-name"
+                               class="champ-input"
+                               type="text"
+                               maxlength="100"
+                               placeholder="2027 Championship"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="champ-button">
+
+                    Save Season
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <div id="no-season"
+             class="champ-notice"
+             hidden>
+
+            No championship season has been selected.
+
+        </div>
+
+        <div id="season-details" hidden>
+
+            <section class="champ-panel">
+
+                <h2 id="season-title"></h2>
+
+                <div id="season-status"></div>
+
+                <div id="season-stats"
+                     class="champ-grid">
+                </div>
+
+                <div id="season-edit"
+                     class="champ-actions"
+                     style="margin-top:15px;">
+                </div>
+
+            </section>
+
+            <section class="champ-panel">
+
+                <h2>Championship Events</h2>
+
+                <div id="event-list"></div>
+
+            </section>
+
+            <section class="champ-panel">
+
+                <h2>Championship Standings</h2>
+
+                <div id="standings-list"></div>
+
+            </section>
+
+            <section class="champ-panel">
+
+                <h2>Season Finalization</h2>
+
+                <div id="finalization-status"></div>
+
+                <form id="finalization-form" hidden>
+
+                    <label for="finalization-reason"
+                           class="champ-label">
+
+                        Finalization Reason
+
+                    </label>
+
+                    <textarea id="finalization-reason"
+                              class="champ-input"
+                              rows="4"
+                              placeholder="All championship events have been completed and results verified."
+                              required></textarea>
+
+                    <button id="finalize-button"
+                            class="champ-button"
+                            type="submit"
+                            disabled>
+
+                        Finalize Championship Season
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </fieldset>
+
+</main>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+let management = null;
+
+let details = null;
+
+let busy = false;
+
+let finalizationAllowed = false;
+
+
+// Interface helpers
+
+function element(tag, text = '', className = '') {
+
+    const node = document.createElement(tag);
+
+    if (text !== '') {
+        node.textContent = text;
+    }
+
+    if (className) {
+        node.className = className;
+    }
+
+    return node;
+
+}
+
+function paragraph(parent, text, className = '') {
+
+    parent.appendChild(
+        element('p', text, className)
+    );
+
+}
+
+function notice(parent, text, type = '') {
+
+    const box = element(
+        'div',
+        text,
+        'champ-notice ' + type
+    );
+
+    parent.appendChild(box);
+
+}
+
+function showMessage(text, type = 'success') {
+
+    const message = get('message');
+
+    message.textContent = text;
+
+    message.className = 'champ-notice ' + type;
+
+    message.hidden = false;
+
+}
+
+function clearMessage() {
+
+    get('message').hidden = true;
+
+}
+
+function formatStatus(value) {
+
+    return String(value ?? '—')
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, c => c.toUpperCase());
+
+}
+
+function formatDate(value) {
+
+    if (!value) return '—';
+
+    return new Date(value).toLocaleString();
+
+}
+
+function makeTable(parent, headings, rows) {
+
+    const wrapper = element(
+        'div', '', 'champ-table-wrap'
+    );
+
+    const table = element(
+        'table', '', 'champ-table'
+    );
+
+    const head = document.createElement('thead');
+
+    const headerRow = document.createElement('tr');
+
+    headings.forEach(heading => {
+
+        headerRow.appendChild(
+            element('th', heading)
+        );
+
+    });
+
+    head.appendChild(headerRow);
+
+    table.appendChild(head);
+
+    const body = document.createElement('tbody');
+
+    rows.forEach(row => {
+
+        const tr = document.createElement('tr');
+
+        if (row.className) {
+
+            tr.className = row.className;
+
+        }
+
+        row.values.forEach(value => {
+
+            const td = document.createElement('td');
+
+            if (value instanceof Node) {
+
+                td.appendChild(value);
+
+            } else {
+
+                td.textContent =
+                    value == null ? '—' : String(value);
+
+            }
+
+            tr.appendChild(td);
+
+        });
+
+        body.appendChild(tr);
+
+    });
+
+    table.appendChild(body);
+
+    wrapper.appendChild(table);
+
+    parent.appendChild(wrapper);
+
+}
+
+
+// Supabase
+
+async function rpc(name, args = {}) {
+
+    const { data, error } =
+        await supabase.rpc(name, args);
+
+    if (error) throw error;
+
+    return data;
+
+}
+
+async function runAction(callback, success = '') {
+
+    if (busy) return;
+
+    busy = true;
+
+    get('content').disabled = true;
+
+    get('refresh-button').disabled = true;
+
+    clearMessage();
+
+    try {
+
+        await callback();
+
+        if (success) {
+
+            showMessage(success);
+
+        }
+
+    } catch (error) {
+
+        showMessage(
+            error.message || 'Unable to complete action.',
+            'error'
+        );
+
+    } finally {
+
+        busy = false;
+
+        get('content').disabled = false;
+
+        get('refresh-button').disabled = false;
+
+    }
+
+}
+
+
+// Series and season selection
+
+function selectedSeries() {
+
+    return management?.series?.find(
+
+        series =>
+            series.series_id === get('series-select').value
+
+    );
+
+}
+
+function selectedSeason() {
+
+    return selectedSeries()?.seasons?.find(
+
+        season =>
+            season.id === get('season-select').value
+
+    );
+
+}
+
+function addOption(select, value, label) {
+
+    const option = document.createElement('option');
+
+    option.value = value;
+
+    option.textContent = label;
+
+    select.appendChild(option);
+
+}
+
+async function loadOverview(
+    preferredSeries = '',
+    preferredSeason = ''
+) {
+
+    management = await rpc(
+        'get_championship_management_overview'
+    );
+
+    const seriesSelect = get('series-select');
+
+    seriesSelect.replaceChildren();
+
+    const series = management?.series || [];
+
+
+    if (!series.length) {
+
+        get('content').hidden = true;
+
+        throw new Error(
+            'No approved racing series is available for your account.'
+        );
+
+    }
+
+
+    series.forEach(row => {
+
+        addOption(
+            seriesSelect,
+            row.series_id,
+            row.series_name
+        );
+
+    });
+
+
+    if (series.some(row =>
+
+        row.series_id === preferredSeries
+
+    )) {
+
+        seriesSelect.value = preferredSeries;
+
+    }
+
+
+    await loadSeasons(preferredSeason);
+
+    get('loading').hidden = true;
+
+    get('content').hidden = false;
+
+}
+
+async function loadSeasons(preferredSeason = '') {
+
+    const select = get('season-select');
+
+    select.replaceChildren();
+
+    const seasons = selectedSeries()?.seasons || [];
+
+
+    if (!seasons.length) {
+
+        addOption(select, '', 'No Seasons Available');
+
+        select.disabled = true;
+
+    } else {
+
+        select.disabled = false;
+
+        seasons.forEach(season => {
+
+            addOption(
+
+                select,
+
+                season.id,
+
+                season.name +
+
+                ' — ' +
+
+                formatStatus(season.status)
+
+            );
+
+        });
+
+
+        if (seasons.some(season =>
+
+            season.id === preferredSeason
+
+        )) {
+
+            select.value = preferredSeason;
+
+        }
+
+    }
+
+
+    await loadDetails();
+
+}
+
+async function loadDetails() {
+
+    details = null;
+
+    get('season-details').hidden = true;
+
+    get('no-season').hidden = true;
+
+    const season = selectedSeason();
+
+
+    if (!season) {
+
+        get('no-season').hidden = false;
+
+        return;
+
+    }
+
+
+    details = await rpc(
+
+        'get_championship_season_details',
+
+        {
+            p_season_id: season.id
+        }
+
+    );
+
+
+    renderSeasonOverview();
+
+    renderEvents();
+
+    renderStandings();
+
+    renderFinalization();
+
+
+    get('season-details').hidden = false;
+
+}
+
+
+// Season overview
+
+function renderSeasonOverview() {
+
+    const season = details.season;
+
+    get('season-title').textContent = season.name;
+
+    const status = get('season-status');
+
+    status.replaceChildren();
+
+    const finalized = season.status === 'finalized';
+
+
+    notice(
+
+        status,
+
+        finalized
+
+            ? 'Championship season finalized on ' +
+
+              formatDate(season.finalized_at)
+
+            : 'Championship season is open.',
+
+        'success'
+
+    );
+
+
+    const events = details.events || [];
+
+    const stats = get('season-stats');
+
+    stats.replaceChildren();
+
+
+    function stat(value, label) {
+
+        const card = element(
+            'div', '', 'champ-stat'
+        );
+
+        card.appendChild(
+
+            element('strong', String(value))
+
+        );
+
+        card.appendChild(
+
+            element('span', label)
+
+        );
+
+        stats.appendChild(card);
+
+    }
+
+
+    stat(
+        events.length,
+        'Championship Events'
+    );
+
+
+    stat(
+
+        events.filter(event =>
+
+            event.status === 'completed'
+
+            && event.results_finalized
+
+        ).length,
+
+        'Completed Events'
+
+    );
+
+
+    stat(
+
+        events.filter(event =>
+
+            event.status === 'cancelled'
+
+        ).length,
+
+        'Cancelled Events'
+
+    );
+
+
+    stat(
+
+        new Set(
+
+            (details.standings || [])
+
+                .map(row => row.classification_id)
+
+        ).size,
+
+        'Classifications With Results'
+
+    );
+
+
+    const edit = get('season-edit');
+
+    edit.replaceChildren();
+
+
+    if (!finalized) {
+
+        const rename = element(
+
+            'button',
+
+            'Rename Season',
+
+            'champ-button secondary'
+
+        );
+
+        rename.type = 'button';
+
+        rename.addEventListener('click', () => {
+
+            get('season-number').value =
+                season.season;
+
+            get('season-name').value =
+                season.name;
+
+            get('season-name').focus();
+
+        });
+
+        edit.appendChild(rename);
+
+    }
+
+}
+
+
+// Championship events
+
+function renderEvents() {
+
+    const parent = get('event-list');
+
+    parent.replaceChildren();
+
+    const events = details.events || [];
+
+
+    if (!events.length) {
+
+        notice(
+            parent,
+            'No championship events have been created for this season.'
+        );
+
+        return;
+
+    }
+
+
+    makeTable(
+
+        parent,
+
+        [
+
+            'Event',
+
+            'Classification',
+
+            'Scheduled Start',
+
+            'Status',
+
+            'Official Results'
+
+        ],
+
+        events.map(event => {
+
+            const link = element(
+                'a',
+                event.name
+            );
+
+            link.href =
+
+                'admin-manage-event.html?id=' +
+
+                encodeURIComponent(event.event_id);
+
+            return {
+
+                values: [
+
+                    link,
+
+                    event.classification_name,
+
+                    formatDate(event.scheduled_start),
+
+                    formatStatus(event.status),
+
+                    event.status === 'cancelled'
+
+                        ? 'Cancelled'
+
+                        : event.results_finalized
+
+                            ? 'Finalized'
+
+                            : 'Pending'
+
+                ]
+
+            };
+
+        })
+
+    );
+
+}
+
+
+// Championship standings
+
+function groupedStandings() {
+
+    const groups = new Map();
+
+    (details?.standings || []).forEach(row => {
+
+        if (!groups.has(row.classification_id)) {
+
+            groups.set(
+
+                row.classification_id,
+
+                {
+                    name: row.classification_name,
+                    riders: []
+                }
+
+            );
+
+        }
+
+        groups.get(row.classification_id)
+            .riders.push(row);
+
+    });
+
+    return [...groups.values()];
+
+}
+
+function titleTies() {
+
+    return groupedStandings().filter(group =>
+
+        group.riders.filter(row =>
+
+            Number(row.standing_position) === 1
+
+            && Number(row.total_points) > 0
+
+        ).length > 1
+
+    );
+
+}
+
+function countbackLabel(counts) {
+
+    const values = counts || [];
+
+    const labels = [];
+
+    values.forEach((count, index) => {
+
+        if (Number(count) > 0) {
+
+            labels.push(
+
+                'P' + (index + 1) + ': ' + count
+
+            );
+
+        }
+
+    });
+
+    return labels.length
+        ? labels.join(' / ')
+        : '—';
+
+}
+
+function renderStandings() {
+
+    const parent = get('standings-list');
+
+    parent.replaceChildren();
+
+    const groups = groupedStandings();
+
+
+    if (!groups.length) {
+
+        notice(
+            parent,
+            'No official championship standings are available yet.'
+        );
+
+        return;
+
+    }
+
+
+    groups.forEach(group => {
+
+        const section = element(
+
+            'section',
+
+            '',
+
+            'champ-classification'
+
+        );
+
+
+        section.appendChild(
+
+            element('h3', group.name)
+
+        );
+
+
+        const champion = group.riders.find(
+
+            row => row.is_champion
+
+        );
+
+
+        if (champion) {
+
+            const award = element(
+
+                'div',
+
+                '',
+
+                'champ-winner'
+
+            );
+
+
+            award.appendChild(
+
+                element('span', '🏆 SEASON CHAMPION')
+
+            );
+
+
+            award.appendChild(
+
+                element(
+
+                    'strong',
+
+                    '#' + champion.race_number +
+
+                    ' — ' + champion.rider_name
+
+                )
+
+            );
+
+
+            paragraph(
+
+                award,
+
+                champion.total_points +
+
+                ' Points | ' +
+
+                Number(champion.finish_counts?.[0] || 0) +
+
+                ' Wins'
+
+            );
+
+
+            section.appendChild(award);
+
+        }
+
+
+        const tiedTitle = group.riders.filter(
+
+            row => Number(row.standing_position) === 1
+
+                && Number(row.total_points) > 0
+
+        ).length > 1;
+
+
+        if (tiedTitle) {
+
+            notice(
+
+                section,
+
+                'Unresolved championship title tie after finishing-position countback.',
+
+                'warning'
+
+            );
+
+        }
+
+
+        makeTable(
+
+            section,
+
+            [
+
+                'Position',
+
+                'Number',
+
+                'Rider',
+
+                'Points',
+
+                'Events',
+
+                'Finals',
+
+                'Wins',
+
+                'Best Finish',
+
+                'Finish Counts'
+
+            ],
+
+            group.riders.map(row => {
+
+                const tied = group.riders.filter(
+
+                    other =>
+
+                        Number(other.standing_position) ===
+
+                        Number(row.standing_position)
+
+                ).length > 1;
+
+                return {
+
+                    className:
+
+                        row.is_champion
+
+                            ? 'champion'
+
+                            : tied
+
+                                ? 'tied'
+
+                                : '',
+
+                    values: [
+
+                        row.standing_position +
+
+                            (tied ? ' (T)' : ''),
+
+                        row.race_number,
+
+                        row.rider_name,
+
+                        row.total_points,
+
+                        row.events_attended,
+
+                        row.finals_appearances,
+
+                        row.finish_counts?.[0] || 0,
+
+                        row.best_finish,
+
+                        countbackLabel(row.finish_counts)
+
+                    ]
+
+                };
+
+            })
+
+        );
+
+
+        parent.appendChild(section);
+
+    });
+
+}
+
+
+// Season finalization
+
+function renderFinalization() {
+
+    const parent = get('finalization-status');
+
+    parent.replaceChildren();
+
+    get('finalization-form').hidden = true;
+
+    get('finalization-reason').value = '';
+
+    finalizationAllowed = false;
+
+
+    if (details.season.status === 'finalized') {
+
+        notice(
+
+            parent,
+
+            'This championship season has been officially finalized. Its results and championship titles are archived.',
+
+            'success'
+
+        );
+
+
+        paragraph(
+
+            parent,
+
+            'Finalized: ' +
+
+            formatDate(details.season.finalized_at)
+
+        );
+
+
+        paragraph(
+
+            parent,
+
+            'Reason: ' +
+
+            (details.season.finalization_reason || '—')
+
+        );
+
+
+        return;
+
+    }
+
+
+    const events = details.events || [];
+
+
+    const pendingEvents = events.filter(event =>
+
+        event.status !== 'cancelled'
+
+        && (
+
+            event.status !== 'completed'
+
+            || !event.results_finalized
+
+        )
+
+    );
+
+
+    const completedEvents = events.filter(event =>
+
+        event.status === 'completed'
+
+        && event.results_finalized
+
+    );
+
+
+    const ties = titleTies();
+
+
+    if (pendingEvents.length) {
+
+        notice(
+
+            parent,
+
+            pendingEvents.length +
+
+            ' championship event(s) must still be completed or cancelled.',
+
+            'warning'
+
+        );
+
+    }
+
+
+    if (!completedEvents.length) {
+
+        notice(
+
+            parent,
+
+            'At least one finalized championship event is required.',
+
+            'warning'
+
+        );
+
+    }
+
+
+    if (ties.length) {
+
+        notice(
+
+            parent,
+
+            'Championship title ties remain in: ' +
+
+            ties.map(group => group.name).join(', '),
+
+            'warning'
+
+        );
+
+    }
+
+
+    finalizationAllowed =
+
+        pendingEvents.length === 0
+
+        && completedEvents.length > 0
+
+        && ties.length === 0;
+
+
+    if (finalizationAllowed) {
+
+        notice(
+
+            parent,
+
+            'This season is eligible for finalization. Final standings and championship titles will become permanent.',
+
+            'success'
+
+        );
+
+
+        get('finalization-form').hidden = false;
+
+    }
+
+
+    updateFinalizeButton();
+
+}
+
+function updateFinalizeButton() {
+
+    get('finalize-button').disabled =
+
+        !finalizationAllowed
+
+        || get('finalization-reason')
+            .value.trim().length < 3;
+
+}
+
+
+// Create or rename season
+
+get('season-form').addEventListener(
+
+    'submit',
+
+    event => {
+
+        event.preventDefault();
+
+        const series = selectedSeries();
+
+        if (!series) return;
+
+
+        const number = Number(
+
+            get('season-number').value
+
+        );
+
+
+        const name = get('season-name')
+            .value.trim();
+
+
+        if (
+
+            !Number.isInteger(number)
+
+            || number < 1
+
+            || number > 2147483647
+
+            || !name
+
+        ) {
+
+            showMessage(
+                'Enter a valid season number and name.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        const existing = (series.seasons || []).find(
+
+            season => Number(season.season) === number
+
+        );
+
+
+        if (existing?.status === 'finalized') {
+
+            showMessage(
+
+                'A finalized championship season cannot be renamed.',
+
+                'error'
+
+            );
+
+            return;
+
+        }
+
+
+        if (existing && !window.confirm(
+
+            'Rename ' + existing.name +
+
+            ' to ' + name + '?'
+
+        )) {
+
+            return;
+
+        }
+
+
+        runAction(async () => {
+
+            const seasonId = await rpc(
+
+                'save_championship_season',
+
+                {
+
+                    p_series_id: series.series_id,
+
+                    p_season: number,
+
+                    p_name: name
+
+                }
+
+            );
+
+
+            get('season-form').reset();
+
+
+            await loadOverview(
+
+                series.series_id,
+
+                seasonId
+
+            );
+
+        }, 'Championship season saved.');
+
+    }
+
+);
+
+
+// Confirm season closure
+
+get('finalization-reason').addEventListener(
+
+    'input',
+
+    updateFinalizeButton
+
+);
+
+
+get('finalization-form').addEventListener(
+
+    'submit',
+
+    event => {
+
+        event.preventDefault();
+
+
+        if (!finalizationAllowed || !details) {
+
+            return;
+
+        }
+
+
+        const reason = get('finalization-reason')
+            .value.trim();
+
+
+        if (reason.length < 3) {
+
+            showMessage(
+                'A finalization reason is required.',
+                'error'
+            );
+
+            return;
+
+        }
+
+
+        const season = details.season;
+
+
+        if (!window.confirm(
+
+            'Finalize ' + season.name + '?\n\n' +
+
+            'This will permanently archive the standings, ' +
+
+            'award championship titles and prevent further ' +
+
+            'changes to this championship season.\n\n' +
+
+            'This action cannot be undone through this page.'
+
+        )) {
+
+            return;
+
+        }
+
+
+        runAction(async () => {
+
+            await rpc(
+
+                'finalize_championship_season',
+
+                {
+
+                    p_season_id: season.id,
+
+                    p_reason: reason
+
+                }
+
+            );
+
+
+            await loadOverview(
+
+                season.series_id,
+
+                season.id
+
+            );
+
+        }, 'Championship season finalized successfully.');
+
+    }
+
+);
+
+
+// Selection and refresh
+
+get('series-select').addEventListener(
+
+    'change',
+
+    () => runAction(async () => {
+
+        get('season-form').reset();
+
+        await loadSeasons();
+
+    })
+
+);
+
+
+get('season-select').addEventListener(
+
+    'change',
+
+    () => runAction(loadDetails)
+
+);
+
+
+get('refresh-button').addEventListener(
+
+    'click',
+
+    () => runAction(
+
+        () => loadOverview(
+
+            get('series-select').value,
+
+            get('season-select').value
+
+        ),
+
+        'Championship Management refreshed.'
+
+    )
+
+);
+
+
+// Initialization
+
+try {
+
+    const { data, error } =
+        await supabase.auth.getSession();
+
+
+    if (error) throw error;
+
+
+    if (!data.session) {
+
+        throw new Error(
+            'You must be logged in.'
+        );
+
+    }
+
+
+    await loadOverview();
+
+} catch (error) {
+
+    get('loading').hidden = true;
+
+    showMessage(
+
+        error.message ||
+
+        'Unable to load Championship Management.',
+
+        'error'
+
+    );
+
+}
+
+</script>
+
+<script type="module" src="account.js?v=5"></script>
+
+</body>
+</html>
