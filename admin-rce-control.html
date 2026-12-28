@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RCE Control | VSHRA</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+:root {
+    --yellow: #D4FF00;
+    --background: #111111;
+    --panel: #1C1C1C;
+    --border: #383838;
+    --muted: #AAAAAA;
+    --green: #80D890;
+    --orange: #FFB347;
+    --red: #FF7777;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: white;
+    font-family: Arial, sans-serif;
+    color-scheme: dark;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.admin-banner {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.control-container {
+    max-width: 1350px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: var(--yellow);
+    font-size: 30px;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+}
+
+.subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--yellow);
+    border-radius: 5px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    color: var(--yellow);
+    margin-top: 0;
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+.section-heading {
+    font-size: 21px;
+    color: white;
+    text-transform: uppercase;
+    font-style: italic;
+    border-left: 5px solid var(--yellow);
+    padding-left: 12px;
+    margin: 30px 0 18px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    text-align: center;
+    padding: 22px 10px;
+}
+
+.stat-value {
+    font-size: 25px;
+    color: var(--yellow);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.stat-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span:first-child {
+    color: var(--muted);
+}
+
+.detail-row span:last-child {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.group-card {
+    background: #171717;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 20px;
+}
+
+.group-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.group-heading h3 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 17px;
+    margin: 0;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.status-success {
+    color: var(--green);
+    border-color: #447744;
+}
+
+.status-warning {
+    color: var(--orange);
+    border-color: #80602A;
+}
+
+.status-ready {
+    color: var(--yellow);
+    border-color: var(--yellow);
+}
+
+.button-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.primary-button {
+    color: #111111;
+    background: var(--yellow);
+    border: 1px solid var(--yellow);
+}
+
+.secondary-button {
+    background: transparent;
+    color: var(--yellow);
+    border: 1px solid var(--yellow);
+}
+
+button:disabled,
+fieldset:disabled button,
+fieldset:disabled input,
+fieldset:disabled textarea,
+fieldset:disabled select {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.notice {
+    padding: 15px;
+    background: #222222;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    color: #DDDDDD;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.notice-success {
+    background: #17250D;
+    border-color: #669933;
+    color: var(--green);
+}
+
+.notice-warning {
+    background: #302411;
+    border-color: #80602A;
+    color: #FFCF80;
+}
+
+.notice-error {
+    background: #301515;
+    border-color: #A33A3A;
+    color: #FFAAAA;
+}
+
+.help-text {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.control-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.file-section {
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    padding-top: 20px;
+}
+
+.form-field {
+    margin-bottom: 15px;
+}
+
+.form-field label {
+    display: block;
+    color: #DDDDDD;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+input[type="file"],
+select,
+textarea {
+    box-sizing: border-box;
+    width: 100%;
+    background: #111111;
+    border: 1px solid #555555;
+    border-radius: 4px;
+    color: white;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+input[type="file"]::file-selector-button {
+    color: white;
+    background: #303030;
+    border: 1px solid #555555;
+    border-radius: 3px;
+    padding: 7px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.review-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.rider-card {
+    background: #171717;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.rider-card > summary {
+    padding: 16px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    line-height: 1.6;
+}
+
+.rider-card[open] > summary {
+    border-bottom: 1px solid var(--border);
+    color: var(--yellow);
+}
+
+.rider-card-body {
+    padding: 18px;
+}
+
+.rider-meta {
+    display: inline-block;
+    color: var(--muted);
+    font-weight: normal;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.run-card {
+    background: #111111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.run-card h4 {
+    color: var(--yellow);
+    margin: 0 0 12px;
+    text-transform: uppercase;
+}
+
+.split-details {
+    margin-top: 15px;
+}
+
+.split-details summary {
+    color: var(--yellow);
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: bold;
+    padding: 10px 0;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.split-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.split-table th {
+    padding: 10px;
+    background: #222222;
+    color: var(--yellow);
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.split-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 10px;
+    font-size: 13px;
+}
+
+.review-form {
+    background: #222222;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--yellow);
+    border-radius: 4px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.review-form h3 {
+    color: var(--yellow);
+    text-transform: uppercase;
+    font-size: 16px;
+}
+
+.review-reason {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#loading-screen {
+    text-align: center;
+    color: var(--yellow);
+    padding: 80px 20px;
+}
+
+@media (max-width: 700px) {
+
+    .control-container {
+        padding: 0 10px;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .stat-value {
+        font-size: 21px;
+    }
+
+    .group-grid,
+    .review-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .panel,
+    .group-card,
+    .review-form {
+        padding: 15px;
+    }
+
+    .rider-card-body {
+        padding: 12px;
+    }
+
+    .rider-meta {
+        display: block;
+        margin-left: 0;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <a href="index.html">
+
+        <img src="banner.png"
+             class="admin-banner"
+             alt="VSHRA">
+
+    </a>
+
+</header>
+
+<div id="loading-screen">
+
+    Loading RCE Control...
+
+</div>
+
+<main class="control-container" id="main-content" hidden>
+
+    <div class="page-heading">
+
+        <div>
+
+            <h1>RCE Control</h1>
+
+            <div id="event-name" class="subtitle"></div>
+
+            <div id="event-course" class="subtitle"></div>
+
+        </div>
+
+        <div class="button-row">
+
+            <button id="refresh-button"
+                    class="secondary-button">
+
+                Refresh
+
+            </button>
+
+            <a id="back-button"
+               href="admin-events.html"
+               class="secondary-button">
+
+                Back to Event
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div id="message" role="alert" hidden></div>
+
+    <section class="panel">
+
+        <h2>Rider Classification Event</h2>
+
+        <div class="detail-row">
+
+            <span>Event Status</span>
+
+            <span id="event-status">—</span>
+
+        </div>
+
+        <div class="detail-row">
+
+            <span>Race Host</span>
+
+            <span id="host-name">—</span>
+
+        </div>
+
+        <div class="detail-row">
+
+            <span>Lineup Status</span>
+
+            <span id="lineup-status">—</span>
+
+        </div>
+
+        <div class="detail-row">
+
+            <span>RCE Format</span>
+
+            <span>Two Required Runs Per Rider</span>
+
+        </div>
+
+    </section>
+
+    <div class="stats-grid">
+
+        <div class="stat">
+
+            <div class="stat-value" id="checked-in-count">—</div>
+
+            <div class="stat-label">Checked In</div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-value" id="groups-completed">—</div>
+
+            <div class="stat-label">Groups Complete</div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-value" id="reviews-completed">—</div>
+
+            <div class="stat-label">Riders Reviewed</div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-value" id="pending-reviews">—</div>
+
+            <div class="stat-label">Pending Reviews</div>
+
+        </div>
+
+    </div>
+
+    <fieldset id="rce-controls" class="control-fieldset">
+
+        <h2 class="section-heading">
+
+            RCE Groups
+
+        </h2>
+
+        <section class="panel">
+
+            <div id="groups-content"></div>
+
+        </section>
+
+        <h2 class="section-heading">
+
+            Rider Performance Review
+
+        </h2>
+
+        <section class="panel">
+
+            <div id="review-permission-notice"></div>
+
+            <div class="review-filters">
+
+                <div class="form-field">
+
+                    <label for="group-filter">
+
+                        RCE Group
+
+                    </label>
+
+                    <select id="group-filter">
+
+                        <option value="">All Groups</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <label for="review-filter">
+
+                        Review Status
+
+                    </label>
+
+                    <select id="review-filter">
+
+                        <option value="all">All Riders</option>
+
+                        <option value="ready">Ready for Review</option>
+
+                        <option value="pending">Not Reviewed</option>
+
+                        <option value="classified">Classified</option>
+
+                        <option value="retest_required">
+
+                            Retest Required
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div id="riders-content"></div>
+
+        </section>
+
+        <h2 class="section-heading">
+
+            Finalize Rider Classification Event
+
+        </h2>
+
+        <section class="panel">
+
+            <div id="completion-content"></div>
+
+        </section>
+
+    </fieldset>
+
+</main>
+
+<script type="module" src="account.js?v=5"></script>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const get = id => document.getElementById(id);
+
+const eventId = new URLSearchParams(
+    window.location.search
+).get('id');
+
+let overview = null;
+
+let busy = false;
+
+
+// ============================================================
+// GENERAL HELPERS
+// ============================================================
+
+function element(tag, className = '', text = null) {
+
+    const node = document.createElement(tag);
+
+    if (className) {
+
+        node.className = className;
+    }
+
+    if (text !== null && text !== undefined) {
+
+        node.textContent = text;
+    }
+
+    return node;
+}
+
+function setText(id, value) {
+
+    const node = get(id);
+
+    if (node) {
+
+        node.textContent = value ?? '—';
+    }
+}
+
+function formatStatus(value) {
+
+    if (!value) return '—';
+
+    return String(value)
+
+        .replaceAll('_', ' ')
+
+        .replace(/\b\w/g, letter =>
+            letter.toUpperCase()
+        );
+}
+
+function formatDate(value) {
+
+    if (!value) return '—';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return '—';
+    }
+
+    return date.toLocaleString();
+}
+
+function formatTime(value) {
+
+    if (
+
+        value === null
+
+        || value === undefined
+
+        || value === ''
+
+    ) {
+
+        return '—';
+    }
+
+    const parsed = Number(value);
+
+    if (!Number.isFinite(parsed) || parsed < 0) {
+
+        return '—';
+    }
+
+    const ms = Math.round(parsed);
+
+    const minutes = Math.floor(ms / 60000);
+
+    const seconds = Math.floor(
+
+        (ms % 60000) / 1000
+    );
+
+    return String(minutes)
+
+        + ':'
+
+        + String(seconds).padStart(2, '0')
+
+        + '.'
+
+        + String(ms % 1000).padStart(3, '0');
+}
+
+function formatRunStatus(run) {
+
+    if (run.status === 'highpoint') {
+
+        return 'Highpoint — Gate '
+
+            + (run.highpoint_gate ?? '—');
+    }
+
+    if (run.status === 'dns') {
+
+        return 'Did Not Start';
+    }
+
+    if (run.status === 'dsq') {
+
+        return 'Disqualified';
+    }
+
+    return formatStatus(run.status);
+}
+
+function riderName(rider) {
+
+    return '#'
+
+        + rider.race_number
+
+        + ' — '
+
+        + (rider.rider_name || 'Unknown Rider');
+}
+
+function notice(text, type = 'info') {
+
+    const node = element('div', 'notice', text);
+
+    if (type !== 'info') {
+
+        node.classList.add('notice-' + type);
+    }
+
+    return node;
+}
+
+function showMessage(text, type = 'info') {
+
+    const box = get('message');
+
+    box.className = 'notice';
+
+    if (type !== 'info') {
+
+        box.classList.add('notice-' + type);
+    }
+
+    box.textContent = text;
+
+    box.hidden = false;
+
+    box.scrollIntoView({
+
+        behavior: 'smooth',
+
+        block: 'nearest'
+
+    });
+}
+
+function button(label, handler, disabled = false, secondary = false) {
+
+    const node = element(
+
+        'button',
+
+        secondary
+
+            ? 'secondary-button'
+
+            : 'primary-button',
+
+        label
+    );
+
+    node.type = 'button';
+
+    node.disabled = disabled;
+
+    node.addEventListener('click', handler);
+
+    return node;
+}
+
+function detailRow(label, value) {
+
+    const row = element('div', 'detail-row');
+
+    row.append(
+
+        element('span', '', label),
+
+        element('span', '', value ?? '—')
+
+    );
+
+    return row;
+}
+
+function formField(labelText, input) {
+
+    const field = element('div', 'form-field');
+
+    const label = element('label', '', labelText);
+
+    label.htmlFor = input.id;
+
+    field.append(label, input);
+
+    return field;
+}
+
+function makeOption(value, label) {
+
+    const node = element('option', '', label);
+
+    node.value = value;
+
+    return node;
+}
+
+function setBusy(value) {
+
+    busy = value;
+
+    get('rce-controls').disabled = value;
+
+    get('refresh-button').disabled = value;
+
+    get('refresh-button').textContent =
+
+        value
+
+            ? 'Please Wait...'
+
+            : 'Refresh';
+}
+
+async function rpc(name, parameters) {
+
+    const { data, error } = await supabase.rpc(
+
+        name,
+
+        parameters
+    );
+
+    if (error) {
+
+        throw new Error(
+
+            error.message || 'Database request failed.'
+        );
+    }
+
+    return data;
+}
+
+function eventIsEditable() {
+
+    return Boolean(
+
+        overview
+
+        && ![
+
+            'draft',
+
+            'postponed',
+
+            'cancelled',
+
+            'completed'
+
+        ].includes(overview.event.status)
+    );
+}
+
+
+// ============================================================
+// ACTION HANDLING
+// ============================================================
+
+async function runAction(action) {
+
+    if (busy) return;
+
+    get('message').hidden = true;
+
+    setBusy(true);
+
+    try {
+
+        const successMessage = await action();
+
+        if (successMessage === null) {
+
+            return;
+        }
+
+        try {
+
+            await loadData();
+
+            if (successMessage) {
+
+                showMessage(
+
+                    successMessage,
+
+                    'success'
+                );
+            }
+
+        } catch (refreshError) {
+
+            showMessage(
+
+                (successMessage || 'The request completed.')
+
+                + ' Unable to refresh: '
+
+                + refreshError.message,
+
+                'warning'
+            );
+        }
+
+    } catch (error) {
+
+        showMessage(
+
+            error.message || 'Unable to complete the request.',
+
+            'error'
+        );
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+
+// ============================================================
+// GENERATE RCE GROUPS
+// ============================================================
+
+function generateGroups() {
+
+    const confirmed = window.confirm(
+
+        'Generate randomized RCE groups for '
+
+        + overview.checked_in_riders
+
+        + ' checked-in riders?'
+    );
+
+    if (!confirmed) return;
+
+    runAction(async () => {
+
+        await rpc(
+
+            'generate_rce_groups',
+
+            {
+                p_event_id: eventId
+            }
+        );
+
+        return 'RCE groups generated successfully.';
+
+    });
+}
+
+
+// ============================================================
+// EXPORT REGISTRATION FILES
+// ============================================================
+
+function safeFilename(value) {
+
+    return String(value || 'rce')
+
+        .toLowerCase()
+
+        .replace(/[^a-z0-9_-]+/g, '-')
+
+        .replace(/^-+|-+$/g, '')
+
+        .slice(0, 70) || 'rce';
+}
+
+function downloadJson(payload, filename) {
+
+    const blob = new Blob(
+
+        [JSON.stringify(payload, null, 2)],
+
+        {
+            type: 'application/json;charset=utf-8'
+        }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1000);
+}
+
+function matchingId(left, right) {
+
+    return typeof left === 'string'
+
+        && typeof right === 'string'
+
+        && left.toLowerCase() === right.toLowerCase();
+}
+
+function exportGroup(session) {
+
+    runAction(async () => {
+
+        const payload = await rpc(
+
+            'export_race_session_package',
+
+            {
+                p_session_id: session.session_id
+            }
+        );
+
+        if (
+
+            !payload
+
+            || payload.format !== 'vshra.race_session'
+
+            || payload.session?.phase !== 'rce'
+
+            || !matchingId(payload.session_id, session.session_id)
+
+        ) {
+
+            throw new Error(
+
+                'The exported package is not a valid RCE group file.'
+            );
+        }
+
+        const filename =
+
+            'VSHRA-'
+
+            + safeFilename(overview.event.name)
+
+            + '-'
+
+            + eventId.slice(0, 8)
+
+            + '-rce-group-'
+
+            + session.group_number
+
+            + '.json';
+
+        downloadJson(payload, filename);
+
+        return 'RCE Group '
+
+            + session.group_number
+
+            + ' registration file prepared for download.';
+
+    });
+}
+
+
+// ============================================================
+// IMPORT RESULTS FILES
+// ============================================================
+
+async function validateResultsFile(file, session) {
+
+    let payload;
+
+    try {
+
+        payload = JSON.parse(await file.text());
+
+    } catch {
+
+        throw new Error(
+
+            'The selected file is not valid JSON.'
+        );
+    }
+
+    if (
+
+        !payload
+
+        || typeof payload !== 'object'
+
+        || Array.isArray(payload)
+
+        || payload.format !== 'vshra.race_results'
+
+        || payload.schema_version !== 1
+
+    ) {
+
+        throw new Error(
+
+            'Select a supported VSHRA race results file.'
+        );
+    }
+
+    if (!matchingId(payload.event_id, eventId)) {
+
+        throw new Error(
+
+            'This results file belongs to another event.'
+        );
+    }
+
+    if (!matchingId(payload.session_id, session.session_id)) {
+
+        throw new Error(
+
+            'This results file belongs to another RCE group.'
+        );
+    }
+
+    if (!matchingId(payload.package_id, session.package_id)) {
+
+        throw new Error(
+
+            'This results file does not match the registration package.'
+        );
+    }
+
+    if (payload.finalized !== true) {
+
+        throw new Error(
+
+            'The RCE session must be finalized in the in-game mod.'
+        );
+    }
+
+    if (!Array.isArray(payload.runs)) {
+
+        throw new Error(
+
+            'The results file does not contain valid run records.'
+        );
+    }
+
+    return payload;
+}
+
+function importGroup(session, input) {
+
+    if (busy) return;
+
+    const file = input.files?.[0];
+
+    if (!file) {
+
+        showMessage(
+
+            'Select a results file first.',
+
+            'error'
+        );
+
+        return;
+    }
+
+    runAction(async () => {
+
+        const payload = await validateResultsFile(
+
+            file,
+
+            session
+        );
+
+        const confirmed = window.confirm(
+
+            'Import official results for RCE Group '
+
+            + session.group_number
+
+            + '?\n\n'
+
+            + payload.runs.length
+
+            + ' run records will be submitted.\n\n'
+
+            + 'Successfully imported results cannot be replaced '
+
+            + 'through this page.'
+        );
+
+        if (!confirmed) return null;
+
+        await rpc(
+
+            'import_race_session_results',
+
+            {
+                p_result: payload
+            }
+        );
+
+        return 'RCE Group '
+
+            + session.group_number
+
+            + ' results imported successfully.';
+
+    });
+}
+
+
+// ============================================================
+// RENDER RCE GROUP CARDS
+// ============================================================
+
+function renderGroup(session) {
+
+    const card = element('div', 'group-card');
+
+    const heading = element('div', 'group-heading');
+
+    heading.appendChild(
+
+        element(
+
+            'h3',
+
+            '',
+
+            'RCE Group ' + session.group_number
+        )
+    );
+
+    let statusLabel = 'Awaiting Export';
+
+    let statusClass = 'status-ready';
+
+    if (session.results_imported) {
+
+        statusLabel = 'Results Imported';
+
+        statusClass = 'status-success';
+
+    } else if (session.package_issued) {
+
+        statusLabel = 'Awaiting Results';
+
+        statusClass = 'status-warning';
+    }
+
+    heading.appendChild(
+
+        element(
+
+            'span',
+
+            'status ' + statusClass,
+
+            statusLabel
+        )
+    );
+
+    card.appendChild(heading);
+
+    card.append(
+
+        detailRow(
+
+            'Assigned Racers',
+
+            session.rider_count + ' / 15'
+        ),
+
+        detailRow(
+
+            'Session Status',
+
+            formatStatus(session.status)
+        ),
+
+        detailRow(
+
+            'Registration File',
+
+            session.package_issued
+
+                ? 'Created'
+
+                : 'Not Created'
+        ),
+
+        detailRow(
+
+            'Course Gates',
+
+            session.gate_count
+
+                ?? 'Defined by course'
+        )
+    );
+
+    if (session.package_issued_at) {
+
+        card.appendChild(
+
+            detailRow(
+
+                'File Created',
+
+                formatDate(session.package_issued_at)
+            )
+        );
+    }
+
+    if (session.results_imported) {
+
+        card.append(
+
+            detailRow(
+
+                'Recorded Runs',
+
+                session.run_count
+            ),
+
+            detailRow(
+
+                'Results Imported',
+
+                formatDate(session.results_imported_at)
+            ),
+
+            notice(
+
+                'This group is ready for administrative rider review.',
+
+                'success'
+            )
+        );
+
+        return card;
+    }
+
+    const canExport =
+
+        eventIsEditable()
+
+        && overview.event.lineup_locked
+
+        && session.status === 'draft'
+
+        && Number(session.rider_count) > 0;
+
+    const actions = element('div', 'button-row');
+
+    actions.appendChild(
+
+        button(
+
+            session.package_issued
+
+                ? 'Download Registration File Again'
+
+                : 'Export Registration File',
+
+            () => exportGroup(session),
+
+            !canExport
+        )
+    );
+
+    card.appendChild(actions);
+
+    if (session.package_issued) {
+
+        const section = element('div', 'file-section');
+
+        const input = document.createElement('input');
+
+        input.type = 'file';
+
+        input.id = 'file-' + session.session_id;
+
+        input.accept = '.json,application/json';
+
+        input.disabled = !eventIsEditable();
+
+        const importButton = button(
+
+            'Import RCE Results',
+
+            () => importGroup(session, input),
+
+            true,
+
+            true
+        );
+
+        input.addEventListener('change', () => {
+
+            importButton.disabled =
+
+                !eventIsEditable()
+
+                || !input.files?.length;
+        });
+
+        section.append(
+
+            formField('Select Results File', input),
+
+            element(
+
+                'p',
+
+                'help-text',
+
+                'Upload the results JSON exported when this RCE group '
+
+                + 'was completed in Sledders.'
+            ),
+
+            importButton
+        );
+
+        card.appendChild(section);
+    }
+
+    return card;
+}
+
+function renderGroups() {
+
+    const content = get('groups-content');
+
+    content.replaceChildren();
+
+    const sessions = overview.sessions || [];
+
+    if (!overview.event.lineup_locked) {
+
+        content.appendChild(
+
+            notice(
+
+                'Lock the event registration lineup before generating '
+
+                + 'the RCE groups.',
+
+                'warning'
+            )
+        );
+    }
+
+    if (sessions.length === 0) {
+
+        content.appendChild(
+
+            element(
+
+                'p',
+
+                'help-text',
+
+                'Riders will be randomized into balanced groups of '
+
+                + 'up to 15 racers, with one Host assigned to each server.'
+            )
+        );
+
+        const canGenerate =
+
+            eventIsEditable()
+
+            && overview.event.lineup_locked
+
+            && Number(overview.checked_in_riders) > 0
+
+            && Boolean(overview.host);
+
+        content.appendChild(
+
+            button(
+
+                'Generate RCE Groups',
+
+                generateGroups,
+
+                !canGenerate
+            )
+        );
+
+        return;
+    }
+
+    const grid = element('div', 'group-grid');
+
+    for (const session of sessions) {
+
+        grid.appendChild(
+
+            renderGroup(session)
+        );
+    }
+
+    content.appendChild(grid);
+}
+
+
+// ============================================================
+// RUN AND SPLIT INFORMATION
+// ============================================================
+
+function renderSplits(splits) {
+
+    const details = element(
+
+        'details',
+
+        'split-details'
+    );
+
+    details.appendChild(
+
+        element(
+
+            'summary',
+
+            '',
+
+            'View Gate Splits (' + splits.length + ')'
+        )
+    );
+
+    const wrapper = element('div', 'table-wrapper');
+
+    const table = element('table', 'split-table');
+
+    const head = document.createElement('thead');
+
+    const header = document.createElement('tr');
+
+    for (const label of [
+
+        'Gate',
+
+        'Elapsed Time',
+
+        'Gate Split'
+
+    ]) {
+
+        header.appendChild(
+
+            element('th', '', label)
+        );
+    }
+
+    head.appendChild(header);
+
+    table.appendChild(head);
+
+    const body = document.createElement('tbody');
+
+    for (const split of splits) {
+
+        const row = document.createElement('tr');
+
+        row.append(
+
+            element(
+
+                'td',
+
+                '',
+
+                split.gate_number
+            ),
+
+            element(
+
+                'td',
+
+                '',
+
+                formatTime(split.elapsed_time_ms)
+            ),
+
+            element(
+
+                'td',
+
+                '',
+
+                formatTime(split.split_time_ms)
+            )
+        );
+
+        body.appendChild(row);
+    }
+
+    table.appendChild(body);
+
+    wrapper.appendChild(table);
+
+    details.appendChild(wrapper);
+
+    return details;
+}
+
+function renderRun(run) {
+
+    const card = element('div', 'run-card');
+
+    card.appendChild(
+
+        element(
+
+            'h4',
+
+            '',
+
+            'Attempt ' + run.attempt_number
+        )
+    );
+
+    card.appendChild(
+
+        detailRow(
+
+            'Run Result',
+
+            formatRunStatus(run)
+        )
+    );
+
+    if (run.status === 'finished') {
+
+        card.append(
+
+            detailRow(
+
+                'Raw Time',
+
+                formatTime(run.raw_time_ms)
+            ),
+
+            detailRow(
+
+                'Official Time',
+
+                formatTime(run.official_time_ms)
+            )
+        );
+    }
+
+    if (run.status === 'highpoint') {
+
+        card.append(
+
+            detailRow(
+
+                'Highest Gate',
+
+                run.highpoint_gate ?? '—'
+            ),
+
+            detailRow(
+
+                'Time to Gate',
+
+                formatTime(run.highpoint_time_ms)
+            )
+        );
+    }
+
+    card.appendChild(
+
+        detailRow(
+
+            'Time Penalty',
+
+            Number(run.penalty_time_ms || 0) > 0
+
+                ? '+' + formatTime(run.penalty_time_ms)
+
+                : 'None'
+        )
+    );
+
+    if (run.penalty_reason) {
+
+        card.appendChild(
+
+            detailRow(
+
+                'Penalty Reason',
+
+                run.penalty_reason
+            )
+        );
+    }
+
+    if (run.end_reason) {
+
+        card.appendChild(
+
+            detailRow(
+
+                'End Reason',
+
+                formatStatus(run.end_reason)
+            )
+        );
+    }
+
+    if (run.official_notes) {
+
+        card.appendChild(
+
+            element(
+
+                'p',
+
+                'help-text review-reason',
+
+                'Official Notes: ' + run.official_notes
+            )
+        );
+    }
+
+    if (Array.isArray(run.splits) && run.splits.length > 0) {
+
+        card.appendChild(
+
+            renderSplits(run.splits)
+        );
+    }
+
+    return card;
+}
+
+
+// ============================================================
+// CLASSIFICATION REVIEW
+// ============================================================
+
+function saveRiderReview(
+
+    rider,
+
+    decision,
+
+    classificationId,
+
+    reason
+
+) {
+
+    const classRecord =
+
+        (overview.classifications || [])
+
+            .find(item => item.id === classificationId);
+
+    const decisionLabel = decision === 'classified'
+
+        ? 'Classify as ' + classRecord?.name
+
+        : 'Require another RCE';
+
+    const confirmed = window.confirm(
+
+        riderName(rider)
+
+        + '\n\n'
+
+        + decisionLabel
+
+        + '\n\nConfirm this official RCE review?'
+    );
+
+    if (!confirmed) return;
+
+    runAction(async () => {
+
+        await rpc(
+
+            'review_rce_rider',
+
+            {
+
+                p_event_id: eventId,
+
+                p_registration_id: rider.registration_id,
+
+                p_decision: decision,
+
+                p_classification_id: classificationId,
+
+                p_reason: reason
+
+            }
+        );
+
+        return 'Official review saved for '
+
+            + rider.rider_name
+
+            + '.';
+
+    });
+}
+
+function renderReviewForm(rider) {
+
+    const box = element('div', 'review-form');
+
+    box.appendChild(
+
+        element('h3', '', 'Classification Decision')
+    );
+
+    if (!rider.has_assessable_run) {
+
+        box.appendChild(
+
+            notice(
+
+                'This rider has no finished or highpoint runs. '
+
+                + 'A retest is required.',
+
+                'warning'
+            )
+        );
+    }
+
+    const decision = document.createElement('select');
+
+    decision.id = 'decision-' + rider.registration_id;
+
+    decision.appendChild(
+
+        makeOption('', 'Select Decision')
+    );
+
+    const classifyOption = makeOption(
+
+        'classified',
+
+        'Assign Classification'
+    );
+
+    classifyOption.disabled =
+
+        !rider.has_assessable_run
+
+        || (overview.classifications || []).length === 0;
+
+    decision.appendChild(classifyOption);
+
+    decision.appendChild(
+
+        makeOption(
+
+            'retest_required',
+
+            'Require Another RCE'
+        )
+    );
+
+    const classification = document.createElement('select');
+
+    classification.id =
+
+        'class-' + rider.registration_id;
+
+    classification.appendChild(
+
+        makeOption('', 'Select Classification')
+    );
+
+    for (const item of overview.classifications || []) {
+
+        classification.appendChild(
+
+            makeOption(
+
+                item.id,
+
+                item.name
+            )
+        );
+    }
+
+    const classField = formField(
+
+        'Assigned Classification',
+
+        classification
+    );
+
+    classField.hidden = true;
+
+    const reason = document.createElement('textarea');
+
+    reason.id = 'reason-' + rider.registration_id;
+
+    reason.placeholder =
+
+        'Document the rider performance and reason for this decision.';
+
+    reason.minLength = 3;
+
+    reason.maxLength = 2000;
+
+    const saveButton = button(
+
+        'Confirm Rider Review',
+
+        () => {
+
+            const selectedDecision = decision.value;
+
+            const selectedClass =
+
+                selectedDecision === 'classified'
+
+                    ? classification.value
+
+                    : null;
+
+            const reviewReason = reason.value.trim();
+
+            if (
+
+                !selectedDecision
+
+                || reviewReason.length < 3
+
+                || (
+
+                    selectedDecision === 'classified'
+
+                    && !selectedClass
+                )
+
+            ) {
+
+                return;
+            }
+
+            saveRiderReview(
+
+                rider,
+
+                selectedDecision,
+
+                selectedClass,
+
+                reviewReason
+            );
+
+        },
+
+        true
+    );
+
+    function updateForm() {
+
+        const assigning = decision.value === 'classified';
+
+        classField.hidden = !assigning;
+
+        saveButton.disabled =
+
+            !decision.value
+
+            || reason.value.trim().length < 3
+
+            || (assigning && !classification.value);
+
+        if (!assigning) {
+
+            classification.value = '';
+        }
+    }
+
+    decision.addEventListener('change', updateForm);
+
+    classification.addEventListener('change', updateForm);
+
+    reason.addEventListener('input', updateForm);
+
+    box.append(
+
+        formField('Review Decision', decision),
+
+        classField,
+
+        formField('Review Reason', reason),
+
+        saveButton
+    );
+
+    return box;
+}
+
+
+// ============================================================
+// RIDER REVIEW CARDS
+// ============================================================
+
+function riderReviewLabel(rider) {
+
+    if (rider.review_decision === 'classified') {
+
+        return 'Classified — '
+
+            + (rider.review_classification || 'Assigned');
+    }
+
+    if (rider.review_decision === 'retest_required') {
+
+        return 'Retest Required';
+    }
+
+    if (!rider.results_imported) {
+
+        return 'Awaiting Results';
+    }
+
+    return 'Ready for Review';
+}
+
+function renderRider(rider) {
+
+    const details = element('details', 'rider-card');
+
+    const summary = element('summary');
+
+    summary.appendChild(
+
+        element('span', '', riderName(rider))
+    );
+
+    summary.appendChild(
+
+        element(
+
+            'span',
+
+            'rider-meta',
+
+            'Group '
+
+                + rider.group_number
+
+                + ' · '
+
+                + riderReviewLabel(rider)
+        )
+    );
+
+    details.appendChild(summary);
+
+    const body = element('div', 'rider-card-body');
+
+    body.append(
+
+        detailRow(
+
+            'Manufacturer',
+
+            rider.manufacturer || '—'
+        ),
+
+        detailRow(
+
+            'Current Classification',
+
+            rider.current_classification || 'Unclassified'
+        ),
+
+        detailRow(
+
+            'RCE Group',
+
+            rider.group_number
+        ),
+
+        detailRow(
+
+            'Starting Position',
+
+            rider.starting_position
+        )
+    );
+
+    if (!rider.results_imported) {
+
+        body.appendChild(
+
+            notice(
+
+                'Results for this RCE group have not been imported yet.'
+            )
+        );
+
+        details.appendChild(body);
+
+        return details;
+    }
+
+    const runs = rider.runs || [];
+
+    for (const run of runs) {
+
+        body.appendChild(
+
+            renderRun(run)
+        );
+    }
+
+    if (runs.length === 0) {
+
+        body.appendChild(
+
+            notice(
+
+                'No recorded runs were found for this rider.',
+
+                'warning'
+            )
+        );
+    }
+
+    if (rider.review_decision) {
+
+        body.appendChild(
+
+            notice(
+
+                riderReviewLabel(rider),
+
+                rider.review_decision === 'classified'
+
+                    ? 'success'
+
+                    : 'warning'
+            )
+        );
+
+        if (rider.review_reason) {
+
+            body.appendChild(
+
+                element(
+
+                    'p',
+
+                    'review-reason',
+
+                    'Review Reason: ' + rider.review_reason
+                )
+            );
+        }
+
+        body.appendChild(
+
+            detailRow(
+
+                'Reviewed At',
+
+                formatDate(rider.reviewed_at)
+            )
+        );
+
+    } else if (
+
+        overview.permissions.is_series_admin
+
+        && eventIsEditable()
+
+        && rider.membership_status === 'approved'
+
+    ) {
+
+        body.appendChild(
+
+            renderReviewForm(rider)
+        );
+
+    } else {
+
+        body.appendChild(
+
+            notice(
+
+                'An authorized series administrator must complete '
+
+                + 'this rider’s classification review.'
+            )
+        );
+    }
+
+    details.appendChild(body);
+
+    return details;
+}
+
+function updateGroupFilter() {
+
+    const select = get('group-filter');
+
+    const previousValue = select.value;
+
+    select.replaceChildren();
+
+    select.appendChild(
+
+        makeOption('', 'All Groups')
+    );
+
+    for (const session of overview.sessions || []) {
+
+        select.appendChild(
+
+            makeOption(
+
+                String(session.group_number),
+
+                'RCE Group ' + session.group_number
+            )
+        );
+    }
+
+    const exists = [...select.options].some(
+
+        item => item.value === previousValue
+    );
+
+    select.value = exists
+
+        ? previousValue
+
+        : '';
+}
+
+function renderRiders() {
+
+    const content = get('riders-content');
+
+    content.replaceChildren();
+
+    const group = get('group-filter').value;
+
+    const reviewStatus = get('review-filter').value;
+
+    const allRiders = overview.riders || [];
+
+    const riders = allRiders.filter(rider => {
+
+        if (
+
+            group
+
+            && String(rider.group_number) !== group
+
+        ) {
+
+            return false;
+        }
+
+        if (reviewStatus === 'ready') {
+
+            return rider.results_imported
+
+                && !rider.review_decision;
+        }
+
+        if (reviewStatus === 'pending') {
+
+            return !rider.review_decision;
+        }
+
+        if (
+
+            reviewStatus === 'classified'
+
+            || reviewStatus === 'retest_required'
+
+        ) {
+
+            return rider.review_decision === reviewStatus;
+        }
+
+        return true;
+    });
+
+    if (riders.length === 0) {
+
+        content.appendChild(
+
+            notice(
+
+                allRiders.length === 0
+
+                    ? 'Generate RCE groups to view the assigned riders.'
+
+                    : 'No riders match the selected filters.'
+            )
+        );
+
+        return;
+    }
+
+    for (const rider of riders) {
+
+        content.appendChild(
+
+            renderRider(rider)
+        );
+    }
+}
+
+
+// ============================================================
+// FINALIZE RCE EVENT
+// ============================================================
+
+function finalizeEvent() {
+
+    const confirmed = window.confirm(
+
+        'Finalize this Rider Classification Event?\n\n'
+
+        + 'All imported results and rider reviews will be preserved.\n\n'
+
+        + 'This event will be marked as completed.'
+    );
+
+    if (!confirmed) return;
+
+    runAction(async () => {
+
+        await rpc(
+
+            'finalize_rce_event',
+
+            {
+                p_event_id: eventId
+            }
+        );
+
+        return 'Rider Classification Event finalized successfully.';
+
+    });
+}
+
+function renderCompletion() {
+
+    const content = get('completion-content');
+
+    content.replaceChildren();
+
+    if (overview.event.status === 'completed') {
+
+        content.appendChild(
+
+            notice(
+
+                'This Rider Classification Event is complete. '
+
+                + 'All official rider decisions have been recorded.',
+
+                'success'
+            )
+        );
+
+        return;
+    }
+
+    if (!overview.all_results_imported) {
+
+        content.appendChild(
+
+            notice(
+
+                'All RCE group results must be imported before '
+
+                + 'the event can be completed.',
+
+                'warning'
+            )
+        );
+
+    } else if (Number(overview.pending_reviews) > 0) {
+
+        content.appendChild(
+
+            notice(
+
+                overview.pending_reviews
+
+                + ' rider reviews remain incomplete.',
+
+                'warning'
+            )
+        );
+
+    } else if (overview.ready_to_finalize) {
+
+        content.appendChild(
+
+            notice(
+
+                'All results have been imported and every rider '
+
+                + 'has received an official classification or retest decision.',
+
+                'success'
+            )
+        );
+
+    } else {
+
+        content.appendChild(
+
+            notice(
+
+                'The event lineup or review records require further review.',
+
+                'warning'
+            )
+        );
+    }
+
+    if (!overview.permissions.is_series_admin) {
+
+        content.appendChild(
+
+            element(
+
+                'p',
+
+                'help-text',
+
+                'Only a series administrator can finalize this RCE.'
+            )
+        );
+
+        return;
+    }
+
+    content.appendChild(
+
+        button(
+
+            'Finalize RCE',
+
+            finalizeEvent,
+
+            !overview.ready_to_finalize
+
+                || !eventIsEditable()
+        )
+    );
+}
+
+
+// ============================================================
+// RENDER EVENT OVERVIEW
+// ============================================================
+
+function renderOverview() {
+
+    const event = overview.event;
+
+    document.title =
+
+        event.name + ' | VSHRA RCE Control';
+
+    setText(
+
+        'event-name',
+
+        event.name + ' · Season ' + event.season
+    );
+
+    setText(
+
+        'event-course',
+
+        (event.map_name || 'Map not specified')
+
+        + ' / '
+
+        + (event.course_name || 'Course not specified')
+    );
+
+    setText(
+
+        'event-status',
+
+        formatStatus(event.status)
+    );
+
+    setText(
+
+        'host-name',
+
+        overview.host?.rider_name || 'Not Assigned'
+    );
+
+    setText(
+
+        'lineup-status',
+
+        event.lineup_locked
+
+            ? 'Locked'
+
+            : 'Unlocked'
+    );
+
+    setText(
+
+        'checked-in-count',
+
+        overview.checked_in_riders
+
+        + ' / '
+
+        + event.registration_limit
+    );
+
+    setText(
+
+        'groups-completed',
+
+        overview.imported_groups
+
+        + ' / '
+
+        + overview.group_count
+    );
+
+    setText(
+
+        'reviews-completed',
+
+        overview.reviewed_riders
+
+        + ' / '
+
+        + overview.lineup_count
+    );
+
+    setText(
+
+        'pending-reviews',
+
+        overview.pending_reviews
+    );
+
+    get('back-button').href =
+
+        'admin-manage-event.html?id='
+
+        + encodeURIComponent(eventId);
+
+    const permissionNotice = get('review-permission-notice');
+
+    permissionNotice.replaceChildren();
+
+    permissionNotice.appendChild(
+
+        notice(
+
+            overview.permissions.is_series_admin
+
+                ? 'Select a rider to inspect their individual attempts, '
+
+                    + 'gate splits and classification review.'
+
+                : 'You can view RCE performance results. Only series '
+
+                    + 'administrators can submit classification decisions.'
+        )
+    );
+}
+
+
+// ============================================================
+// LOAD RCE CONTROL INFORMATION
+// ============================================================
+
+async function loadData() {
+
+    overview = await rpc(
+
+        'get_rce_event_overview',
+
+        {
+            p_event_id: eventId
+        }
+    );
+
+    if (!overview || !overview.event) {
+
+        throw new Error(
+
+            'RCE Control information is unavailable.'
+        );
+    }
+
+    renderOverview();
+
+    renderGroups();
+
+    updateGroupFilter();
+
+    renderRiders();
+
+    renderCompletion();
+}
+
+
+// ============================================================
+// PAGE EVENTS
+// ============================================================
+
+get('group-filter').addEventListener(
+
+    'change',
+
+    () => {
+
+        if (!busy && overview) {
+
+            renderRiders();
+        }
+    }
+);
+
+get('review-filter').addEventListener(
+
+    'change',
+
+    () => {
+
+        if (!busy && overview) {
+
+            renderRiders();
+        }
+    }
+);
+
+get('refresh-button').addEventListener(
+
+    'click',
+
+    () => {
+
+        runAction(async () => {
+
+            return 'RCE Control refreshed.';
+
+        });
+    }
+);
+
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+async function initialize() {
+
+    setBusy(true);
+
+    try {
+
+        if (!eventId) {
+
+            throw new Error(
+
+                'No Rider Classification Event was selected.'
+            );
+        }
+
+        const {
+
+            data: { user },
+
+            error
+
+        } = await supabase.auth.getUser();
+
+        if (error || !user) {
+
+            window.location.href = 'login.html';
+
+            return;
+        }
+
+        await loadData();
+
+        get('loading-screen').hidden = true;
+
+        get('main-content').hidden = false;
+
+    } catch (error) {
+
+        const loadingScreen = get('loading-screen');
+
+        loadingScreen.replaceChildren();
+
+        loadingScreen.appendChild(
+
+            notice(
+
+                error.message || 'Unable to open RCE Control.',
+
+                'error'
+            )
+        );
+
+        const back = element(
+
+            'a',
+
+            'secondary-button',
+
+            'Return to Event Administration'
+        );
+
+        back.href = eventId
+
+            ? 'admin-manage-event.html?id='
+
+                + encodeURIComponent(eventId)
+
+            : 'admin-events.html';
+
+        loadingScreen.appendChild(back);
+
+    } finally {
+
+        setBusy(false);
+    }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
